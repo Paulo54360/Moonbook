@@ -1,0 +1,118 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+generated: 12-16-2026 12:08
+last_updated: 12-16-2026 13:25
+project: Moonbook
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-1: done
+  1-1-socle-du-projet-monorepo: done
+  1-2-jetons-de-design-et-typographie: done
+  1-3-composants-de-base-et-logo: done
+  1-4-français-et-anglais: done
+  1-5-bibliothèque-de-livres: done
+  1-6-premier-lancement-guidé: done
+  1-7-éditeur-de-chapitres: done
+  1-8-aperçu-de-page: done
+  1-9-export-pdf: done
+  1-10-où-sont-mes-données-et-garanties-de-confiance: done
+  epic-1-retrospective: optional
+
+  epic-2: done
+  2-1-fiches-de-personnage: done
+  2-2-note-rapide: done
+  2-3-boîte-de-réception-et-ranger-dans: done
+  2-4-rappel-de-fiche-en-écrivant: done
+  2-5-accueil-reprendre: done
+  2-6-recherche-unique: done
+  2-7-mode-concentration: done
+  2-8-fiches-de-lieu-et-de-faction: done
+  epic-2-retrospective: optional
+
+  epic-3: done
+  3-1-liens-entre-personnages: done
+  3-2-vue-toile-des-liens: done
+  3-3-fiche-des-intrigues: done
+  3-4-frise-d-intrigue: done
+  3-5-proposition-d-étape: done
+  epic-3-retrospective: optional
+
+  epic-4: done
+  4-1-carte-importée: done
+  4-2-épingles-et-lieux: done
+  4-3-fiche-de-lieu-depuis-l-épingle: done
+  4-4-cartes-imbriquées: done
+  4-5-calques-et-affichage-par-groupe: done
+  4-6-pinceaux-de-terrain-et-annulation: done
+  4-7-tampons-et-symboles: done
+  4-8-chemins-et-étiquettes-courbes: done
+  4-9-brouillard-de-carte: done
+  4-10-territoires-et-relations-entre-factions: done
+  4-11-export-de-la-carte-en-image: done
+  4-12-carte-du-monde-réel-hors-ligne-assumption: done
+  epic-4-retrospective: optional
+
+  epic-5: done
+  5-1-export-d-archive: done
+  5-2-import-d-archive: done
+  5-3-export-markdown-docx-et-epub: done
+  5-4-import-de-documents-de-texte: done
+  5-5-import-d-images-polices-et-assets: done
+  5-6-import-de-fiches: done
+  epic-5-retrospective: optional
+
+  epic-6: done
+  6-1-application-ios-et-android: done
+  6-2-ouverture-directe-en-note-rapide: done
+  6-3-widget-note-rapide: done
+  6-4-dictée-vocale: done
+  epic-6-retrospective: optional
+
+  epic-7: done
+  7-1-infrastructure-de-base-sur-azure-dev: done
+  7-2-base-de-données-et-sauvegardes: done
+  7-3-api-et-connexion-oauth: done
+  7-4-synchronisation-des-fiches-notes-et-intrigues: done
+  7-5-synchronisation-du-texte-des-chapitres-yjs: done
+  7-6-synchronisation-des-assets-et-des-cartes: done
+  7-7-suppression-du-compte: done
+  7-8-supervision-et-alertes: done
+  epic-7-retrospective: optional
+
+  epic-8: done
+  8-1-inviter-un-collaborateur: done
+  8-2-droits-et-retrait-d-un-collaborateur: done
+  8-3-édition-partagée-avec-présence: done
+  8-4-partage-des-fiches-notes-et-cartes: done
+  8-5-résolution-de-conflits: done
+  8-6-historique-des-versions-d-un-chapitre: done
+  epic-8-retrospective: optional
+
+  epic-9: in-progress
+  9-1-définition-des-paliers-et-des-droits: done
+  9-2-essai-de-14-jours: done
+  9-3-souscription-par-abonnement: done
+  9-4-gérer-changer-ou-arrêter-son-abonnement: done
+  9-5-aucune-prise-d-otage-des-données: done
+  9-6-conformité-confidentialité-et-pages-légales: done
+  9-7-publication-sur-l-app-store-et-google-play: review
+  9-8-lancement-du-site-et-de-l-application-web: done
+  epic-9-retrospective: optional

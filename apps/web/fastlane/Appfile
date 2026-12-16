@@ -1,0 +1,3 @@
+app_identifier("app.moonbook.writer")
+package_name("app.moonbook.writer")
+team_id(ENV["APPLE_TEAM_ID"]) if ENV["APPLE_TEAM_ID"]

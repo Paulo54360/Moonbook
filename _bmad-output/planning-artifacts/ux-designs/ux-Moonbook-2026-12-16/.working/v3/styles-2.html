@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonbook : cinq autres styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=Poiret+One&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--s0:#171210;--s1:#1f1915;--s2:#28211c;--s3:#342b25;--line:#ece2d41f;--line2:#ece2d44d;--text:#ece2d4;--t2:#b7a893;--t3:#a09280;--ember:#d9975b;--onEmber:#1a120c}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--s0);color:var(--text);font:16px/1.5 'Atkinson Hyperlegible Next',sans-serif}
+button{font:inherit;cursor:pointer}
+#sw{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:2px;background:var(--s2);border:1px solid var(--line2);border-radius:8px;padding:3px;font:500 13px 'IBM Plex Mono',monospace}
+#sw button{background:none;border:0;color:var(--t2);padding:6px 12px;border-radius:5px}#sw button.on{background:var(--text);color:var(--s0)}
+section.v{display:none;min-height:100vh;position:relative}section.v.on{display:block}
+.p{background:var(--ember);color:var(--onEmber);border:0;padding:16px 28px;font-weight:600}
+.s{background:none;border:0;color:var(--t2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2);padding:16px 12px}
+
+/* T1 Swiss */
+#t1 .g{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;max-width:1280px;margin:0 auto;padding:96px 40px 56px;min-height:100vh;font-family:'Archivo',sans-serif}
+#t1 .v{position:absolute}
+#t1 .side{grid-column:1/2;writing-mode:vertical-rl;transform:rotate(180deg);font:500 14px 'Archivo';color:var(--t3);align-self:start}
+#t1 h1{grid-column:2/13;font:500 clamp(72px,13vw,176px)/.86 'Archivo';letter-spacing:-.05em;margin:0}
+#t1 .dot{display:inline-block;width:.18em;height:.18em;border-radius:50%;background:var(--ember);margin-left:.04em}
+#t1 .c1{grid-column:2/6;margin-top:56px;font-size:20px;line-height:1.5;color:var(--t2)}
+#t1 .c2{grid-column:7/10;margin-top:56px}#t1 .c3{grid-column:10/13;margin-top:56px}
+#t1 .n{font:500 13px 'Archivo';color:var(--t3);display:block;border-top:1px solid var(--line2);padding-top:8px;margin-bottom:8px}
+#t1 .c2 b,#t1 .c3 b{font:500 56px/1 'Archivo';letter-spacing:-.03em}
+#t1 .act{grid-column:2/8;margin-top:56px;display:flex;gap:16px;align-items:center}
+
+/* T2 Papier découpé */
+#t2 .art{position:absolute;inset:0;width:100%;height:100%}
+#t2 .over{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 8vw 9vh;max-width:1200px}
+#t2 h1{font:400 clamp(44px,6vw,80px)/1.02 'Newsreader',serif;margin:0 0 16px;letter-spacing:-.015em}
+#t2 .q{font:italic 300 22px/1.5 'Newsreader',serif;color:var(--t2);max-width:40ch;margin:0 0 32px}
+#t2 .top{position:absolute;z-index:3;top:56px;left:8vw;right:8vw;display:flex;justify-content:space-between;font-size:14px;color:var(--t2)}
+#t2 .p{border-radius:4px}
+
+/* T3 Planche d'atlas */
+#t3{background:var(--s1)}
+#t3 .contours{position:absolute;inset:0;width:100%;height:100%}
+#t3 .sheet{position:relative;margin:72px 40px 40px;border:1px solid var(--line2);min-height:calc(100vh - 112px);padding:48px}
+#t3 .sheet::before{content:"";position:absolute;inset:6px;border:1px solid var(--line)}
+#t3 .id{font:400 13px 'IBM Plex Mono',monospace;color:var(--t3);display:flex;justify-content:space-between}
+#t3 h1{font:italic 300 clamp(48px,7vw,104px)/1 'Newsreader',serif;margin:72px 0 24px;position:relative}
+#t3 .q{font:400 20px/1.6 'Newsreader',serif;max-width:40ch;color:var(--t2);margin:0 0 32px;position:relative}
+#t3 .legend{position:absolute;right:48px;bottom:48px;width:300px;border:1px solid var(--line2);background:var(--s1);padding:20px}
+#t3 .legend h2{font:500 13px 'IBM Plex Mono',monospace;color:var(--t3);margin:0 0 12px}
+#t3 .legend div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+#t3 .act{position:relative;display:flex;gap:16px;align-items:center}#t3 .p{border-radius:2px}
+
+/* T4 Générique */
+#t4{background:#0f0b09;display:none;flex-direction:column}#t4.on{display:flex}
+#t4 .bar{height:9vh;background:#0f0b09;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font:400 13px 'IBM Plex Mono',monospace;color:var(--t3)}
+#t4 .scr{flex:1;background:var(--s0);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px}
+#t4 .tag{font:italic 400 20px 'Instrument Serif',serif;color:var(--t3);margin:0 0 24px}
+#t4 h1{font:400 clamp(64px,11vw,160px)/.95 'Instrument Serif',serif;margin:0 0 32px;letter-spacing:-.02em}
+#t4 .q{font:italic 300 22px/1.6 'Newsreader',serif;color:var(--t2);max-width:40ch;margin:0 0 40px}
+#t4 .p{border-radius:999px;padding:16px 36px}#t4 .s{border-radius:999px}
+
+/* T5 Art déco */
+#t5{background:var(--s0)}
+#t5 .fan{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:760px;height:380px;opacity:.5;-webkit-mask-image:linear-gradient(#000 0,#000 45%,#0000 75%);mask-image:linear-gradient(#000 0,#000 45%,#0000 75%);z-index:0}
+#t5 .frame{position:relative;max-width:900px;margin:72px auto 40px;border:1px solid var(--ember);padding:12px;min-height:calc(100vh - 112px)}
+#t5 .frame>div{border:1px solid var(--line2);min-height:calc(100vh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:48px 40px;position:relative}
+#t5 .brand{font:400 18px 'Poiret One',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--ember);margin-bottom:20px}
+#t5 h1{font:400 clamp(44px,6vw,72px)/1.05 'Cormorant Garamond',serif;margin:0 0 16px}
+#t5 .q{font:italic 400 20px/1.6 'Cormorant Garamond',serif;color:var(--t2);max-width:36ch;margin:0 0 32px}
+#t5 .rule{width:120px;height:1px;background:var(--ember);margin:0 0 24px}
+#t5 .p{border-radius:0;border:1px solid var(--ember);font-family:'Poiret One',sans-serif;font-weight:400;letter-spacing:.2em;text-transform:uppercase;padding:16px 32px;font-size:16px}
+#t5 .s{font-family:'Cormorant Garamond',serif;font-size:18px}
+</style></head><body>
+<div id="sw"><button data-v="1" class="on">T1 Swiss</button><button data-v="2">T2 Papier découpé</button><button data-v="3">T3 Atlas</button><button data-v="4">T4 Générique</button><button data-v="5">T5 Art déco</button></div>
+
+<section class="v on" id="t1"><div class="g"><span class="side">Moonbook · Les Cendres d'Aurelys</span>
+<h1>Port-Brume<span class="dot"></span></h1>
+<div class="c1">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</div>
+<div class="c2"><span class="n">01 Intrigues</span><b>2</b><br><span style="color:var(--t3)">en suspens</span></div><div class="c3"><span class="n">02 Notes</span><b>2</b><br><span style="color:var(--t3)">à ranger</span></div>
+<div class="act"><button class="p" style="border-radius:0">Reprendre</button><button class="s">Autre chose</button></div></div></section>
+
+<section class="v" id="t2"><svg class="art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="900" fill="#1f1915"/><circle cx="1130" cy="190" r="54" fill="#ece2d4"/><circle cx="1154" cy="178" r="50" fill="#1f1915"/>
+<path d="M0 560L180 420L330 520L520 340L720 500L900 380L1100 520L1260 430L1440 540V900H0Z" fill="#28211c"/>
+<path d="M0 650L220 520L400 620L640 470L860 610L1080 500L1280 620L1440 560V900H0Z" fill="#342b25"/>
+<path d="M0 760L160 700L320 760L520 660L760 770L980 690L1200 780L1440 700V900H0Z" fill="#171210"/>
+<g fill="#0f0b09"><path d="M1060 760l30-90 30 90zM1110 770l26-70 26 70zM1010 775l22-60 22 60z"/></g>
+<g><path d="M1180 760v-50l50-30 50 30v50z" fill="#0f0b09"/><rect x="1218" y="724" width="18" height="22" fill="#d9975b"/></g></svg>
+<div class="top"><span>Moonbook</span><span>Les Cendres d'Aurelys · chapitre 1</span></div>
+<div class="over"><h1>On reprend à Port-Brume.</h1><p class="q">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><div><button class="p">Reprendre</button><button class="s">Autre chose</button></div></div></section>
+
+<section class="v" id="t3"><svg class="contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#ece2d4" stroke-opacity=".08"><g transform="translate(900 520)"><ellipse rx="520" ry="330"/><ellipse rx="460" ry="290"/><ellipse rx="400" ry="250"/><ellipse rx="340" ry="210"/><ellipse rx="280" ry="170"/><ellipse rx="220" ry="130"/><ellipse rx="160" ry="90"/><ellipse rx="100" ry="52"/></g><g transform="translate(180 220) rotate(-18)"><ellipse rx="300" ry="170"/><ellipse rx="240" ry="130"/><ellipse rx="180" ry="90"/><ellipse rx="120" ry="52"/></g></svg>
+<div class="sheet"><div class="id"><span>MOONBOOK · PLANCHE 1</span><span>47.2184° N · 1.5536° O</span></div>
+<h1>Port-Brume</h1><p class="q">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><div class="act"><button class="p">Reprendre</button><button class="s">Autre chose</button></div>
+<div class="legend"><h2>LÉGENDE</h2><div><span>Intrigues en suspens</span><span>2</span></div><div><span>Notes à ranger</span><span>2</span></div><div><span>Lieux</span><span>4</span></div></div></div></section>
+
+<section class="v" id="t4"><div class="bar"><span>MOONBOOK</span><span>00:12:40</span></div>
+<div class="scr"><p class="tag">Les Cendres d'Aurelys, chapitre 1</p><h1>Port-Brume</h1><p class="q">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><div><button class="p">Reprendre</button><button class="s">Autre chose</button></div></div>
+<div class="bar"><span>2 intrigues en suspens</span><span>2 notes à ranger</span></div></section>
+
+<section class="v" id="t5"><svg class="fan" viewBox="0 0 760 380" fill="none" stroke="#d9975b" stroke-opacity=".5"><g transform="translate(380 0)"><path d="M0 0L-360 380M0 0L-270 380M0 0L-180 380M0 0L-90 380M0 0V380M0 0L90 380M0 0L180 380M0 0L270 380M0 0L360 380"/><path d="M-240 0A240 240 0 0 0 240 0"/><path d="M-170 0A170 170 0 0 0 170 0"/><path d="M-100 0A100 100 0 0 0 100 0"/></g></svg>
+<div class="frame"><div><p class="brand">Moonbook</p><h1>On reprend à Port-Brume.</h1><div class="rule"></div><p class="q">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><div><button class="p">Reprendre</button><button class="s">Autre chose</button></div></div></div></section>
+<script>
+const b=[...document.querySelectorAll('#sw button')];function show(n){b.forEach(x=>x.classList.toggle('on',x.dataset.v==n));document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id=='t'+n));location.hash='t'+n}
+b.forEach(x=>x.onclick=()=>show(x.dataset.v));if(location.hash)show(location.hash.slice(2)||1);
+</script></body></html>

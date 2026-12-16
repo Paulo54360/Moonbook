@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5a3e2b">
+<title>Moonbook</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <button id="btn-library">🌙 Moonbook</button>
+  <nav id="tabs" hidden></nav>
+  <div id="search-box" hidden><input id="search" type="search"><div id="results" hidden></div></div>
+  <button id="btn-export" hidden>⇩</button>
+  <button id="btn-data">?</button>
+  <button id="btn-lang">FR</button>
+</header>
+<main id="main"></main>
+<button id="fab" hidden></button>
+<dialog id="quick"><form method="dialog"><textarea id="quick-text" rows="6"></textarea><button>OK</button></form></dialog>
+<dialog id="data"><form method="dialog"><h2 id="data-title"></h2><p id="data-text"></p><button>OK</button></form></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

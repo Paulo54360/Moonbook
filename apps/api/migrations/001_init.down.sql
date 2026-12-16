@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS deletion_requests;
+DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS records;
+DROP SEQUENCE IF EXISTS records_seq;
+DROP TABLE IF EXISTS book_members;
+DROP TABLE IF EXISTS books;
+DROP TABLE IF EXISTS users;

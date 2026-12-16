@@ -1,0 +1,145 @@
+import type { DrawItem, Point, StampItem } from './drawingTypes';
+import type { Terrain } from './drawingTypes';
+import { newId } from '../../lib/id';
+
+/** Pseudo-hasard déterministe : un même tracé se redessine toujours à l'identique. */
+export function seeded(seed: number): () => number {
+  let state = seed >>> 0 || 1;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+/** Courbe lissée (Catmull-Rom) avec de légères irrégularités naturelles. */
+export function naturalPath(points: Point[], seed: number, roughness = 0.12): string {
+  if (points.length < 2) return '';
+  const random = seeded(seed);
+  const jittered: Point[] = [points[0]!];
+  for (let i = 1; i < points.length; i += 1) {
+    const [ax, ay] = points[i - 1]!;
+    const [bx, by] = points[i]!;
+    const length = Math.hypot(bx - ax, by - ay);
+    const steps = Math.max(1, Math.floor(length / 40));
+    for (let s = 1; s <= steps; s += 1) {
+      const t = s / steps;
+      const isEnd = s === steps;
+      const offset = isEnd ? 0 : (random() - 0.5) * length * roughness / steps;
+      const nx = -(by - ay) / (length || 1);
+      const ny = (bx - ax) / (length || 1);
+      jittered.push([ax + (bx - ax) * t + nx * offset, ay + (by - ay) * t + ny * offset]);
+    }
+  }
+  return smoothPath(jittered);
+}
+
+export function smoothPath(points: Point[]): string {
+  if (points.length < 2) return '';
+  const [first] = points;
+  let d = `M${first![0].toFixed(1)} ${first![1].toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i - 1] ?? points[i]!;
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const p3 = points[i + 2] ?? p2;
+    const c1: Point = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Point = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+export function polylineLength(points: Point[]): number {
+  return points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - points[i]![0], p[1] - points[i]![1]), 0);
+}
+
+const SCATTER: Partial<Record<Terrain, string[]>> = {
+  mountain: ['mountain', 'peak', 'hill'],
+  forest: ['pine', 'tree', 'pine'],
+};
+
+/** Sème des tampons le long d'un tracé de relief ou de forêt (Story 4.7). */
+export function scatterStamps(terrain: Terrain, points: Point[], brushSize: number, seed: number): StampItem[] {
+  const kinds = SCATTER[terrain];
+  if (!kinds || points.length === 0) return [];
+  const random = seeded(seed);
+  const spacing = Math.max(24, brushSize * 0.8);
+  const stamps: StampItem[] = [];
+  let travelled = spacing;
+  for (let i = 1; i < points.length; i += 1) {
+    const [ax, ay] = points[i - 1]!;
+    const [bx, by] = points[i]!;
+    const length = Math.hypot(bx - ax, by - ay);
+    travelled += length;
+    while (travelled >= spacing) {
+      travelled -= spacing;
+      const t = 1 - travelled / (length || 1);
+      stamps.push({
+        kind: 'stamp',
+        id: newId(),
+        stamp: kinds[Math.floor(random() * kinds.length)]!,
+        x: ax + (bx - ax) * t + (random() - 0.5) * brushSize * 0.4,
+        y: ay + (by - ay) * t + (random() - 0.5) * brushSize * 0.4,
+        scale: (brushSize / 40) * (0.8 + random() * 0.4),
+        rotation: 0,
+        layer: 'front',
+      });
+    }
+  }
+  return stamps;
+}
+
+/** Historique d'annulation par instantanés, au moins 50 niveaux (Story 4.6). */
+export class History {
+  private past: DrawItem[][] = [];
+  private future: DrawItem[][] = [];
+  constructor(private readonly limit = 100) {}
+
+  push(previous: DrawItem[]): void {
+    this.past.push(previous);
+    if (this.past.length > this.limit) this.past.shift();
+    this.future = [];
+  }
+
+  undo(current: DrawItem[]): DrawItem[] | undefined {
+    const previous = this.past.pop();
+    if (previous) this.future.push(current);
+    return previous;
+  }
+
+  redo(current: DrawItem[]): DrawItem[] | undefined {
+    const next = this.future.pop();
+    if (next) this.past.push(current);
+    return next;
+  }
+
+  get canUndo(): boolean {
+    return this.past.length > 0;
+  }
+
+  get canRedo(): boolean {
+    return this.future.length > 0;
+  }
+}
+
+export function pointInPolygon([x, y]: Point, polygon: Point[]): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const [xi, yi] = polygon[i]!;
+    const [xj, yj] = polygon[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+export function centroid(points: Point[]): Point {
+  const sum = points.reduce<Point>((acc, p) => [acc[0] + p[0], acc[1] + p[1]], [0, 0]);
+  return [sum[0] / points.length, sum[1] / points.length];
+}
+
+/** Taille d'étiquette qui tient sur la courbe ; `fits` est faux sous le minimum lisible. */
+export function fitLabel(text: string, curveLength: number, preferred: number, minimum = 12): { size: number; fits: boolean } {
+  const needed = text.length * 0.55;
+  const size = Math.min(preferred, curveLength / Math.max(needed, 1));
+  return { size: Math.max(size, minimum), fits: size >= minimum };
+}

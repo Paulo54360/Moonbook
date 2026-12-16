@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonbook : cinq directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Hanken+Grotesk:wght@300;400;500&family=Archivo:wght@400;500;700&family=Archivo+Narrow:wght@500;600&family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font-size:16px;line-height:1.5}
+#sw{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:2px;background:#28211c;border-radius:8px;padding:3px;font:500 13px 'IBM Plex Mono',monospace}
+#sw button{background:none;border:0;color:#b7a893;padding:6px 12px;border-radius:5px;cursor:pointer;font:inherit}#sw button.on{background:#ece2d4;color:#171210}
+section.v{display:none;min-height:100vh}section.v.on{display:block}
+button{font:inherit;cursor:pointer}
+.ph{display:grid;place-items:center;text-align:center;font-size:13px}
+
+/* ---------- V1 Éditorial / papier technique ---------- */
+#v1{background:#171210;color:#ece2d4;font-family:'Newsreader',serif;--l:#ece2d440}
+#v1 .wrap{max-width:1180px;margin:0 auto;padding:72px 32px 64px;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;border-left:1px solid var(--l);border-right:1px solid var(--l);min-height:100vh}
+#v1 .mono{font:400 12px 'IBM Plex Mono',monospace;letter-spacing:.04em}
+#v1 header{grid-column:1/-1;display:flex;justify-content:space-between;border-bottom:1px solid var(--l);padding-bottom:12px;margin-bottom:48px}
+#v1 h1{grid-column:1/9;font:400 88px/.95 'Instrument Serif',serif;margin:0 0 40px;letter-spacing:-.02em}
+#v1 h1 em{font-style:italic}
+#v1 .last{grid-column:1/8;font:300 italic 26px/1.4 'Newsreader',serif;margin:0 0 32px;border-top:1px solid var(--l);padding-top:16px}
+#v1 .act{grid-column:1/8;display:flex;gap:24px;align-items:center;margin-bottom:64px}
+#v1 .p{background:#d9975b;color:#1a120c;border:0;padding:16px 28px;font:500 13px 'IBM Plex Mono',monospace}
+#v1 .s{background:none;border:0;border-bottom:1px solid var(--l);font:400 13px 'IBM Plex Mono',monospace;padding:4px 0}
+#v1 aside{grid-column:9/13;grid-row:2/5;border-left:1px solid var(--l);padding-left:24px}
+#v1 aside h2{font:500 12px 'IBM Plex Mono',monospace;margin:0 0 12px;letter-spacing:.04em}
+#v1 .row{display:grid;grid-template-columns:32px 1fr auto;padding:12px 0;border-top:1px solid var(--l);font-size:19px}
+#v1 .row small{font:400 12px 'IBM Plex Mono',monospace;align-self:center}
+
+/* ---------- V2 Vast Quiet ---------- */
+#v2{background:#171210;color:#ece2d4;font-family:'Hanken Grotesk',sans-serif;font-weight:300}
+#v2 .hero{height:78vh;background:#28211c;position:relative;display:flex;align-items:flex-end;padding:0 8vw 8vh}
+#v2 .hero .cap{position:absolute;right:8vw;bottom:8vh;font-size:12px;color:#a09280}
+#v2 h1{font:300 clamp(40px,6vw,96px)/1.02 'Newsreader',serif;margin:0;max-width:14ch;letter-spacing:-.015em}
+#v2 .after{padding:14vh 8vw;display:flex;gap:10vw;flex-wrap:wrap}
+#v2 .after p{font:300 italic 24px/1.5 'Newsreader',serif;max-width:34ch;margin:0 0 40px}
+#v2 .go{background:#d9975b;color:#1a120c;border:0;padding:18px 36px;font-weight:400;letter-spacing:.02em}
+#v2 ul{list-style:none;padding:0;margin:0;min-width:280px}#v2 li{padding:20px 0;border-top:1px solid #ece2d433;display:flex;justify-content:space-between;gap:40px}
+#v2 nav{position:absolute;top:56px;left:8vw;right:8vw;display:flex;justify-content:space-between;font-size:14px}
+
+/* ---------- V3 Index brutaliste ---------- */
+#v3{background:#171210;color:#ece2d4;font-family:'Archivo',sans-serif;display:none}
+#v3.on{display:grid;grid-template-columns:260px 1fr}
+#v3 aside{border-right:3px solid #ece2d466;padding:72px 0 0;position:sticky;top:0;height:100vh}
+#v3 aside b{display:block;padding:0 24px 24px;font:700 22px 'Archivo'}
+#v3 aside a{display:flex;justify-content:space-between;padding:14px 24px;border-top:3px solid #ece2d466;font:600 16px 'Archivo Narrow';text-transform:none;color:#ece2d4;text-decoration:none}
+#v3 aside a.on{background:#ece2d4;color:#171210}
+#v3 main{padding:72px 48px}
+#v3 .big{border:3px solid #ece2d466;padding:32px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end;margin-bottom:-3px}
+#v3 .big h1{font:700 64px/1 'Archivo';margin:0 0 16px;letter-spacing:-.03em}
+#v3 .big p{margin:0;font:400 20px/1.4 'Archivo';max-width:48ch}
+#v3 .big button{background:#d9975b;color:#1a120c;border:3px solid #ece2d466;padding:20px 32px;font:700 18px 'Archivo'}
+#v3 .grid{display:grid;grid-template-columns:2fr 1fr;border:3px solid #ece2d466}
+#v3 .grid>div{padding:24px;border-right:3px solid #ece2d466}#v3 .grid>div:last-child{border:0}
+#v3 .grid h2{font:600 14px 'Archivo Narrow';margin:0 0 12px}
+#v3 .it{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #ece2d433;font-size:18px}
+
+/* ---------- V4 Monochrome tramé ---------- */
+#v4{background:#171210;color:#ece2d4;font-family:'Bricolage Grotesque',sans-serif;--a:#d9975b}
+#v4 .wrap{max-width:1100px;margin:0 auto;padding:72px 32px}
+#v4 .dith{height:240px;background-color:#171210;background-image:radial-gradient(#ece2d4 1.2px,transparent 1.4px);background-size:8px 8px;-webkit-mask-image:linear-gradient(#000 0,#0000 100%);mask-image:linear-gradient(#000 0,#0000 100%);margin-bottom:-40px}
+#v4 .mono{font:400 12px 'DM Mono',monospace;color:#a09280}
+#v4 h1{font:600 clamp(48px,8vw,112px)/.92 'Bricolage Grotesque';letter-spacing:-.04em;margin:0 0 32px;position:relative}
+#v4 h1 span{color:var(--a)}
+#v4 .last{font:400 20px/1.5 'DM Mono',monospace;max-width:52ch;color:#b7a893;margin:0 0 40px;border-left:2px solid var(--a);padding-left:20px}
+#v4 .p{background:var(--a);color:#171210;border:0;padding:16px 28px;font:600 16px 'Bricolage Grotesque'}
+#v4 .s{background:none;border:1px solid #ece2d44d;color:#ece2d4;padding:16px 24px;margin-left:12px;font:400 16px 'Bricolage Grotesque'}
+#v4 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:80px;border-top:1px solid #ece2d433}
+#v4 .cols div{padding:24px 24px 24px 0;border-right:1px solid #ece2d433;padding-left:24px}#v4 .cols div:first-child{padding-left:0}#v4 .cols div:last-child{border:0}
+#v4 .cols b{font:500 40px 'Bricolage Grotesque'}
+
+
+#v5{background:#171210;color:#ece2d4;font-family:'Courier Prime',monospace}
+#v5 .wrap{max-width:760px;margin:0 auto;padding:112px 32px}
+#v5 .head{display:flex;justify-content:space-between;color:#a09280;font-size:14px;border-bottom:1px dashed #ece2d440;padding-bottom:12px;margin-bottom:56px}
+#v5 h1{font:700 40px/1.2 'Courier Prime',monospace;margin:0 0 32px;letter-spacing:-.02em}
+#v5 .t{font-size:20px;line-height:1.9;color:#b7a893;margin:0 0 40px}#v5 .t b{color:#ece2d4;font-weight:400;background:#d9975b33}
+#v5 .keys{display:flex;gap:16px;margin-bottom:56px}
+#v5 .k{background:#d9975b;color:#1a120c;border:0;padding:14px 24px;font:700 16px 'Courier Prime',monospace;border-radius:2px}
+#v5 .k2{background:none;color:#b7a893;border:1px solid #ece2d440;padding:14px 24px;font:400 16px 'Courier Prime',monospace;border-radius:2px}
+#v5 .log{border-top:1px dashed #ece2d440}#v5 .log div{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px dashed #ece2d440;font-size:16px}#v5 .log span:last-child{color:#a09280}
+</style></head><body>
+<div id="sw"><button data-v="1" class="on">S1 Éditorial</button><button data-v="2">S2 Vast Quiet</button><button data-v="3">S3 Index</button><button data-v="4">S4 Dither</button><button data-v="5">S5 Machine à écrire</button></div>
+
+<section class="v on" id="v1"><div class="wrap">
+<header class="mono"><span>MOONBOOK</span><span>LES CENDRES D'AURELYS · CH. 1</span><span>16.12.2026</span></header>
+<h1>Port-Brume,<br><em>là où tu t'es arrêté.</em></h1>
+<p class="last">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p>
+<div class="act"><button class="p">REPRENDRE L'ÉCRITURE</button><button class="s">AUTRE CHOSE</button></div>
+<aside><h2>EN SUSPENS</h2><div class="row"><small>01</small>Qui a brûlé la bibliothèque ?<small>2/4</small></div><div class="row"><small>02</small>Quelle dette lie Kael à la reine ?<small>1/4</small></div>
+<h2 style="margin-top:40px">NOTES À RANGER</h2><div class="row"><small>01</small>Écriture de Voss sur une lettre brûlée<small></small></div><div class="row"><small>02</small>Duel sous la pluie, Cols de Cendre<small></small></div></aside>
+</div></section>
+
+<section class="v" id="v2"><div class="hero"><nav><b style="font-weight:400">Moonbook</b><span>Bibliothèque · Carte · Personnages</span></nav><span class="cap ph">Visuel à venir : un chalet sous la neige, la nuit</span><h1>Reprends ton histoire à Port-Brume.</h1></div>
+<div class="after"><div><p>Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><button class="go">Reprendre</button></div>
+<ul><li><span>Les Cendres d'Aurelys</span><span>4 chapitres</span></li><li><span>Le Phare de Maren</span><span>1 chapitre</span></li><li><span>Carnet de l'archipel</span><span>brouillon</span></li><li><span>2 intrigues en suspens</span><span>2 notes à ranger</span></li></ul></div></section>
+
+<section class="v" id="v3"><aside><b>Moonbook</b><a class="on">Reprendre <span>01</span></a><a>Livres <span>03</span></a><a>Intrigues <span>02</span></a><a>Notes <span>02</span></a><a>Carte <span>04</span></a></aside>
+<main><div class="big"><div><h1>Port-Brume</h1><p>Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p></div><button>Reprendre</button></div>
+<div class="grid"><div><h2>Intrigues en suspens</h2><div class="it"><span>Qui a brûlé la bibliothèque ?</span><span>2/4</span></div><div class="it"><span>Quelle dette lie Kael à la reine ?</span><span>1/4</span></div></div>
+<div><h2>Notes à ranger</h2><div class="it"><span>Voss, lettre brûlée</span></div><div class="it"><span>Duel, Cols de Cendre</span></div></div></div></main></section>
+
+<section class="v" id="v4"><div class="wrap"><div class="dith"></div><p class="mono">MOONBOOK / LES CENDRES D'AURELYS / CH.1</p>
+<h1>Port-Brume<span>.</span><br>Reprends ici.</h1>
+<p class="last">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p>
+<button class="p">Reprendre</button><button class="s">Autre chose</button>
+<div class="cols"><div><span class="mono">INTRIGUES</span><br><b>2</b><br>en suspens</div><div><span class="mono">NOTES</span><br><b>2</b><br>à ranger</div><div><span class="mono">LIVRES</span><br><b>3</b><br>dans la bibliothèque</div></div></div></section>
+
+<section class="v" id="v5"><div class="wrap"><div class="head"><span>MOONBOOK</span><span>Les Cendres d'Aurelys, ch. 1</span></div>
+<h1>On reprend à Port-Brume.</h1>
+<p class="t">Elara écoutait sans rien dire, la capuche rabattue. <b>Quelqu'un, ici, savait</b> ce qui s'était passé cette nuit-là.</p>
+<div class="keys"><button class="k">Reprendre</button><button class="k2">Autre chose</button></div>
+<div class="log"><div><span>Intrigues en suspens</span><span>2</span></div><div><span>Notes à ranger</span><span>2</span></div><div><span>Livres</span><span>3</span></div></div></div></section>
+<script>
+const b=[...document.querySelectorAll('#sw button')];function show(n){b.forEach(x=>x.classList.toggle('on',x.dataset.v==n));document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id=='v'+n));location.hash='v'+n}
+b.forEach(x=>x.onclick=()=>show(x.dataset.v));if(location.hash)show(location.hash.slice(2)||1);
+</script></body></html>

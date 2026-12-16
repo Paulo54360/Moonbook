@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonbook : cinq variantes, palette Veillée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--s0:#171210;--s1:#1f1915;--s2:#28211c;--s3:#342b25;--line:#ece2d41f;--line2:#ece2d433;--text:#ece2d4;--t2:#b7a893;--t3:#a09280;--ember:#d9975b;--onEmber:#1a120c;--moss:#8fa57d;
+ --serif:'Literata',Georgia,serif;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--s0);color:var(--text);font:16px/1.5 var(--ui)}
+button{font:inherit;cursor:pointer}
+#sw{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:2px;background:var(--s2);border:1px solid var(--line2);border-radius:8px;padding:3px;font:500 13px var(--ui)}
+#sw button{background:none;border:0;color:var(--t2);padding:6px 12px;border-radius:5px}#sw button.on{background:var(--text);color:var(--s0)}
+section.v{display:none;min-height:100vh}section.v.on{display:block}
+.p{background:var(--ember);color:var(--onEmber);border:0;border-radius:8px;padding:16px 28px;font:600 16px var(--ui)}
+.s{background:none;border:0;color:var(--t2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2);padding:16px 12px}
+.cap{font-size:14px;color:var(--t3)}
+
+/* V6 Manuscrit : la page est l'accueil */
+#v6 .wrap{max-width:1100px;margin:0 auto;padding:96px 32px;display:grid;grid-template-columns:1fr 600px 1fr;gap:40px}
+#v6 .page{grid-column:2;font:400 20px/1.8 var(--serif)}
+#v6 .page h1{font:400 14px var(--ui);color:var(--t3);margin:0 0 40px;text-align:center}
+#v6 .page p{margin:0 0 24px;text-indent:1.6em;color:var(--t3)}#v6 .page p.now{color:var(--text)}
+#v6 .cur{display:inline-block;width:2px;height:1.1em;background:var(--ember);vertical-align:-.2em;margin-left:2px}
+#v6 .marg{grid-column:3;padding-top:152px;font-size:14px;color:var(--t2);line-height:1.5}
+#v6 .marg div{border-left:1px solid var(--line2);padding-left:12px;margin-bottom:32px}#v6 .marg b{display:block;color:var(--text);font-weight:500}
+#v6 .left{grid-column:1;text-align:right;padding-top:152px;color:var(--t3);font-size:14px}
+#v6 .act{grid-column:2;display:flex;gap:16px;align-items:center;justify-content:center;margin-top:24px}
+
+/* V7 Carte au centre */
+#v7{display:none;grid-template-columns:1fr 380px;height:100vh}#v7.on{display:grid}
+#v7 .map{position:relative;background:var(--s1);border-right:1px solid var(--line)}
+#v7 svg{position:absolute;inset:0;width:100%;height:100%}
+#v7 .lbl{position:absolute;font-size:14px;color:var(--t2)}
+#v7 .pin{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--t3)}
+#v7 .pin.cur{width:14px;height:14px;background:var(--ember);box-shadow:0 0 0 6px #d9975b26}
+#v7 aside{padding:80px 32px 32px;display:flex;flex-direction:column}
+#v7 aside h1{font:400 32px/1.2 var(--serif);margin:0 0 16px}#v7 aside .q{font:italic 400 18px/1.7 var(--serif);color:var(--t2);margin:0 0 32px}
+#v7 .it{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}#v7 aside h2{font:500 14px var(--ui);color:var(--t3);margin:32px 0 4px}
+
+/* V8 Étagère */
+#v8 .wrap{max-width:1180px;margin:0 auto;padding:112px 32px 48px}
+#v8 .shelf{display:flex;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line2);height:340px;padding-left:44px;position:relative}
+#v8 .sp{writing-mode:vertical-rl;text-orientation:mixed;background:var(--s2);border:1px solid var(--line);border-bottom:0;padding:20px 12px;font:400 24px 'Instrument Serif',serif;color:var(--t2);display:flex;align-items:center;justify-content:space-between;gap:16px}
+#v8 .sp small{font:400 13px var(--ui);color:var(--t3)}
+#v8 .sp.cur{padding-top:64px;background:var(--s3);color:var(--text);height:300px;transform:translateY(-12px);position:relative}
+#v8 .sp.cur svg{position:absolute;left:50%;transform:translateX(-50%);top:-4px}
+#v8 .sp.a{height:260px}#v8 .sp.b{height:220px;background:var(--s1)}#v8 .sp.c{height:280px;background:var(--s1)}
+#v8 .under{display:grid;grid-template-columns:1fr 320px;gap:80px;margin-top:64px}
+#v8 h1{font:400 32px/1.2 var(--serif);margin:0 0 16px}#v8 .q{font:italic 400 18px/1.7 var(--serif);color:var(--t2);margin:0 0 32px;max-width:46ch}
+#v8 .it{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+
+/* V9 Journal de bord */
+#v9 .wrap{max-width:1080px;margin:0 auto;padding:112px 32px;display:grid;grid-template-columns:160px 1fr;column-gap:40px}
+#v9 .mono{font:400 13px 'IBM Plex Mono',monospace;color:var(--t3)}
+#v9 h1{grid-column:2;font:300 64px/1.02 'Newsreader',serif;margin:0 0 40px;letter-spacing:-.02em}#v9 h1 em{font-style:italic;color:var(--t2)}
+#v9 .e{display:contents}#v9 .e>.mono{padding:20px 0;border-top:1px solid var(--line)}
+#v9 .e>div{padding:20px 0;border-top:1px solid var(--line);font:400 20px/1.5 'Newsreader',serif;display:flex;justify-content:space-between;gap:24px}
+#v9 .e>div small{font:400 13px 'IBM Plex Mono',monospace;color:var(--t3);white-space:nowrap;padding-top:6px}
+#v9 .bar{height:2px;background:var(--line2);width:160px;margin-top:8px}#v9 .bar i{display:block;height:2px;background:var(--ember)}
+#v9 .act{grid-column:2;margin-top:32px;display:flex;gap:16px;align-items:center}
+
+/* V10 Atelier : page éclairée */
+#v10{display:none;grid-template-columns:72px 1fr 380px;height:100vh}#v10.on{display:grid}
+#v10 .rail{border-right:1px solid var(--line);padding:72px 0 24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#v10 .rail span{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;color:var(--t3);font-size:12px}#v10 .rail .on{background:var(--s3);color:var(--text)}
+#v10 .ed{padding:80px 56px;overflow:hidden}#v10 .ed .cap{margin-bottom:24px}
+#v10 .ed p{font:400 22px/1.8 var(--serif);max-width:34em;margin:0 0 24px}#v10 .ed p.dim{color:var(--t3)}#v10 .ed p.cap{font:14px var(--ui);color:var(--t3);max-width:none}
+#v10 .pv{background:var(--s1);border-left:1px solid var(--line);padding:72px 32px;display:flex;flex-direction:column;align-items:center}
+#v10 .sheet{width:300px;height:430px;background:#ece2d4;color:#2a211a;padding:36px 32px;font:400 12.5px/1.65 var(--serif);box-shadow:0 0 0 1px #0003}
+#v10 .sheet h4{font:400 16px var(--serif);text-align:center;margin:0 0 16px}#v10 .sheet p{margin:0 0 6px;text-indent:1.3em;text-align:justify}
+#v10 .tools{display:flex;gap:8px;margin-top:24px;font-size:13px;color:var(--t2)}#v10 .tools span{border:1px solid var(--line2);border-radius:6px;padding:6px 12px}
+</style></head><body>
+<div id="sw"><button data-v="6" class="on">V6 Manuscrit</button><button data-v="7">V7 Carte</button><button data-v="8">V8 Étagère</button><button data-v="9">V9 Journal</button><button data-v="10">V10 Atelier</button></div>
+
+<section class="v on" id="v6"><div class="wrap">
+<div class="left">Chapitre 1<br>1 240 mots</div>
+<div class="page"><h1>Les Cendres d'Aurelys · Port-Brume</h1>
+<p>Le port s'éveillait dans une brume épaisse. Les marins parlaient à voix basse d'une reine qui ne sortait plus de ses appartements.</p>
+<p class="now">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.<span class="cur"></span></p></div>
+<div class="marg"><div><b>Qui a brûlé la bibliothèque ?</b>en suspens, relancée</div><div><b>2 notes</b>à ranger</div></div>
+<div class="act"><button class="p">Reprendre</button><button class="s">Autre chose</button></div></div></section>
+
+<section class="v" id="v7"><div class="map"><svg viewBox="0 0 800 700" preserveAspectRatio="xMidYMid slice"><path d="M110 250L140 190L190 170L215 120L280 110L330 135L390 100L450 120L490 95L560 120L600 105L660 150L650 205L690 240L675 300L700 345L660 390L610 385L585 430L530 450L500 495L440 480L400 520L340 495L300 520L250 480L205 470L180 420L130 400L150 350L105 320Z" fill="#28211c" stroke="#ece2d433" stroke-width="1.5" stroke-linejoin="round"/><path d="M180 270C230 250 270 280 300 260" fill="none" stroke="#ece2d433"/><path d="M220 330C270 320 320 350 360 330" fill="none" stroke="#ece2d41f"/></svg>
+<span class="pin" style="left:62%;top:26%"></span><span class="lbl" style="left:64%;top:23%">Cols de Cendre</span><span class="pin" style="left:44%;top:40%"></span><span class="lbl" style="left:46%;top:37%">Forêt d'Ysmir</span><span class="pin cur" style="left:30%;top:56%"></span><span class="lbl" style="left:32%;top:53%;color:#ece2d4">Port-Brume</span></div>
+<aside><p class="cap">Les Cendres d'Aurelys · chapitre 1</p><h1>Tu t'es arrêté à Port-Brume.</h1><p class="q">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><div><button class="p">Reprendre</button><button class="s">Autre chose</button></div>
+<h2>Intrigues en suspens</h2><div class="it"><span>Qui a brûlé la bibliothèque ?</span><span>2</span></div><h2>Notes à ranger</h2><div class="it"><span>2 idées en attente</span></div></aside></section>
+
+<section class="v" id="v8"><div class="wrap"><div class="shelf">
+<div class="sp a">Le Phare de Maren <small>1 ch.</small></div><div class="sp cur"><svg width="14" height="56" viewBox="0 0 14 56"><path d="M0 0h14v56l-7-9-7 9z" fill="#d9975b"/></svg>Les Cendres d'Aurelys <small>4 ch.</small></div><div class="sp b">Carnet de l'archipel <small>brouillon</small></div><div class="sp c">Nouvelle sans titre <small>vide</small></div></div>
+<div class="under"><div><p class="cap">Livre ouvert · chapitre 1</p><h1>On reprend « Port-Brume » ?</h1><p class="q">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><button class="p">Reprendre</button><button class="s">Autre chose</button></div>
+<div><div class="it"><span>Intrigues en suspens</span><span>2</span></div><div class="it"><span>Notes à ranger</span><span>2</span></div><div class="it"><span>Personnages</span><span>4</span></div></div></div></div></section>
+
+<section class="v" id="v9"><div class="wrap"><h1>Dernière séance,<br><em>hier à 22 h 40.</em></h1>
+<div class="e"><span class="mono">HIER</span><div><span>Chapitre 1, Port-Brume<div class="bar"><i style="width:62%"></i></div></span><small>1 240 mots</small></div></div>
+<div class="e"><span class="mono">HIER</span><div><span>Intrigue relancée : Qui a brûlé la bibliothèque ?</span><small>2/4</small></div></div>
+<div class="e"><span class="mono">LUNDI</span><div><span>Fiche créée : Voss, conseiller de la Couronne</span><small>personnage</small></div></div>
+<div class="e"><span class="mono">LUNDI</span><div><span>Lieu posé sur la carte : Cols de Cendre</span><small>carte</small></div></div>
+<div class="act"><button class="p">Reprendre</button><button class="s">Autre chose</button></div></div></section>
+
+<section class="v" id="v10"><div class="rail"><span class="on">Écrire</span><span>Cartes</span><span>Fiches</span><span>Fils</span></div>
+<div class="ed"><p class="cap">Chapitre 1 · Port-Brume · enregistré sur cet appareil</p><p class="dim">Le port s'éveillait dans une brume épaisse. Les marins parlaient à voix basse d'une reine qui ne sortait plus de ses appartements.</p><p>Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><p class="dim">Kael l'avait prévenue : personne ne parlerait avant la marée.</p></div>
+<div class="pv"><div class="sheet"><h4>Port-Brume</h4><p>Le port s'éveillait dans une brume épaisse. Les marins parlaient à voix basse d'une reine qui ne sortait plus de ses appartements.</p><p>Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.</p><p>Kael l'avait prévenue : personne ne parlerait avant la marée.</p></div><div class="tools"><span>Poche</span><span>Literata</span><span>PDF</span></div></div></section>
+<script>
+const b=[...document.querySelectorAll('#sw button')];function show(n){b.forEach(x=>x.classList.toggle('on',x.dataset.v==n));document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id=='v'+n));location.hash='v'+n}
+b.forEach(x=>x.onclick=()=>show(x.dataset.v));if(location.hash)show(location.hash.slice(2)||6);
+</script></body></html>

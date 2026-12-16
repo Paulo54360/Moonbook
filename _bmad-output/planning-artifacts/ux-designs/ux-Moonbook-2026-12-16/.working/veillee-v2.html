@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonbook : Veillée, deuxième version</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Atkinson+Hyperlegible+Next:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Veillée v2. Neutres teintés chaud, jamais de noir pur. Élévation par tons, pas d'ombres.
+   Échelle modulaire 1.25 sur base 16 : 13 / 16 / 20 / 25 / 31. Grille 4 px. */
+:root{
+ --s0:#171210; --s1:#1f1915; --s2:#28211c; --s3:#342b25;       /* surfaces, de la plus basse à la plus haute */
+ --line:#ece2d41f; --line2:#ece2d433;
+ --text:#ece2d4;  --text2:#b7a893; --text3:#a09280;             /* contraste >= 4.5:1 sur s0 à s3 */
+ --ember:#d9975b; --emberDim:#d9975b26; --onEmber:#1a120c;       /* accent désaturé, rare */
+ --moss:#8fa57d;
+ --serif:'Literata',Georgia,serif; --ui:'Atkinson Hyperlegible Next','Segoe UI',system-ui,sans-serif;
+ --t-1:13px; --t0:16px; --t1:20px; --t2:25px; --t3:31px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0f0c0a;color:var(--text);font-family:var(--ui);padding:32px}
+h1{font:500 22px var(--ui);margin:0 0 4px}p.note{margin:0 0 24px;color:var(--text2);max-width:72ch;font-size:15px;line-height:1.5}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:13px;color:var(--text3);margin:0 0 10px}
+.phone{width:360px;height:700px;border:1px solid var(--line2);border-radius:36px;overflow:hidden;background:var(--s0);position:relative;display:flex;flex-direction:column}
+.glow{position:absolute;left:-20%;right:-20%;bottom:-18%;height:46%;background:radial-gradient(ellipse at 50% 100%,#d9975b1f,transparent 65%);pointer-events:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 8px;color:var(--text2);font-size:var(--t-1)}
+.brand{display:flex;align-items:center;gap:8px;color:var(--text);font:500 var(--t0) var(--ui);letter-spacing:.01em}
+.main{flex:1;padding:0 20px;overflow:hidden;position:relative}
+.eyebrow{font-size:var(--t-1);color:var(--text3);margin:28px 0 8px}
+h2{font:400 var(--t2)/1.25 var(--serif);margin:0 0 20px;letter-spacing:-.005em;text-wrap:balance}
+.resume{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;margin-bottom:8px}
+.excerpt{font:italic 400 var(--t0)/1.6 var(--serif);color:var(--text2);margin:0 0 20px}
+.excerpt .cur{display:inline-block;width:2px;height:1.1em;background:var(--ember);vertical-align:-.2em;margin-left:2px}
+.btns{display:flex;gap:12px;align-items:center}
+.go{background:var(--ember);color:var(--onEmber);border:0;border-radius:10px;padding:13px 22px;font:600 var(--t0) var(--ui)}
+.alt{background:none;border:0;color:var(--text2);font:var(--t0) var(--ui);padding:12px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2)}
+.list{margin:8px 0 0}.item{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.item span:first-child{font-size:var(--t0)}.item span:last-child{font-size:var(--t-1);color:var(--text3)}
+.item em{font:italic 400 var(--t-1) var(--serif);color:var(--text3);display:block;margin-top:2px}
+.nav{display:flex;justify-content:space-around;padding:12px 8px 22px;background:var(--s1);border-top:1px solid var(--line);position:relative}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--text3);min-width:56px}
+.nav div.on{color:var(--text)}.nav div.on svg{stroke:var(--ember)}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:absolute;right:18px;bottom:92px;width:52px;height:52px;border-radius:16px;background:var(--s3);border:1px solid var(--line2);display:grid;place-items:center;color:var(--text)}
+.text{font:400 var(--t1)/1.7 var(--serif);padding-top:28px}.text p{margin:0 0 18px}.text .dim{color:var(--text3)}
+.text .sel{background:var(--emberDim);border-radius:3px}
+.chap{font:var(--t-1) var(--ui);color:var(--text3);display:flex;justify-content:space-between;padding:0 0 6px}
+.words{position:absolute;left:20px;right:20px;bottom:10px;display:flex;justify-content:space-between;font-size:var(--t-1);color:var(--text3)}
+.map{height:300px;border-radius:14px;background:var(--s1);border:1px solid var(--line);position:relative;overflow:hidden;margin-top:12px}
+.land{position:absolute;background:var(--s2);border:1px solid var(--line2);border-radius:46% 54% 50% 50%}
+.pin{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 5px var(--emberDim)}
+.pin.sm{background:var(--text3);box-shadow:none;width:10px;height:10px}
+.lbl{position:absolute;font-size:var(--t-1);color:var(--text)}
+.sheet{background:var(--s2);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;padding:16px 20px 20px;margin:0 -20px;position:absolute;left:20px;right:20px;bottom:0;margin:0}
+.sheet h3{font:400 var(--t1) var(--serif);margin:6px 0 4px}.sheet .who{font-size:var(--t-1);color:var(--text2);line-height:1.7}
+.grab{width:36px;height:4px;background:var(--line2);border-radius:2px;margin:0 auto 10px}
+</style></head><body>
+<h1>Moonbook : Veillée, deuxième version</h1>
+<p class="note">Un seul point focal par écran. Plus de cartes identiques : l'accueil montre ta dernière phrase et un geste pour reprendre. Neutres chauds sans noir pur, profondeur par tons, un accent ambre rare. Polices : Literata (lecture et titres, conçue pour les livres) et Atkinson Hyperlegible Next (interface, pensée pour la lisibilité).</p>
+<div class="row">
+
+<div><p class="cap">Accueil</p><div class="phone"><div class="glow"></div>
+<div class="bar"><div class="brand"><svg viewBox="0 0 24 24" style="stroke:var(--ember)"><path d="M18 14.5A7.5 7.5 0 1 1 9.5 6a6 6 0 0 0 8.5 8.5z"/></svg>Moonbook</div><span>Les Cendres d'Aurelys</span></div>
+<div class="main"><div class="eyebrow">Bonsoir Paulo · chapitre 1</div>
+<h2>On reprend « Port-Brume » ?</h2>
+<div class="resume"><p class="excerpt">Elara écoutait sans rien dire, la capuche rabattue. Quelqu'un, ici, savait ce qui s'était passé cette nuit-là.<span class="cur"></span></p>
+<div class="btns"><button class="go">Reprendre</button><button class="alt">Autre chose</button></div></div>
+<div class="list">
+<div class="item"><span>Intrigues en suspens<em>Qui a brûlé la bibliothèque ?</em></span><span>2</span></div>
+<div class="item"><span>Notes à ranger</span><span>2</span></div>
+<div class="item"><span>Dernière fiche<em>Mage exilée</em></span><span>Elara</span></div></div></div>
+<div class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+<div class="nav"><div class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Accueil</div><div><svg viewBox="0 0 24 24"><path d="M5 20l1-4L17 5l3 3L9 19z"/></svg>Écrire</div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Personnages</div><div><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/></svg>Carte</div><div><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>Intrigues</div></div></div></div>
+
+<div><p class="cap">Écrire, mode concentration</p><div class="phone"><div class="glow"></div>
+<div class="bar"><div class="chap" style="width:100%"><span>Chapitre 1 · Port-Brume</span><span>Aperçu</span></div></div>
+<div class="main"><div class="text">
+<p class="dim">Le port s'éveillait dans une brume épaisse. Les marins parlaient à voix basse d'une reine qui ne sortait plus de ses appartements.</p>
+<p>Elara écoutait sans rien dire, la capuche rabattue. <span class="sel">Quelqu'un, ici, savait</span> ce qui s'était passé cette nuit-là.</p>
+<p class="dim">Kael l'avait prévenue : personne ne parlerait avant la marée.</p></div>
+<div class="words"><span>1 240 mots</span><span>Enregistré sur cet appareil</span></div></div></div></div>
+
+<div><p class="cap">Carte</p><div class="phone"><div class="glow"></div>
+<div class="bar"><div class="brand">Carte</div><span>4 lieux</span></div>
+<div class="main"><div class="map"><div class="land" style="left:12%;top:16%;width:62%;height:56%"></div><div class="land" style="left:58%;top:50%;width:34%;height:34%"></div>
+<span class="pin sm" style="left:62%;top:26%"></span><span class="lbl" style="left:66%;top:23%">Cols de Cendre</span>
+<span class="pin" style="left:32%;top:58%"></span><span class="lbl" style="left:36%;top:55%">Port-Brume</span>
+<span class="pin sm" style="left:44%;top:40%"></span></div>
+<div class="sheet"><div class="grab"></div><div style="font-size:13px;color:var(--text3)">Lieu</div><h3>Port-Brume</h3>
+<div class="who">Un port de contrebandiers noyé dans le brouillard.<br>Elara · cherche un témoin</div></div></div>
+<div class="nav"><div><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Accueil</div><div><svg viewBox="0 0 24 24"><path d="M5 20l1-4L17 5l3 3L9 19z"/></svg>Écrire</div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Personnages</div><div class="on"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/></svg>Carte</div><div><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>Intrigues</div></div></div></div>
+
+</div></body></html>

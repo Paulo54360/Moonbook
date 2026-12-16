@@ -1,0 +1,45 @@
+# Environnement local : base, stockage objet émulé, API et serveur Yjs.
+name: moonbook
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: moonbook
+      POSTGRES_USER: moonbook
+      POSTGRES_PASSWORD: ${LOCAL_PG_PASSWORD:-moonbook-local}
+    ports: ['127.0.0.1:5433:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U moonbook -d moonbook']
+      interval: 2s
+      retries: 20
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite-blob --blobHost 0.0.0.0 --loose
+    ports: ['127.0.0.1:10000:10000']
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: api }
+    profiles: [full]
+    depends_on: { postgres: { condition: service_healthy } }
+    environment: &server-env
+      DATABASE_URL: postgres://moonbook:${LOCAL_PG_PASSWORD:-moonbook-local}@postgres:5432/moonbook
+      OIDC_ISSUER: ${OIDC_ISSUER:-https://login.example.invalid/v2.0}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-moonbook-local}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:4173
+      STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==};BlobEndpoint=http://azurite:10000/devstoreaccount1;
+    ports: ['127.0.0.1:8080:8080']
+
+  collab:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: collab }
+    profiles: [full]
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      <<: *server-env
+      PORT: '8081'
+    ports: ['127.0.0.1:8081:8081']
+
+volumes:
+  pgdata:

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+playwright-report/
+test-results/
+.terraform/
+*.tfstate
+*.tfstate.*
+.DS_Store
+apps/mobile-shell/ios/App/Pods/

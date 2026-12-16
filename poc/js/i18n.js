@@ -1,0 +1,46 @@
+import { state } from "./store.js";
+
+const DICT = {
+  fr: {
+    library: "Ta bibliothèque", newBook: "Nouveau livre", pitchAsk: "Raconte ton histoire en une phrase",
+    pitchPh: "Il était une fois…", styleAsk: "Quel style ?", stylePh: "fantasy sombre, polar, romance…", titleAsk: "Titre",
+    titlePh: "Le titre de ton livre", create: "Créer mon livre", importArchive: "Importer une archive", tryDemo: "Voir l'exemple",
+    tabs: { write: "Écrire", sheets: "Personnages", map: "Carte", plots: "Intrigues", inbox: "Notes" },
+    hello: "Bonjour", evening: "Bonsoir", resumeQ: (c, b) => `On reprend « ${c} » de ${b} ?`, resume: "Reprendre", other: "Autre chose",
+    notesToFile: (n) => `${n} note(s) à ranger`, openPlots: (n) => `${n} intrigue(s) ouverte(s)`,
+    chapter: "Chapitre", addChapter: "+ Chapitre", writePh: "Écris ici…", focus: "Concentration", pdf: "Exporter en PDF", export: "Exporter",
+    quick: "Note rapide", quickPh: "Une idée, vite…", save: "Enregistrer", search: "Chercher…",
+    sheetName: "Nom du personnage", add: "Ajouter", descPh: "Description…", role: "Rôle", web: "Toile des liens", list: "Liste",
+    linkTo: "Lier à…", link: "Lien", enemy: "Ennemi", ally: "Allié",
+    mapImport: "Importer ma carte", mapPin: "Poser un lieu", mapHint: "Touche la carte pour poser un lieu.", placeName: "Nom du lieu",
+    present: "Présents ici", doing: "Ce qu'il y fait…", noPlace: "Touche un lieu pour entrer dedans.",
+    plotAdd: "Ouvrir une intrigue en une ligne…", steps: ["Lancée", "Relancée", "Révélée", "Résolue"], plotOpen: "En suspens", plotDone: "Résolue",
+    inboxTitle: "Notes à ranger", fileIn: "Ranger dans…", suggestion: "Suggestion", empty: "Rien ici pour le moment.", inboxEmpty: "Boîte vide. Bien joué.",
+    data: "Où sont mes données ?",
+    dataText: "Tout reste sur cet appareil, dans ton navigateur. Rien n'est envoyé, aucune IA ne lit tes textes. Tu peux exporter ton livre à tout moment.",
+    close: "Fermer", invalid: "Archive illisible.", shelf: "Ton étagère est vide : crée ton premier livre ci-dessous.",
+    startPlot: "Que devient", mainChar: "Personnage principal", act: "Acte", firstPlot: "L'histoire",
+  },
+  en: {
+    library: "Your library", newBook: "New book", pitchAsk: "Tell your story in one sentence",
+    pitchPh: "Once upon a time…", styleAsk: "What style?", stylePh: "dark fantasy, thriller, romance…", titleAsk: "Title",
+    titlePh: "Your book's title", create: "Create my book", importArchive: "Import an archive", tryDemo: "See the example",
+    tabs: { write: "Write", sheets: "Characters", map: "Map", plots: "Plots", inbox: "Notes" },
+    hello: "Hello", evening: "Good evening", resumeQ: (c, b) => `Resume "${c}" from ${b}?`, resume: "Resume", other: "Something else",
+    notesToFile: (n) => `${n} note(s) to file`, openPlots: (n) => `${n} open plot(s)`,
+    chapter: "Chapter", addChapter: "+ Chapter", writePh: "Write here…", focus: "Focus", pdf: "Export as PDF", export: "Export",
+    quick: "Quick note", quickPh: "An idea, fast…", save: "Save", search: "Search…",
+    sheetName: "Character name", add: "Add", descPh: "Description…", role: "Role", web: "Link web", list: "List",
+    linkTo: "Link to…", link: "Link", enemy: "Enemy", ally: "Ally",
+    mapImport: "Import my map", mapPin: "Add a place", mapHint: "Tap the map to add a place.", placeName: "Place name",
+    present: "Here now", doing: "What they do here…", noPlace: "Tap a place to step into it.",
+    plotAdd: "Open a plot in one line…", steps: ["Started", "Revived", "Revealed", "Resolved"], plotOpen: "Open", plotDone: "Resolved",
+    inboxTitle: "Notes to file", fileIn: "File in…", suggestion: "Suggestion", empty: "Nothing here yet.", inboxEmpty: "Empty inbox. Well done.",
+    data: "Where is my data?",
+    dataText: "Everything stays on this device, in your browser. Nothing is sent, no AI reads your text. You can export your book at any time.",
+    close: "Close", invalid: "Unreadable archive.", shelf: "Your shelf is empty: create your first book below.",
+    startPlot: "What becomes of", mainChar: "Main character", act: "Act", firstPlot: "The story",
+  },
+};
+
+export const t = (key) => DICT[state.lang][key];

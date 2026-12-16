@@ -1,0 +1,7 @@
+Moonbook is a quiet writing studio to build a novel from first sentence to finished book.
+
+- Write chapters offline with a live book page preview and faithful PDF export.
+- Capture ideas in five seconds and file them into character, place, faction, and plot sheets.
+- Import or draw your world map with pins, layers, fog of war, and faction territories.
+- Your stories belong to you: zero AI on your writing, no mandatory account, open re-importable archive at any time.
+- Sync across devices and co-write with collaborators whenever you choose.

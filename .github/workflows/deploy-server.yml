@@ -1,0 +1,80 @@
+name: deploy-server
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/api/**', 'packages/shared/**', 'pnpm-lock.yaml', '.github/workflows/deploy-server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: moonbook
+          POSTGRES_USER: moonbook
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U moonbook" --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @moonbook/api typecheck
+      - run: pnpm --filter @moonbook/api test
+        env:
+          TEST_DATABASE_URL: postgres://moonbook:ci-only@localhost:5432/moonbook
+
+  # Identité « build » : droit de pousser dans le registre partagé, rien d'autre.
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: build
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az acr login --name "${{ vars.ACR_LOGIN_SERVER }}"
+      - uses: docker/setup-buildx-action@v3
+      - name: Images (api, collab, migrate)
+        run: |
+          for target in api collab migrate; do
+            docker buildx build --target "$target" -f apps/api/Dockerfile \
+              --provenance=true --sbom=true --push \
+              -t "${{ vars.ACR_LOGIN_SERVER }}/moonbook-${target}:${{ github.sha }}" .
+          done
+
+  # Même image promue de dev à prod ; chaque environnement a sa propre identité, « prod » exige une approbation.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        environment: [dev, staging, prod]
+    environment: ${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: infra/scripts/deploy-server.sh "${{ matrix.environment }}" "${{ github.sha }}" "${{ vars.ACR_LOGIN_SERVER }}"

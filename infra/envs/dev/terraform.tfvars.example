@@ -1,0 +1,7 @@
+# En CI, ces valeurs viennent de la variable GitHub TFVARS_DEV (JSON). En local : copier en terraform.tfvars (ignoré par git).
+registry_name     = "acrmoonbookxxxxxx"
+initial_image_tag = "0000000000000000000000000000000000000000"
+alert_email       = "alertes@example.org"
+web_origins       = ["http://localhost:5173", "https://dev.moonbook.example"]
+oidc_issuer       = "https://00000000-0000-0000-0000-000000000000.ciamlogin.com/00000000-0000-0000-0000-000000000000/v2.0"
+oidc_audience     = "00000000-0000-0000-0000-000000000000"

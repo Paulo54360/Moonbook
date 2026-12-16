@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+minimumReleaseAgeExclude:
+  - '@hocuspocus/common@4.11.0'
+  - '@hocuspocus/provider@4.11.0'
+allowBuilds:
+  protobufjs: false
+  esbuild: false

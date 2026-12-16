@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="moonbook_surface">#171210</color>
+    <color name="moonbook_accent">#D9975B</color>
+    <color name="moonbook_on_accent">#1A120C</color>
+</resources>

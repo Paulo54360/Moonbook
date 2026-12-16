@@ -1,0 +1,59 @@
+# Builds mobiles signés, secrets uniquement par variables d'environnement (AD-12, AD-13).
+
+platform :ios do
+  desc "Build iOS signé envoyé sur TestFlight"
+  lane :beta do
+    setup_ci
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_content: ENV.fetch("APP_STORE_CONNECT_API_KEY"),
+      is_key_content_base64: true
+    )
+    match(type: "appstore", readonly: true, api_key: api_key)
+    increment_build_number(xcodeproj: "ios/App/App.xcodeproj", build_number: latest_testflight_build_number(api_key: api_key) + 1)
+    build_app(project: "ios/App/App.xcodeproj", scheme: "App", export_method: "app-store")
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+
+  desc "Publication progressive sur l'App Store (Story 9.7)"
+  lane :release do
+    setup_ci
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_content: ENV.fetch("APP_STORE_CONNECT_API_KEY"),
+      is_key_content_base64: true
+    )
+    deliver(api_key: api_key, phased_release: true, submit_for_review: true, automatic_release: false, force: true)
+  end
+end
+
+platform :android do
+  desc "Bundle Android signé envoyé sur la piste interne"
+  lane :internal do
+    gradle(
+      project_dir: "android",
+      task: "bundle",
+      build_type: "Release",
+      properties: {
+        "android.injected.signing.store.file" => ENV.fetch("ANDROID_KEYSTORE_PATH"),
+        "android.injected.signing.store.password" => ENV.fetch("ANDROID_KEYSTORE_PASSWORD"),
+        "android.injected.signing.key.alias" => ENV.fetch("ANDROID_KEY_ALIAS"),
+        "android.injected.signing.key.password" => ENV.fetch("ANDROID_KEY_PASSWORD")
+      }
+    )
+    upload_to_play_store(track: "internal", json_key_data: ENV.fetch("GOOGLE_PLAY_JSON_KEY"), skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)
+  end
+
+  desc "Publication progressive sur Google Play (rollout par pourcentage, Story 9.7)"
+  lane :release do |options|
+    rollout = (options[:rollout] || ENV.fetch("PLAY_ROLLOUT", "0.1")).to_s
+    upload_to_play_store(
+      track: "production",
+      release_status: "inProgress",
+      rollout: rollout,
+      json_key_data: ENV.fetch("GOOGLE_PLAY_JSON_KEY")
+    )
+  end
+end

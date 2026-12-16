@@ -1,0 +1,106 @@
+name: infra
+
+on:
+  pull_request:
+    paths: ['infra/**', '.github/workflows/infra.yml']
+  push:
+    branches: [main]
+    paths: ['infra/envs/**', 'infra/modules/**', '.github/workflows/infra.yml']
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: 1.17.3
+  ARM_USE_OIDC: 'true'
+  ARM_USE_AZUREAD: 'true'
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  # Identité en lecture seule : le plan ne prend pas de verrou et ne peut rien modifier.
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { environment: dev, tfvars: TFVARS_DEV }
+          - { environment: staging, tfvars: TFVARS_STAGING }
+          - { environment: prod, tfvars: TFVARS_PROD }
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+    defaults:
+      run:
+        working-directory: infra/envs/${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive ../..
+      - name: Variables
+        run: printf '%s' "$TFVARS" > ci.auto.tfvars.json
+        env:
+          TFVARS: ${{ vars[matrix.tfvars] }}
+      - name: Init
+        run: >
+          terraform init -input=false
+          -backend-config="resource_group_name=${{ vars.TF_STATE_RG }}"
+          -backend-config="storage_account_name=${{ vars.TF_STATE_ACCOUNT }}"
+          -backend-config="container_name=${{ vars.TF_STATE_CONTAINER }}"
+      - run: terraform validate
+      - name: Plan
+        run: terraform plan -input=false -lock=false -no-color > plan.txt
+      - name: Résumé du plan
+        if: always()
+        run: |
+          {
+            echo "### Plan Terraform — ${{ matrix.environment }}"
+            echo '```'
+            grep -E '^(Plan:|No changes)|will be (created|destroyed|updated|replaced)' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - { environment: dev, tfvars: TFVARS_DEV }
+          - { environment: staging, tfvars: TFVARS_STAGING }
+          - { environment: prod, tfvars: TFVARS_PROD }
+    # Chaque environnement GitHub porte sa propre identité (AZURE_CLIENT_ID) ; « prod » exige une approbation.
+    environment: ${{ matrix.environment }}
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+    defaults:
+      run:
+        working-directory: infra/envs/${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Variables
+        run: printf '%s' "$TFVARS" > ci.auto.tfvars.json
+        env:
+          TFVARS: ${{ vars[matrix.tfvars] }}
+      - name: Init
+        run: >
+          terraform init -input=false
+          -backend-config="resource_group_name=${{ vars.TF_STATE_RG }}"
+          -backend-config="storage_account_name=${{ vars.TF_STATE_ACCOUNT }}"
+          -backend-config="container_name=${{ vars.TF_STATE_CONTAINER }}"
+      - name: Apply
+        run: terraform apply -input=false -lock-timeout=5m -auto-approve
