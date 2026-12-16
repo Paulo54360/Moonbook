@@ -9,6 +9,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: terraform
-    directory: /infra
+    directories:
+      - /infra/bootstrap
+      - /infra/identity
+      - /infra/modules/platform
+      - /infra/envs/*
     schedule: { interval: weekly }

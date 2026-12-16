@@ -41,6 +41,7 @@ jobs:
 
   # Identité « build » : droit de pousser dans le registre partagé, rien d'autre.
   build:
+    if: vars.AZURE_TENANT_ID != ''
     needs: test
     runs-on: ubuntu-latest
     environment: build
@@ -63,6 +64,7 @@ jobs:
 
   # Même image promue de dev à prod ; chaque environnement a sa propre identité, « prod » exige une approbation.
   deploy:
+    if: vars.AZURE_TENANT_ID != ''
     needs: build
     runs-on: ubuntu-latest
     strategy:

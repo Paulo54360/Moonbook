@@ -1,20 +1,20 @@
-# STATUS DEFINITIONS:
-# ==================
-# Epic Status:
-#   - backlog: Epic not yet started
-#   - in-progress: Epic actively being worked on
-#   - done: All stories in epic completed
+# DÉFINITIONS DES STATUTS :
+# =======================
+# Statut d'epic :
+#   - backlog : Epic pas encore démarré
+#   - in-progress : Epic en cours de travail
+#   - done : Toutes les stories de l'epic sont terminées
 
-# Story Status:
-#   - backlog: Story only exists in epic file
-#   - ready-for-dev: Story file created, ready for development
-#   - in-progress: Developer actively working on implementation
-#   - review: Implementation complete, ready for review
-#   - done: Story completed
+# Statut de story :
+#   - backlog : La story n'existe que dans le fichier des epics
+#   - ready-for-dev : Fiche de story créée, prête pour le développement
+#   - in-progress : Développement en cours
+#   - review : Implémentation terminée, prête pour revue
+#   - done : Story terminée
 
-# Retrospective Status:
-#   - optional: Can be completed but not required
-#   - done: Retrospective has been completed
+# Statut de rétrospective :
+#   - optional : Peut être réalisée mais non obligatoire
+#   - done : Rétrospective réalisée
 
 generated: 12-16-2026 12:08
 last_updated: 12-16-2026 13:25

@@ -23,9 +23,21 @@ env:
   ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
 jobs:
+  # Vérification de formatage sans accès Azure.
+  fmt:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive infra
+
   # Identité en lecture seule : le plan ne prend pas de verrou et ne peut rien modifier.
   plan:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.AZURE_TENANT_ID != '' && vars.TF_STATE_RG != ''
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -70,7 +82,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   apply:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && vars.AZURE_TENANT_ID != '' && vars.TF_STATE_RG != ''
     runs-on: ubuntu-latest
     strategy:
       max-parallel: 1

@@ -9,7 +9,7 @@ updated: 2026-12-16
 *Titre de travail, à confirmer. Accroche à trouver (voir §11).*
 
 ## 0. Objet du document
-Ce PRD s'adresse aux deux fondateurs et à tout workflow aval (UX, architecture, epics). Il part du brainstorming du 2026-12-16 (`_bmad-output/brainstorming/brainstorm-moonbook-outil-ecriture-2026-12-16/brainstorm-intent.md`) et ne le duplique pas. Le vocabulaire du Glossaire (§3) est contraignant. Les fonctions sont groupées, les FR numérotés globalement avec une priorité (Must / Should / Could), les hypothèses taguées `[ASSUMPTION]` et indexées en §9.
+Ce PRD s'adresse aux deux fondateurs et à tout workflow aval (UX, architecture, epics). Il part du brainstorming du 2026-12-16 (`_bmad-output/brainstorming/brainstorm-moonbook-outil-ecriture-2026-12-16/brainstorm-intent.md`) et ne le duplique pas. Le vocabulaire du Glossaire (§3) est contraignant. Les fonctions sont groupées, les FR numérotés globalement avec une priorité (Must / Should / Could), les hypothèses taguées `[HYPOTHÈSE]` et indexées en §9.
 
 ## 1. Vision
 Moonbook est un atelier d'univers pour écrivain(e)s, sur mobile (iOS, Android) et navigateur. Il réunit dans un seul espace calme ce qui est aujourd'hui éparpillé : la rédaction du livre avec un aperçu fidèle de la page, les fiches de personnage, la carte interactive, les intrigues et les notes jetées en vrac.
@@ -20,7 +20,7 @@ Il se distingue par trois partis pris : une simplicité radicale (2-3 taps par a
 
 ## 2. Utilisateur cible
 
-### 2.1 Jobs To Be Done
+### 2.1 Besoins à satisfaire (Jobs To Be Done)
 - Poser une idée en moins de 5 secondes, où que je sois, sans choisir où la ranger.
 - Ne plus me perdre dans mes personnages, leurs liens et mes intrigues ouvertes.
 - Voir mon livre prendre la forme d'un vrai livre pendant que j'écris.
@@ -108,7 +108,7 @@ Un bouton dédié, visible dès l'ouverture, ouvre le clavier directement. Aucun
 
 #### FR-11 (Must) : Boîte de réception et « Ranger dans… »
 Chaque Note a un bouton unique « Ranger dans… ». L'app suggère une destination d'après les noms de Fiches cités. L'auteur confirme d'un tap ou glisse vers un autre module. Réalise UJ-2.
-- La suggestion s'appuie sur le texte local, sans service externe `[ASSUMPTION : règles et correspondance de noms, aucune IA]`.
+- La suggestion s'appuie sur le texte local, sans service externe `[HYPOTHÈSE : règles et correspondance de noms, aucune IA]`.
 
 #### FR-12 (Should) : Widget « note rapide » (iOS, Android)
 Un widget sur l'écran d'accueil du téléphone ouvre directement la Note rapide.
@@ -138,7 +138,7 @@ Mêmes principes que FR-14 pour les lieux et les factions.
 L'auteur importe une image comme Carte de son Livre.
 
 #### FR-19 (Should) : Carte créée dans l'app
-L'auteur dessine sa Carte (terres, étiquettes) avec des outils simples. Surtout utile sur navigateur `[ASSUMPTION : l'édition fine de la Carte est prévue d'abord pour le navigateur ; sur mobile, consultation et Épingles]`.
+L'auteur dessine sa Carte (terres, étiquettes) avec des outils simples. Surtout utile sur navigateur `[HYPOTHÈSE : l'édition fine de la Carte est prévue d'abord pour le navigateur ; sur mobile, consultation et Épingles]`.
 
 #### FR-20 (Should) : Épingles et fiche de lieu
 Toucher une Épingle ouvre le lieu avec ses visuels, les personnages présents et ce qu'ils y font.
@@ -157,7 +157,7 @@ L'auteur marque des territoires et des relations entre factions (alliance, guerr
 L'auteur ouvre une Intrigue en une ligne. La liste affiche toutes les Intrigues avec leur statut et un compteur d'Intrigues ouvertes sur l'accueil.
 
 #### FR-24 (Should) : Frise d'intrigue
-Chaque Intrigue a une Frise d'étapes (lancée, relancée, révélée, résolue). L'auteur peut cocher une étape lui-même ; l'app propose de la cocher quand un Chapitre cite un personnage ou un lieu lié `[ASSUMPTION : proposition, jamais cochée sans confirmation]`.
+Chaque Intrigue a une Frise d'étapes (lancée, relancée, révélée, résolue). L'auteur peut cocher une étape lui-même ; l'app propose de la cocher quand un Chapitre cite un personnage ou un lieu lié `[HYPOTHÈSE : proposition, jamais cochée sans confirmation]`.
 
 ### 4.7 Import d'Assets
 **Description :** L'auteur apporte ses propres fichiers. Formats courants.
@@ -194,7 +194,7 @@ Aucun texte, Fiche ou Note de l'auteur n'est lu ni envoyé à une IA, ni utilis�
 **Description :** Compte optionnel pour la synchronisation et la collaboration. Réalise UJ-4, UJ-5.
 
 #### FR-31 (Must) : Connexion OAuth 2.0
-L'auteur peut se connecter via des fournisseurs OAuth 2.0 `[ASSUMPTION : Google et Apple en V1 ; Apple est exigé par l'App Store si une autre connexion sociale existe]`.
+L'auteur peut se connecter via des fournisseurs OAuth 2.0 `[HYPOTHÈSE : Google et Apple en V1 ; Apple est exigé par l'App Store si une autre connexion sociale existe]`.
 
 #### FR-32 (Must) : Synchronisation automatique
 Une fois connecté, les Livres se synchronisent entre téléphone et navigateur.
@@ -208,7 +208,7 @@ La suppression du compte efface les données du serveur et laisse les données l
 **Description :** Plusieurs auteurs dans un même Livre. Réalise UJ-4.
 
 #### FR-34 (Should) : Inviter un Collaborateur
-Un auteur connecté invite un Collaborateur par lien ou e-mail. Le Collaborateur doit être connecté `[ASSUMPTION : la collaboration impose un compte et la synchronisation]`.
+Un auteur connecté invite un Collaborateur par lien ou e-mail. Le Collaborateur doit être connecté `[HYPOTHÈSE : la collaboration impose un compte et la synchronisation]`.
 
 #### FR-35 (Should) : Édition partagée
 Les Collaborateurs voient et modifient Chapitres, Fiches, Carte, Intrigues et Notes du Livre.
@@ -223,7 +223,7 @@ Si deux auteurs modifient le même passage, les deux versions sont conservées e
 **Description :** Essai de 14 jours puis abonnement à paliers. Voir §10 Monétisation.
 
 #### FR-38 (Must) : Essai de 14 jours
-Au premier lancement, l'auteur accède à toutes les fonctions premium pendant 14 jours, sans carte bancaire demandée `[ASSUMPTION]`.
+Au premier lancement, l'auteur accède à toutes les fonctions premium pendant 14 jours, sans carte bancaire demandée `[HYPOTHÈSE]`.
 
 #### FR-39 (Must) : Paliers d'abonnement
 Après l'Essai, l'auteur choisit un palier : **Jeunes écrivains** ou **Écrivains expérimentés**. Les limites exactes de chaque palier sont à définir (§11).
@@ -237,7 +237,7 @@ L'interface complète est disponible en français et en anglais, avec choix de l
 
 ## 5. Exigences non fonctionnelles transverses
 - **NFR-1 Simplicité :** toute action courante se fait en 3 taps ou moins.
-- **NFR-2 Performance :** ouverture de l'app à la saisie d'une Note rapide en 5 s ou moins ; Aperçu de page recomposé en moins de 1 s sur un Chapitre de 5 000 mots, sur un téléphone d'entrée de gamme `[ASSUMPTION : seuils à valider]`.
+- **NFR-2 Performance :** ouverture de l'app à la saisie d'une Note rapide en 5 s ou moins ; Aperçu de page recomposé en moins de 1 s sur un Chapitre de 5 000 mots, sur un téléphone d'entrée de gamme `[HYPOTHÈSE : seuils à valider]`.
 - **NFR-3 Hors ligne :** l'écriture, les Notes et les Fiches fonctionnent sans réseau.
 - **NFR-4 Confidentialité :** conformité RGPD ; aucune télémétrie qui contient du texte de l'auteur ; chiffrement des données en transit et au repos côté serveur.
 - **NFR-5 Accessibilité :** WCAG 2.1 AA, tailles de texte réglables, contraste suffisant en tons chauds.
@@ -245,7 +245,7 @@ L'interface complète est disponible en français et en anglais, avec choix de l
 - **NFR-7 Ton et esthétique :** design chaleureux et sobre, thème sombre « Veillée » (surfaces brun nuit, texte crème, un seul accent ambre), style Art déco minimal, détaillé dans DESIGN.md ; pas de pop-up agressif ; seule animation décorative : navigation dans la Carte.
 
 ## 6. Plateformes
-- **V1 :** application iOS, application Android et application web (navigateur), avec une expérience cohérente entre les trois. Le navigateur est la surface privilégiée pour la Carte (FR-19) ; le mobile pour la capture (FR-10, FR-12). `[NOTE FOR PM : choix de stack à trancher dans l'architecture, par exemple codebase unique ou PWA.]`
+- **V1 :** application iOS, application Android et application web (navigateur), avec une expérience cohérente entre les trois. Le navigateur est la surface privilégiée pour la Carte (FR-19) ; le mobile pour la capture (FR-10, FR-12). `[NOTE PM : choix de stack à trancher dans l'architecture, par exemple codebase unique ou PWA.]`
 
 ## 7. Non-objectifs
 - Pas d'IA qui lit, résume ou génère les textes de l'auteur.
@@ -262,7 +262,7 @@ Tout ce qui est marqué Must dans §4, plus les Should listés. Les Could sont �
 ### 8.2 Hors V1
 Mode JDR (fiches joueurs, vue MJ, « Présenter »), impression et commande de livre, barre temporelle, 3D, page web d'univers, carte du lecteur, templates et profils partagés.
 
-`[NOTE FOR PM : le périmètre est plus large que le MoSCoW du brainstorming, car vous avez ajouté à la V1 la collaboration, la synchronisation, FR/EN, l'abonnement et deux surfaces. Pour un lancement public à deux, risque de dérive. Envisager un jalon « V1 bêta » limité aux Must avant d'ouvrir les Should.]`
+`[NOTE PM : le périmètre est plus large que le MoSCoW du brainstorming, car vous avez ajouté à la V1 la collaboration, la synchronisation, FR/EN, l'abonnement et deux surfaces. Pour un lancement public à deux, risque de dérive. Envisager un jalon « V1 bêta » limité aux Must avant d'ouvrir les Should.]`
 
 ## 9. Indicateurs de succès
 **Primaires**
@@ -282,7 +282,7 @@ Mode JDR (fiches joueurs, vue MJ, « Présenter »), impression et commande de l
 - Essai de 14 jours avec tout inclus, puis abonnement à deux paliers : **Jeunes écrivains** et **Écrivains expérimentés**.
 - Sans abonnement : lecture et export complets toujours possibles (FR-40).
 - Prix et limites de chaque palier : à définir. Repères concurrents : Campfire environ 12,5 $/mois ; Scrivener environ 50-60 $ en achat unique ; Kanka gratuit avec options payantes (sources tierces, à vérifier).
-- Facturation via les stores sur mobile `[ASSUMPTION : commission des stores à intégrer dans les prix]`.
+- Facturation via les stores sur mobile `[HYPOTHÈSE : commission des stores à intégrer dans les prix]`.
 
 ## 11. Questions ouvertes
 1. Quelles fonctions et limites distinguent « Jeunes écrivains » et « Écrivains expérimentés » ? Qui y a droit, et comment (âge, justificatif, simple choix) ?
