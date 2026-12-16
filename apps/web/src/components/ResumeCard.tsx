@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react';
 
-/** Carte de reprise à double cadre (UX-DR8). Une seule par écran. */
+/** Folio de reprise éditorial. Une seule carte de reprise par écran. */
 export function ResumeCard({ eyebrow, title, quote, action, secondary }: { eyebrow: string; title: string; quote?: string; action: ReactNode; secondary?: ReactNode }) {
   return (
     <section className="resume" aria-label={eyebrow}>
       <div className="resume__inner">
-        <p className="resume__eyebrow deco-label">{eyebrow}</p>
+        <div className="resume__meta">
+          <span className="resume__detent" aria-hidden="true" />
+          <span className="resume__eyebrow">{eyebrow}</span>
+        </div>
         <h2 className="resume__title">{title}</h2>
-        {quote ? <p className="resume__quote">{quote}</p> : null}
-        {action}
-        {secondary}
+        {quote ? <blockquote className="resume__quote">{quote}</blockquote> : null}
+        <div className="resume__actions">
+          {action}
+          {secondary}
+        </div>
       </div>
     </section>
   );

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "world": "atelier-reliure-papier-verge",
+  "seedReference": "seed:11aeba3e8b750a3d",
+  "themes": {
+    "light": {
+      "surface-base": "#f6f2ea",
+      "surface-raised": "#efe9dd",
+      "surface-high": "#fdfbf7",
+      "surface-top": "#e6dfd1",
+      "text-primary": "#1a1714",
+      "text-secondary": "#4e473e",
+      "text-subtle": "#5e564b",
+      "line": "#1a17141a",
+      "line-strong": "#1a171438",
+      "accent": "#ad3b24",
+      "on-accent": "#fdfbf7",
+      "accent-wash": "#ad3b2416",
+      "sheet-bg": "#fffdf9",
+      "sheet-ink": "#1a1714",
+      "paper-shadow": "#1a171414"
+    },
+    "dark": {
+      "surface-base": "#141518",
+      "surface-raised": "#1b1d22",
+      "surface-high": "#23262d",
+      "surface-top": "#2c3039",
+      "text-primary": "#efece6",
+      "text-secondary": "#b8b3aa",
+      "text-subtle": "#a39e95",
+      "line": "#efece618",
+      "line-strong": "#efece633",
+      "accent": "#df7358",
+      "on-accent": "#141518",
+      "accent-wash": "#df735822",
+      "sheet-bg": "#f7f3eb",
+      "sheet-ink": "#1a1714",
+      "paper-shadow": "#08090b66"
+    }
+  },
+  "typography": {
+    "display": "Spectral",
+    "ui": "Hanken Grotesk",
+    "reading": "Literata"
+  }
+}

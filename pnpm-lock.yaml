@@ -300,10 +300,16 @@ importers:
       '@fontsource/cormorant-garamond':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/hanken-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/literata':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/poiret-one':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/spectral':
         specifier: ^5.3.1
         version: 5.3.1
       '@hocuspocus/provider':
@@ -1351,11 +1357,17 @@ packages:
   '@fontsource/cormorant-garamond@5.3.1':
     resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
 
+  '@fontsource/hanken-grotesk@5.3.1':
+    resolution: {integrity: sha512-y52alRCQgLPrl7ugQZd7COvLfp4oSzgKJtKE/7Gry3gGQa2dsK1yrsHPGQvI3n2aFS83AZSg/kLyhfg/TTZyhQ==}
+
   '@fontsource/literata@5.3.1':
     resolution: {integrity: sha512-qcxAcxa/JMLbPHHGTV759HD3peVXKTB4pnfxnegSz1BbJwFs448zv8ek46nb5xHE349Ms1W0/L2ZmB8dz4OFag==}
 
   '@fontsource/poiret-one@5.3.1':
     resolution: {integrity: sha512-7Z6eXNe48NnhnxRvql/0aD2cW1XnOdJJrPFvjwwpVEneMXBt7a4E9Lo2zoc+vW2IzVo9o/30lAuKjU9CRXh+cA==}
+
+  '@fontsource/spectral@5.3.1':
+    resolution: {integrity: sha512-WPB3I9NPvcM3JtgF7n06qC5G1xjC7DzeWHjVNSiTLZcgiO40ukGPupVPAerTYYTEM6/lPpKSD+8ate4TKsJHNw==}
 
   '@grpc/grpc-js@1.14.7':
     resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
@@ -6343,9 +6355,13 @@ snapshots:
 
   '@fontsource/cormorant-garamond@5.3.1': {}
 
+  '@fontsource/hanken-grotesk@5.3.1': {}
+
   '@fontsource/literata@5.3.1': {}
 
   '@fontsource/poiret-one@5.3.1': {}
+
+  '@fontsource/spectral@5.3.1': {}
 
   '@grpc/grpc-js@1.14.7':
     dependencies:

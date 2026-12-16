@@ -157,6 +157,9 @@ export const fr = {
   },
   settings: {
     title: 'Réglages',
+    theme: 'Apparence',
+    themes: { light: 'Papier', dark: 'Encre' },
+    switchTheme: 'Changer de thème',
     language: 'Langue',
     languages: { fr: 'Français', en: 'English' },
     quickOpen: 'Ouvrir l’app directement sur une note',
@@ -489,6 +492,20 @@ export const fr = {
     pillarNoAiBody: 'Zéro suivi publicitaire, zéro lecture automatique de ton manuscrit.',
     pillarOpenTitle: 'Aucune prise d’otage',
     pillarOpenBody: 'Exporte en PDF, Markdown, DOCX, EPUB ou archive ouverte à tout moment.',
+    specimenChapter: 'Chapitre IV — L’Atelier des Cartes',
+    specimenQuote: 'Elle déplia le vélin sur la table de chêne. Là où l’encre avait séché la veille, une crique nouvelle venait d’apparaître.',
+    specimenMeta: '482 mots · Enregistré localement · Aperçu Poche',
+    studioHeading: 'Tout le roman, sans le bruit.',
+    studioItems: {
+      writeTitle: 'Écriture & mise en page',
+      writeBody: 'Éditeur sans distraction, mode concentration paragraphe par paragraphe et aperçu Poche, A5 ou Grand format en direct.',
+      sheetsTitle: 'Fiches & toile de liens',
+      sheetsBody: 'Personnages, lieux et factions reliés automatiquement à chaque mention dans tes chapitres.',
+      mapTitle: 'Cartographie intégrée',
+      mapBody: 'Dessine ton monde ou annote une carte réelle, avec calques, territoires et brouillard de guerre.',
+      plotsTitle: 'Fils d’intrigue & notes',
+      plotsBody: 'Capture une idée en deux secondes, puis range-la dans un chapitre ou une intrigue en quatre temps.',
+    },
   },
 } as const;
 

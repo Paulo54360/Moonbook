@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { updateBook } from '../../db/books';
 import { Button } from '../../components/Button';
+import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { useToast } from '../../components/Toast';
 import { safeFileName, saveFile } from '../../lib/files';
 import { PageSettings } from '../editor/PageSettings';
@@ -171,6 +172,17 @@ export function BookSettingsPage() {
           }
         }}
       />
+      <h2 className="section-label">{t('settings.language')}</h2>
+      <LanguageSwitch />
+
+      <ul className="list settings__links">
+        <li className="list-row">
+          <Link className="list-row__body" to="/settings">
+            <span className="list-row__title">{t('nav.settings')}</span>
+          </Link>
+        </li>
+      </ul>
+
       {sheetRows && <SheetImportDialog bookId={book.id} rows={sheetRows} onClose={() => setSheetRows(null)} />}
     </div>
   );

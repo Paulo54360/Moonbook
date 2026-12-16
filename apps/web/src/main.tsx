@@ -4,15 +4,16 @@ import './design/fonts';
 import './design/global.css';
 import './design/components.css';
 import './features/features.css';
-import { cssVariables } from './design/tokens';
+import { applyTheme, getStoredTheme, themeStylesheet } from './design/tokens';
 import { initI18n } from './i18n';
 import { App } from './App';
 import { bootstrapNative } from './native/bootstrap';
 import { installOutboxHooks } from './features/sync/outbox';
 
 const style = document.createElement('style');
-style.textContent = `:root{${cssVariables()}}`;
+style.textContent = themeStylesheet();
 document.head.prepend(style);
+applyTheme(getStoredTheme());
 
 initI18n();
 bootstrapNative();

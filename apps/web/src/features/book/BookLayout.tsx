@@ -9,6 +9,8 @@ import { prefs } from '../../lib/prefs';
 import { QuickNoteDialog } from '../notes/QuickNoteDialog';
 import { ConflictDialog } from '../sync/ConflictDialog';
 import { Button } from '../../components/Button';
+import { LanguageToggle } from '../../components/LanguageSwitch';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { useBookId } from './useBook';
 
 export function BookLayout() {
@@ -46,6 +48,8 @@ export function BookLayout() {
             <span className="topbar__book">{book.title}</span>
           </div>
           <div className="topbar__side topbar__side--end">
+            <ThemeToggle />
+            <LanguageToggle />
             <Link to="search" className="icon-btn" aria-label={t('common.search')} title={t('common.search')}>
               <Icon name="search" />
             </Link>

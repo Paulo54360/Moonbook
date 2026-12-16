@@ -11,6 +11,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { ListRow } from '../../components/ListRow';
 import { ConfirmDialog, Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
+import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { prefs } from '../../lib/prefs';
 import { ArchiveImportButton } from '../export/ArchiveImportButton';
 
@@ -32,11 +34,18 @@ export function LibraryPage() {
     <main className="page library">
       <header className="library__header">
         <Logo />
-        <Link to="/settings" className="icon-btn" aria-label={t('nav.settings')} title={t('nav.settings')}>
-          <Icon name="settings" />
-        </Link>
+        <div className="library__header-actions">
+          <ThemeToggle />
+          <LanguageSwitch compact />
+          <Link to="/settings" className="icon-btn" aria-label={t('nav.settings')} title={t('nav.settings')}>
+            <Icon name="settings" />
+          </Link>
+        </div>
       </header>
-      <h1 className="page-title">{t('library.title')}</h1>
+      <div className="library__heading-row">
+        <h1 className="page-title">{t('library.title')}</h1>
+        {books.length > 0 ? <Button onClick={() => navigate('/welcome')}>{t('library.create')}</Button> : null}
+      </div>
       {books.length === 0 ? (
         <EmptyState
           title={t('library.emptyTitle')}
@@ -73,13 +82,15 @@ export function LibraryPage() {
             ))}
           </ul>
           <div className="library__actions">
-            <Button onClick={() => navigate('/welcome')}>{t('library.create')}</Button>
+            <ArchiveImportButton />
           </div>
         </>
       )}
-      <div className="library__actions">
-        <ArchiveImportButton />
-      </div>
+      {books.length === 0 ? (
+        <div className="library__actions">
+          <ArchiveImportButton />
+        </div>
+      ) : null}
 
       <Dialog
         open={renaming !== null}
