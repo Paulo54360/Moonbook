@@ -17,7 +17,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "latest",
     "globals": "latest",
-    "typescript": "~6.0.3",
+    "typescript": "~7.0.2",
     "typescript-eslint": "^8.76.0"
   }
 }
