@@ -52,7 +52,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - run: az acr login --name "${{ vars.ACR_LOGIN_SERVER }}"
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Images (api, collab, migrate)
         run: |
           for target in api collab migrate; do
