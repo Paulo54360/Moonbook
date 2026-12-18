@@ -77,7 +77,8 @@ export function LabelDialog({ points, commit, onClose }: { points: Point[]; comm
 
 export function RegionDialog({ map, points, factions, onClose }: { map: MapDoc; points: Point[]; factions: Sheet[]; onClose: () => void }) {
   const { t } = useTranslation();
-  const [factionId, setFactionId] = useState(factions[0]?.id ?? '');
+  const [chosenFaction, setFactionId] = useState<string | undefined>(undefined);
+  const factionId = chosenFaction ?? factions[0]?.id ?? '';
   const [newFaction, setNewFaction] = useState('');
   const [name, setName] = useState('');
   const canSave = Boolean(factionId || newFaction.trim());
@@ -111,7 +112,7 @@ export function RegionDialog({ map, points, factions, onClose }: { map: MapDoc; 
       </label>
       {!factionId && (
         <label className="field">
-          <span>{t('sheets.name')}</span>
+          <span>{t('map.region.newFactionName')}</span>
           <input className="input" value={newFaction} onChange={(e) => setNewFaction(e.target.value)} />
         </label>
       )}

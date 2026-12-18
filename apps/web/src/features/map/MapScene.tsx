@@ -143,6 +143,7 @@ function Pins({ pins, props }: { pins: Pin[]; props: SceneProps }) {
 }
 
 function Regions({ regions, factions, showLabels }: { regions: Region[]; factions: Sheet[]; showLabels: boolean }) {
+  const { ink, halo } = usePalette();
   return (
     <g>
       {regions.map((region) => {
@@ -153,7 +154,7 @@ function Regions({ regions, factions, showLabels }: { regions: Region[]; faction
           <g key={region.id} data-region={region.id}>
             <path d={`${smoothPath([...region.points, region.points[0]!])}Z`} fill={color} fillOpacity={0.18} stroke={color} strokeWidth={3} strokeDasharray="12 6" />
             {showLabels && (
-              <text x={cx} y={cy} textAnchor="middle" fill={color} fontSize={28} fontFamily="Poiret One, sans-serif" letterSpacing={5}>
+              <text x={cx} y={cy} textAnchor="middle" fill={ink} stroke={halo} strokeWidth={6} paintOrder="stroke" strokeLinejoin="round" fontSize={28} fontWeight={700} fontFamily="Cormorant Garamond, serif" letterSpacing={4}>
                 {(region.name || faction).toUpperCase()}
               </text>
             )}
