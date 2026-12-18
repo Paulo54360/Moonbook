@@ -8,6 +8,8 @@ export const MAP_SHAPES: MapShape[] = ['island', 'continent', 'archipelago'];
 const CELL = 30;
 const COLS = 80;
 const ROWS = 53;
+/** Cases de mer garanties tout autour : la terre ne touche jamais le bord. */
+const SEA_MARGIN = 3;
 const DENSITY = (CELL / 50) ** 2;
 const BRUSH = CELL * 1.5;
 const MOUNTAIN_LEVEL = 0.64;
@@ -73,7 +75,8 @@ export function heightGrid(seed: number, shape: MapShape): number[][] {
       const edge = Math.min(1, Math.hypot((u - 0.5) * 2, (v - 0.5) * 2));
       const [wu, wv] = warp(u, v * (ROWS / COLS), seed);
       const noise = fractalNoise(wu, wv, seed, frequency);
-      return Math.max(0, noise - Math.pow(edge, 2) * falloff * 0.5);
+      const inOpenSea = col < SEA_MARGIN || row < SEA_MARGIN || col >= COLS - SEA_MARGIN || row >= ROWS - SEA_MARGIN;
+      return inOpenSea ? 0 : Math.max(0, noise - Math.pow(edge, 2) * falloff * 0.5);
     }),
   );
 }
