@@ -74,7 +74,7 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 
 **Comment** : recherche faite dans l'appareil, sans service externe.
 
-## 11. La carte ✅ (avec deux exceptions)
+## 11. La carte ✅ (avec deux exceptions et dix points à corriger)
 
 **Ce que ça fait** :
 - Importer une image de carte, ou dessiner la sienne (pinceaux de terrain, annulation, tampons, chemins, étiquettes courbes).
@@ -107,13 +107,36 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 - **Légende** : optionnelle, construite d'après ce qui est dessiné (terrains, chemins, symboles).
 - **Symboles** : 8 nouveaux (phare, moulin, campement, ferme, palmier, cactus, mine, navire), 28 au total.
 - **Corrigé** : les boutons +, − et Recentrer ne répondaient pas à la souris (la carte capturait le pointeur).
-- **Pas fait** : rose des vents ; l'export de la légende et de la grille n'a pas été regardé en grand format.
+- **Fait depuis** : rose des vents. **À regarder** : l'export de la légende et de la grille n'a pas été regardé en grand format.
 
 **Ajouté le 2026-12-18 (étape 4 « génération aléatoire », sans IA) 🟡** :
 - Sur la page des cartes, trois boutons : **Une île**, **Un continent**, **Un archipel**. Chacun crée une carte dessinée déjà remplie : terre, forêts, montagnes et neige, fleuves, villes et ports, arbres et reliefs. Ensuite tout se modifie avec les outils habituels.
 - **Technique** : `generateMap.ts`, bruit fractal en grille 80 × 53 avec décroissance vers les bords, seuils d'altitude pour les terrains, fleuves qui descendent vers la mer, villes en bord de côte. Une même graine redonne la même carte. 6 tests.
 - **Corrigé au passage** : la vue ne se recentrait pas à l'ouverture d'une carte.
-- **Pas fait** : noms de lieux générés, choix de la graine par l'utilisateur, régénérer une carte existante, rendu des côtes encore un peu en escalier de près.
+- **Fait depuis** : noms de lieux générés, régénérer une carte. **Pas fait** : choix de la graine par l'utilisateur.
+
+**Ajouté ensuite, le 2026-12-18 (tout est commité et poussé)** :
+- **Outils** : *Territoire* (entourer un pays ou un village crée ou lie une fiche faction ou lieu ; un clic sur la zone ouvre la fiche), *Relief* (monter ou creuser le terrain), outil *Lieu* dans la barre, libellés courts sous chaque outil, indication contextuelle en bas de carte, bouton *Régénérer*. Le contour fermé au pinceau se remplit tout seul.
+- **Carte infinie** : plus de bord, on dessine où l'on veut, Recentrer et export portent sur tout le dessin.
+- **Rendu** : contours irréguliers, fleuves effilés, montagnes hachurées, hachures de pente, rose des vents. Quatre styles : Nuit, Parchemin (par défaut), Carte ancienne, **Vieille toile** (mer tachée, terres ambrées, côtes à hachures d'encre, noms en onciale, massifs de montagnes en « M » serrés).
+- **Génération** : noms de villes, **jusqu'à 36 hameaux nommés** (Port- près de la mer, Mont- près des cimes), nom de mer, de massif, de forêt et de lac, **lacs intérieurs et îlots**. Même graine, même carte.
+- **Légende** : fixe à l'écran dans le coin bas-droit, discrète, où que l'on soit sur la carte (dans l'export elle reste au coin du dessin).
+- **Fluidité** (mesure sans GPU) : 16 à 21 ms au repos, pics de 167 ms au zoom. À confirmer sur ta machine.
+- **Technique** : `generateMap.ts`, `mapPalette.ts`, `MapEffects.tsx`, `MapScene.tsx`. 133 tests.
+
+**Regard d'un jeune écrivain sur la carte, recette du 2026-12-18** :
+Ce qui marche : état vide clair (générer en un clic), carte générée belle dès l'arrivée, outils lisibles, pose d'un lieu avec fiche, panneau « Présents ici », territoire vers fiche.
+Ce qui gêne, par ordre d'importance :
+1. 🔴 **Les noms générés ne sont pas des fiches.** Les villes et hameaux de la carte n'existent pas dans Fiches > Lieux : impossible d'y écrire leur histoire. C'est le même principe que « la frontière crée l'entité ».
+2. 🔴 **Mobile** : le titre de la carte est caché par les boutons Régénérer, Calques et Exporter, et la légende occupe un tiers de l'écran en recouvrant les boutons de zoom.
+3. 🟠 **Noms qui se recouvrent** (nom de lac sur un nom de ville, lieu posé sur un nom de forêt) : le générateur place les noms sans vérifier les collisions.
+4. 🟠 **Le lieu posé est un petit losange** peu visible sur une carte dense, sans l'icône d'un lieu.
+5. 🟠 **Fenêtre Calques** : très longue (le choix du style est en bas, il faut défiler), cases à gauche et noms à droite, « Largeur de la carte » sans exemple.
+6. 🟠 **Options du Brouillard** : elles poussent la carte vers le bas au lieu de flotter (le même défaut avait été corrigé pour les autres outils).
+7. 🟡 **Panneau d'un lieu** : une fenêtre longue qui cache la carte ; le bas (Modifier) demande de défiler.
+8. 🟡 **Pose d'un lieu** : on ne peut pas choisir une fiche de lieu existante, seulement en créer une.
+9. 🟡 Deux fleuves parallèles se touchent parfois près des montagnes.
+10. 🟡 Le style Vieille toile n'est pas le style par défaut (question posée, sans réponse).
 
 **Exceptions** :
 - 🟡 **Carte du monde réel hors ligne** : le code existe (MapLibre + fichier de carte local), jamais testé avec un vrai fichier.
