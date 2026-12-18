@@ -22,7 +22,7 @@ import { contentArea, hitItem, itemBounds, moveItem } from './selection';
 import { distanceOf, formatDistance } from './mapScale';
 import { LabelDialog, NameDialog, RegionDialog, type PlaceChoice } from './MapDialogs';
 import { RealMapView } from './RealMapView';
-import { smoothPath } from './drawingOps';
+import { hamletAt, smoothPath } from './drawingOps';
 import { colors } from '../../design/tokens';
 import type { DrawItem, Point } from './drawingTypes';
 
@@ -196,6 +196,19 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
 
   if (!data || !allMaps) return null;
   const selectedItem = selectedIndex === undefined ? undefined : data.items[selectedIndex];
+  const hamlet = selectedIndex === undefined ? undefined : hamletAt(data.items, selectedIndex);
+  const reroll = async (seed?: number) => {
+    const next = await regenerate(map, seed);
+    if (!next) return;
+    drawing.commit(() => next.items);
+    void updateMap(map.id, { generated: next.generated });
+  };
+  const makePlace = async (found: NonNullable<typeof hamlet>) => {
+    const pin = await placePin(map, found.name, found.x / map.width, found.y / map.height);
+    await updatePin(pin.id, { icon: 'camp' });
+    drawing.commit((items) => items.filter((_, i) => !found.indices.includes(i)));
+    setSelectedIndex(undefined);
+  };
   const placeNames = data.placeNames;
   const selectPin = (pin: Pin) => {
     setSelected(pin);
@@ -223,12 +236,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
           {map.generated && (
             <Button
               variant="quiet"
-              onClick={async () => {
-                const next = await regenerate(map);
-                if (!next) return;
-                drawing.commit(() => next.items);
-                void updateMap(map.id, { generated: next.generated });
-              }}
+              onClick={() => void reroll()}
             >
               <Icon name="history" size={18} /> {t('map.regenerate')}
             </Button>
@@ -287,6 +295,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
                 drawing.commit((items) => [...items, { ...moveItem(items[selectedIndex]!, offset, offset), ...(items[selectedIndex]!.kind === 'stamp' ? { id: crypto.randomUUID() } : {}) }]);
                 setSelectedIndex(data.items.length);
               }}
+              onMakePlace={hamlet ? () => void makePlace(hamlet) : undefined}
               onDelete={() => {
                 if (selectedIndex === undefined) return;
                 drawing.commit((items) => items.filter((_, i) => i !== selectedIndex));
@@ -438,7 +447,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
       {prompt?.kind === 'label' && <LabelDialog points={prompt.points} commit={drawing.commit} onClose={() => setPrompt(undefined)} />}
       {prompt?.kind === 'region' && <RegionDialog map={map} points={prompt.points} sheets={data.sheets} onClose={() => setPrompt(undefined)} />}
 
-      <LayersPanel map={map} open={panel === 'layers'} onOpenChange={(open) => setPanel(open ? 'layers' : undefined)} showSecrets={showSecrets} onShowSecrets={setShowSecrets} />
+      <LayersPanel map={map} onReseed={(seed) => void reroll(seed)} open={panel === 'layers'} onOpenChange={(open) => setPanel(open ? 'layers' : undefined)} showSecrets={showSecrets} onShowSecrets={setShowSecrets} />
       <FactionsPanel bookId={bookId} factions={data.factions} relations={data.relations} open={panel === 'factions'} onOpenChange={(open) => setPanel(open ? 'factions' : undefined)} />
       {panel === 'export' && <ExportDialog scene={scene} open onOpenChange={(open) => !open && setPanel(undefined)} />}
       <ConfirmDialog

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Point } from './drawingTypes';
-import { isClosedLoop, riverSegments, smoothPoints, wobbledPoints } from './drawingOps';
+import type { DrawItem, Point } from './drawingTypes';
+import { hamletAt, isClosedLoop, riverSegments, smoothPoints, wobbledPoints } from './drawingOps';
 
 const line = (count: number): Point[] => Array.from({ length: count }, (_, i) => [i * 10, 0]);
 
@@ -65,5 +65,20 @@ describe('contour fermé au pinceau', () => {
   it('ignore une boucle minuscule', () => {
     const tiny = circle.map(([x, y]): Point => [x / 20, y / 20]);
     expect(isClosedLoop([...tiny, tiny[0]!], 40)).toBe(false);
+  });
+});
+
+describe('hameau dessiné', () => {
+  const dot: DrawItem = { kind: 'stamp', id: 'd', stamp: 'dot', x: 100, y: 100, scale: 1, rotation: 0, layer: 'front' };
+  const label: DrawItem = { kind: 'label', id: 'l', text: 'Orlis', points: [[110, 107], [200, 107]], size: 19, font: 'display' };
+
+  it('retrouve le nom depuis le point, et le point depuis le nom', () => {
+    const items = [dot, label];
+    expect(hamletAt(items, 0)).toEqual({ name: 'Orlis', x: 100, y: 100, indices: [0, 1] });
+    expect(hamletAt(items, 1)?.indices).toEqual([0, 1]);
+  });
+
+  it("refuse un nom sans point à côté", () => {
+    expect(hamletAt([label], 0)).toBeUndefined();
   });
 });

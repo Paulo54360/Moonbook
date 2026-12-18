@@ -15,7 +15,7 @@ import { DEFAULT_MAP_STYLE, MAP_STYLES } from './mapPalette';
 import { DISTANCE_UNITS } from './mapScale';
 
 /** Calques : afficher, masquer, réordonner ; état conservé par carte (Story 4.5). */
-export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecrets }: { map: MapDoc; open: boolean; onOpenChange: (open: boolean) => void; showSecrets: boolean; onShowSecrets: (show: boolean) => void }) {
+export function LayersPanel({ map, onReseed, open, onOpenChange, showSecrets, onShowSecrets }: { map: MapDoc; onReseed: (seed: number) => void; open: boolean; onOpenChange: (open: boolean) => void; showSecrets: boolean; onShowSecrets: (show: boolean) => void }) {
   const { t } = useTranslation();
   const order = map.layerOrder ?? DEFAULT_LAYER_ORDER;
   const hidden = new Set(map.hiddenGroups);
@@ -60,11 +60,31 @@ export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecret
         })}
       </ul>
       {map.kind !== 'real' && <Landmarks map={map} />}
+      {map.generated && <SeedField key={map.generated.seed} seed={map.generated.seed} onReseed={onReseed} />}
       <label className="toggle">
         <input type="checkbox" checked={showSecrets} onChange={(e) => onShowSecrets(e.target.checked)} />
         <span>{t('map.withSecrets')}</span>
       </label>
     </Dialog>
+  );
+}
+
+/** Une même graine redonne la même carte : on la note pour retrouver une carte, ou on en tape une. */
+function SeedField({ seed, onReseed }: { seed: number; onReseed: (seed: number) => void }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(String(seed));
+  const chosen = Number(value);
+  return (
+    <div className="field">
+      <span>{t('map.seed')}</span>
+      <div className="row">
+        <input className="input" inputMode="numeric" aria-label={t('map.seed')} value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))} />
+        <Button variant="secondary" disabled={value === '' || chosen === seed} onClick={() => onReseed(chosen)}>
+          {t('map.seedApply')}
+        </Button>
+      </div>
+      <small className="muted">{t('map.seedHint')}</small>
+    </div>
   );
 }
 

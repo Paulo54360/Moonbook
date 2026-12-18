@@ -113,7 +113,7 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 - Sur la page des cartes, trois boutons : **Une île**, **Un continent**, **Un archipel**. Chacun crée une carte dessinée déjà remplie : terre, forêts, montagnes et neige, fleuves, villes et ports, arbres et reliefs. Ensuite tout se modifie avec les outils habituels.
 - **Technique** : `generateMap.ts`, bruit fractal en grille 80 × 53 avec décroissance vers les bords, seuils d'altitude pour les terrains, fleuves qui descendent vers la mer, villes en bord de côte. Une même graine redonne la même carte. 6 tests.
 - **Corrigé au passage** : la vue ne se recentrait pas à l'ouverture d'une carte.
-- **Fait depuis** : noms de lieux générés, régénérer une carte. **Pas fait** : choix de la graine par l'utilisateur.
+- **Fait depuis** : noms de lieux générés, régénérer une carte. Choix de la graine : fait (point 15).
 
 **Ajouté ensuite, le 2026-12-18 (tout est commité et poussé)** :
 - **Outils** : *Territoire* (entourer un pays ou un village crée ou lie une fiche faction ou lieu ; un clic sur la zone ouvre la fiche), *Relief* (monter ou creuser le terrain), outil *Lieu* dans la barre, libellés courts sous chaque outil, indication contextuelle en bas de carte, bouton *Régénérer*. Le contour fermé au pinceau se remplit tout seul.
@@ -127,7 +127,7 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 **Regard d'un jeune écrivain sur la carte, recette du 2026-12-18** :
 Ce qui marche : état vide clair (générer en un clic), carte générée belle dès l'arrivée, outils lisibles, pose d'un lieu avec fiche, panneau « Présents ici », territoire vers fiche.
 Ce qui gênait, tout traité le 2026-12-18 :
-1. ✅ **Les noms générés ne sont pas des fiches** → chaque ville générée est maintenant un lieu avec sa fiche (visible dans Fiches > Lieux). « Régénérer » remplace les lieux : une fiche où tu as écrit est gardée, seulement détachée de la carte. Les hameaux restent du décor (pas de fiche, pour ne pas remplir la liste).
+1. ✅ **Les noms générés ne sont pas des fiches** → chaque ville générée est maintenant un lieu avec sa fiche (visible dans Fiches > Lieux). « Régénérer » remplace les lieux : une fiche où tu as écrit est gardée, seulement détachée de la carte. Les hameaux restent du décor, mais chacun peut devenir un lieu avec fiche en un clic (point 14).
 2. ✅ **Mobile** : le titre passe sur sa propre ligne, la légende fixe disparaît sous 900 px (elle reste dans l'export, et dans Calques).
 3. ✅ **Noms qui se recouvrent** : le générateur réserve la place de chaque nom ; il le décale ou le retire s'il en gêne un autre (test ajouté).
 4. ✅ **Lieu peu visible** : l'épingle est une pastille avec l'icône du lieu, plus un losange.
@@ -139,6 +139,8 @@ Ce qui gênait, tout traité le 2026-12-18 :
 11. ✅ **Rose des vents, échelle et grille** suivent la zone dessinée sur la carte infinie (la grille couvre tout le dessin).
 12. ✅ Vérifiés en recette : thème sombre de l'app avec les styles de carte, écran de 760 px, téléphone de 390 px (carte bien cadrée, légende masquée).
 13. ✅ Sur écran étroit, le zoom remonte au-dessus du bouton rond des notes. **Reste** : un relief sculpté à la main n'a pas les hachures de côte (elles suivent les traits de terrain, pas le relief).
+14. ✅ **Hameau en lieu** : avec l'outil Choisir, un hameau (point ou nom) propose « Faire un lieu avec fiche » : il devient une épingle avec sa fiche de lieu.
+15. ✅ **Graine** : dans Calques, une carte générée affiche sa graine ; en taper une autre régénère la carte (même nombre, même carte).
 10. ✅ **Style par défaut** : les cartes générées sont en Vieille toile ; les cartes dessinées à la main restent en Parchemin.
 
 **Exceptions** :

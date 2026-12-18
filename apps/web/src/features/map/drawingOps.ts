@@ -80,6 +80,30 @@ export function clusterOffsets(id: string, count: number): { dx: number; dy: num
   return Array.from({ length: count }, () => ({ dx: (random() - 0.5) * 56, dy: (random() - 0.5) * 36, scale: 0.55 + random() * 0.35 })).sort((a, b) => a.dy - b.dy);
 }
 
+const HAMLET_REACH = 70;
+
+/** Un hameau dessiné : son point et son nom, qui peuvent devenir un vrai lieu avec fiche. */
+export function hamletAt(items: DrawItem[], index: number): { name: string; x: number; y: number; indices: number[] } | undefined {
+  const picked = items[index];
+  if (!picked) return undefined;
+  const dotIndex = picked.kind === 'stamp' && picked.stamp === 'dot' ? index : undefined;
+  const labelIndex = picked.kind === 'label' ? index : undefined;
+  const near = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= HAMLET_REACH;
+  const find = (from: [number, number], match: (item: DrawItem) => [number, number] | undefined) =>
+    items.findIndex((item) => {
+      const point = match(item);
+      return point !== undefined && near(from, point);
+    });
+  const labelStart = (item: DrawItem): [number, number] | undefined => (item.kind === 'label' ? [item.points[0]![0], item.points[0]![1]] : undefined);
+  const dotPoint = (item: DrawItem): [number, number] | undefined => (item.kind === 'stamp' && item.stamp === 'dot' ? [item.x, item.y] : undefined);
+  const dot = dotIndex ?? find(labelStart(picked) ?? [0, 0], dotPoint);
+  const label = labelIndex ?? find(dotPoint(picked) ?? [0, 0], labelStart);
+  const dotItem = items[dot];
+  const labelItem = items[label];
+  if (dotItem?.kind !== 'stamp' || labelItem?.kind !== 'label') return undefined;
+  return { name: labelItem.text, x: dotItem.x, y: dotItem.y, indices: [dot, label] };
+}
+
 const WOBBLE_STEP = 24;
 
 /** Champ de déformation lisse et déterministe : deux points voisins sont décalés presque pareil. */

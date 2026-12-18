@@ -78,9 +78,9 @@ async function addGeneratedPlaces(map: MapDoc, places: GeneratedPlace[]): Promis
 }
 
 /** Tire une nouvelle carte de la même forme, avec de nouveaux lieux. Seul le dessin se retrouve par « Annuler ». */
-export async function regenerate(map: MapDoc): Promise<{ items: DrawItem[]; generated: NonNullable<MapDoc['generated']> } | undefined> {
+export async function regenerate(map: MapDoc, chosenSeed?: number): Promise<{ items: DrawItem[]; generated: NonNullable<MapDoc['generated']> } | undefined> {
   if (!map.generated) return undefined;
-  const seed = Math.floor(Math.random() * 1e9);
+  const seed = chosenSeed ?? Math.floor(Math.random() * 1e9);
   const world = generateWorld(seed, map.generated.shape);
   await removeGeneratedPlaces(map);
   await addGeneratedPlaces(map, world.places);

@@ -14,6 +14,8 @@ interface Props {
   onChange: (next: DrawItem, merge: string) => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  /** Présent quand l'élément est un hameau dessiné : le transformer en lieu avec fiche. */
+  onMakePlace?: () => void;
 }
 
 function Range({ label, value, min, max, step = 1, onChange }: { label: string; value: number; min: number; max: number; step?: number; onChange: (value: number) => void }) {
@@ -88,12 +90,17 @@ function ItemOptions({ item, unit, onChange }: Pick<Props, 'unit' | 'onChange'> 
 }
 
 /** Réglages de l'élément sélectionné : taille, rotation, terrain, doublon, suppression. */
-export function MapSelection({ item, unit, onChange, onDuplicate, onDelete }: Props) {
+export function MapSelection({ item, unit, onChange, onDuplicate, onDelete, onMakePlace }: Props) {
   const { t } = useTranslation();
   if (!item) return <p className="map-hint muted">{t('map.selection.hint')}</p>;
   return (
     <div className="map-options">
       <ItemOptions item={item} unit={unit} onChange={onChange} />
+      {onMakePlace && (
+        <Button variant="secondary" onClick={onMakePlace}>
+          {t('map.selection.makePlace')}
+        </Button>
+      )}
       <Button variant="quiet" onClick={onDuplicate}>
         {t('map.selection.duplicate')}
       </Button>
