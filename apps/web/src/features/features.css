@@ -754,6 +754,8 @@
   display: flex;
 }
 .map-toolbar-wrap {
+  position: relative;
+  z-index: 3;
   padding: 0 var(--space-4);
   border-bottom: 1px solid var(--color-line);
   background: var(--color-surface-raised);
@@ -780,6 +782,17 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) 0;
+}
+/* Les réglages de l'outil flottent sous la barre : la carte ne saute plus quand on change d'outil. */
+.map-toolbar-wrap > .map-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-line);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.08);
 }
 .map-options__range {
   display: flex;
@@ -835,7 +848,7 @@
 }
 .map-canvas__hint {
   position: absolute;
-  top: var(--space-2);
+  bottom: var(--space-3);
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
