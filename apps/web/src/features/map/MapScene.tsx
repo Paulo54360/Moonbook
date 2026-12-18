@@ -3,10 +3,10 @@ import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
 import { centroid, naturalPath, smoothPath } from './drawingOps';
 import { stampById } from './stamps';
-import { FOG_FILLS, LINE_ART, MAP_BACKGROUND, PATH_STYLES, REGION_COLORS, TERRAIN_COLORS } from './mapPalette';
+import { FOG_FILLS, LINE_ART, MAP_BACKGROUND, MAP_HALO, PIN_COLOR, PATH_STYLES, REGION_COLORS, TERRAIN_COLORS } from './mapPalette';
 import { isRevealed } from './fog';
 import { DEFAULT_LAYER_ORDER } from './maps';
-import { colors } from '../../design/tokens';
+import { colors, darkColors } from '../../design/tokens';
 
 export interface SceneProps {
   map: MapDoc;
@@ -54,7 +54,7 @@ function Label({ item }: { item: LabelItem }) {
   return (
     <g data-label={item.id}>
       <path id={id} d={smoothPath(item.points)} fill="none" stroke="none" />
-      <text fill={LINE_ART} fontSize={item.size} fontFamily={item.font === 'deco' ? 'Poiret One, sans-serif' : 'Cormorant Garamond, serif'} fontStyle={item.font === 'display' ? 'italic' : undefined} letterSpacing={item.font === 'deco' ? item.size * 0.2 : undefined}>
+      <text fill={LINE_ART} stroke={MAP_HALO} strokeWidth={item.size * 0.18} strokeLinejoin="round" paintOrder="stroke" fontSize={item.size} fontFamily={item.font === 'deco' ? 'Poiret One, sans-serif' : 'Cormorant Garamond, serif'} fontStyle={item.font === 'display' ? 'italic' : undefined} letterSpacing={item.font === 'deco' ? item.size * 0.2 : undefined}>
         <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">
           {item.text}
         </textPath>
@@ -100,14 +100,14 @@ function Pins({ pins, props }: { pins: Pin[]; props: SceneProps }) {
             onKeyDown={props.onPinSelect ? (e) => e.key === 'Enter' && props.onPinSelect!(pin) : undefined}
           >
             {current && <circle cx={x} cy={y} r={s * 1.6} fill={colors['accent-wash']} />}
-            <rect x={x - s / 2} y={y - s / 2} width={s} height={s} transform={`rotate(45 ${x} ${y})`} fill={current || selected ? colors.accent : colors['text-subtle']} stroke={colors['surface-base']} strokeWidth={s / 8} />
+            <rect x={x - s / 2} y={y - s / 2} width={s} height={s} transform={`rotate(45 ${x} ${y})`} fill={current || selected ? darkColors.accent : PIN_COLOR} stroke={MAP_HALO} strokeWidth={s / 8} />
             {icon && (
               <g transform={`translate(${x + s * 0.9} ${y - s * 1.9}) scale(${s / 28})`}>
                 <path d={icon.path} fill="none" stroke={LINE_ART} strokeWidth={2} />
               </g>
             )}
             {props.showLabels !== false && (
-              <text x={x} y={y + s * 2.2} textAnchor="middle" fontSize={s * 1.5} fill={LINE_ART} fontFamily="Cormorant Garamond, serif" fontStyle="italic" stroke={colors['surface-base']} strokeWidth={s * 0.25} paintOrder="stroke">
+              <text x={x} y={y + s * 2.2} textAnchor="middle" fontSize={s * 1.5} fill={LINE_ART} fontFamily="Cormorant Garamond, serif" fontStyle="italic" stroke={MAP_HALO} strokeWidth={s * 0.25} paintOrder="stroke">
                 {name}
                 {pin.secret ? ' ·' : ''}
               </text>
