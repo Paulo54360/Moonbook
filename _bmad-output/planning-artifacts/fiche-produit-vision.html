@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonbook, la vision</title>
+<meta name="claude:search" content="Fiche produit en français d'un logiciel d'écriture et de création d'univers pour auteurs de fiction. Elle présente l'idée, les outils prévus, ce qui le distingue des concurrents, l'état d'avancement et les choix encore ouverts. Page de lecture sobre, thème sombre brun et ambre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Poiret+One&family=Literata:wght@400&family=Atkinson+Hyperlegible+Next:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : une colonne de lecture, filets fins plutôt que des cartes, un seul accent ambre. */
+:root{
+  --base:#171210; --raised:#1f1915; --text:#ece2d4; --text-2:#b7a893; --line:#ece2d433; --accent:#d9975b;
+  --display:'Cormorant Garamond',Georgia,serif; --label:'Poiret One','Century Gothic',sans-serif;
+  --read:'Literata',Georgia,serif; --body:'Atkinson Hyperlegible Next',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--base)}
+body{margin:0;background:var(--base);color:var(--text);font:400 17px/1.6 var(--body)}
+main{max-width:720px;margin:0 auto;padding:0 20px 80px}
+.signet{width:18px;height:64px;background:var(--accent);margin-left:20px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+header{padding:32px 0 40px;border-bottom:1px solid var(--line)}
+.label{font:400 13px/1.2 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--text-2)}
+h1{font:400 clamp(44px,9vw,72px)/1 var(--display);margin:16px 0 20px;letter-spacing:-.01em}
+.lede{font:400 20px/1.7 var(--read);color:var(--text);margin:0;max-width:34em;text-wrap:pretty}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+h2{font:400 32px/1.15 var(--display);margin:10px 0 18px;text-wrap:balance}
+p{margin:0 0 14px;max-width:38em}
+.rows{display:grid;gap:0;margin:20px 0 0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 24px;padding:16px 0;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0;padding-top:4px}
+.rows b{font:600 17px/1.3 var(--display);font-size:22px;font-weight:600}
+.rows span{color:var(--text-2)}
+.voies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:20px}
+.voie{padding-top:14px;border-top:1px solid var(--accent)}
+.voie h3{font:400 24px/1.2 var(--display);margin:6px 0 10px}
+.voie p{color:var(--text-2);font-size:16px}
+.etat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}
+.etat h3{font:400 13px/1.2 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--text-2);margin:0 0 12px}
+.etat ul{margin:0;padding:0;list-style:none;color:var(--text);font-size:16px}
+.etat li{padding:8px 0;border-top:1px solid var(--line)}
+.quote{font:400 20px/1.7 var(--read);border-left:2px solid var(--accent);padding:4px 0 4px 20px;margin:22px 0;max-width:34em}
+footer{padding-top:28px;color:var(--text-2);font-size:14px}
+@media (max-width:620px){
+  .rows li{grid-template-columns:1fr}
+  .voies,.etat{grid-template-columns:1fr}
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="signet" aria-hidden="true"></div>
+<main>
+<header>
+  <div class="label">Fiche produit · mise à jour du 17 décembre 2026</div>
+  <h1>Moonbook</h1>
+  <p class="lede">Un atelier pour construire un univers et le faire vivre, en français, dans un seul endroit calme où tout est relié : personnages, factions, intrigues et carte.</p>
+</header>
+
+<section>
+  <div class="label">Le produit</div>
+  <h2>S'immerger dans son univers, avec une vue sur tout</h2>
+  <ul class="rows">
+    <li><b>Personnages</b><span>Des fiches, un vrai arbre généalogique et un schéma des relations : qui est lié à qui, allié ou ennemi.</span></li>
+    <li><b>Factions, pays, clans</b><span>Les groupes de l'univers, leurs membres, leurs territoires et leurs rapports.</span></li>
+    <li><b>Intrigues parallèles</b><span>Chaque fil narratif ouvert avec son état, pour ne plus en oublier un.</span></li>
+    <li><b>Carte interactive</b><span>Une carte reliée aux lieux, aux personnages et aux factions. Son rendu et son usage sont en cours de réflexion.</span></li>
+    <li><b>Rédaction</b><span>Un espace pour écrire l'histoire, avec un aperçu fidèle de la page.</span></li>
+    <li><b>IA, en option</b><span>Désactivée par défaut. Si l'utilisateur la veut, il branche sa propre clé : elle génère une carte ou des personnages et n'envoie que le strict nécessaire.</span></li>
+  </ul>
+  <p style="margin-top:18px">Plus tard : l'écriture à plusieurs, un mode jeu de rôle complet (une vue pour le meneur, une pour les joueurs) et une application mobile.</p>
+</section>
+
+<section>
+  <div class="label">Le terrain</div>
+  <h2>Le marché est plus occupé que prévu</h2>
+  <p>Plusieurs outils couvrent déjà une grande partie de cette idée. Plotiar propose éditeur, fiches, arbres généalogiques, cartes et calendriers, dès 5 $ par mois. Vita Nuova est une plateforme française d'écriture avec coachs et formations. Campfire, très complet, n'existe qu'en anglais.</p>
+  <p>Côté auteurs, un livre auto-édité vend en moyenne 22 exemplaires imprimés en France, d'après une étude du ministère de la Culture : la clientèle prête à payer est étroite.</p>
+  <p class="quote">Refaire la même chose en moins bien ne suffit pas. Il faut un angle précis, bien exécuté.</p>
+</section>
+
+<section>
+  <div class="label">Ce qui peut faire la différence</div>
+  <h2>Des pistes, pas encore des preuves</h2>
+  <ul class="rows">
+    <li><b>Une vraie expérience en français</b><span>Interface, vocabulaire et public francophone. À vérifier face aux outils qui existent déjà.</span></li>
+    <li><b>Une carte vraiment bonne</b><span>Aujourd'hui, la carte de Moonbook doit être refaite. C'est le point où le produit pourrait se démarquer.</span></li>
+    <li><b>Un univers entièrement relié</b><span>Une fiche apparaît sur la carte, une intrigue suit ses personnages.</span></li>
+    <li><b>Un lieu calme</b><span>Peu de gestes, une ambiance sobre, à l'inverse des outils jugés lourds.</span></li>
+    <li><b>Des données qui restent à l'utilisateur</b><span>Export libre, IA toujours optionnelle.</span></li>
+  </ul>
+</section>
+
+<section>
+  <div class="label">Où on en est</div>
+  <h2>Une grande partie est déjà développée</h2>
+  <p>On est en phase de développement, sans date limite. La mise en ligne finale est mise de côté pour l'instant.</p>
+  <div class="etat">
+    <div><h3>Développé</h3><ul><li>Écriture et fiches</li><li>Intrigues et liens</li><li>Synchronisation entre appareils</li><li>Export du livre</li></ul></div>
+    <div><h3>À refaire ou à créer</h3><ul><li>La carte</li><li>L'arbre généalogique</li><li>L'IA optionnelle</li></ul></div>
+    <div><h3>Plus tard</h3><ul><li>Écrire à plusieurs</li><li>Mode jeu de rôle complet</li><li>Application mobile</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="label">Le choix fait</div>
+  <h2>Un produit pour les écrivains</h2>
+  <p>Moonbook s'adresse aux auteurs de fiction qui construisent un univers et écrivent leur histoire. Le jeu de rôle reste une possibilité pour plus tard.</p>
+  <div class="label" style="margin-top:28px">Là où on hésite encore</div>
+  <h2>À quoi sert la carte à un écrivain ?</h2>
+  <p>Une carte en relief impressionne, mais elle n'aide pas forcément à écrire. La piste la plus prudente est une carte 2D soignée, reliée aux lieux et aux personnages, que l'auteur peut aussi exporter. La 3D reste une idée à garder pour plus tard.</p>
+</section>
+
+<section>
+  <div class="label">La suite</div>
+  <h2>Valider avant de construire</h2>
+  <ul class="rows">
+    <li><b>1. Tester les concurrents</b><span>Essayer les versions gratuites de Plotiar, Vita Nuova et Campfire pour voir leurs forces et leurs manques.</span></li>
+    <li><b>2. Parler aux futurs utilisateurs</b><span>Cinq à dix auteurs francophones : leurs outils, leurs frustrations, ce qu'ils paieraient.</span></li>
+    <li><b>3. Choisir un angle précis</b><span>Trouver ce qui distingue Moonbook des outils d'écriture existants, puis refaire la carte autour d'un vrai besoin d'auteur.</span></li>
+    <li><b>4. Livrer un premier produit sur le web</b><span>Puis ajouter l'écriture à plusieurs, le mode jeu de rôle et l'application mobile.</span></li>
+  </ul>
+</section>
+
+<footer>Document de travail. « Développé » reprend le suivi du projet, sans test sur de vrais utilisateurs. Les points non tranchés sont indiqués comme tels.</footer>
+</main>
+</body>
+</html>
