@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Point } from './drawingTypes';
+import type { Bounds } from './selection';
 
 export interface View {
   x: number;
@@ -8,7 +9,7 @@ export interface View {
   animate: boolean;
 }
 
-const MIN_SCALE = 0.05;
+const MIN_SCALE = 0.02;
 const MAX_SCALE = 8;
 
 function clampScale(scale: number): number {
@@ -16,7 +17,7 @@ function clampScale(scale: number): number {
 }
 
 /** Déplacement et zoom au toucher (pincement) et à la souris (molette, glisser). */
-export function useViewport(container: RefObject<HTMLElement | null>, width: number, height: number, panEnabled: boolean) {
+export function useViewport(container: RefObject<HTMLElement | null>, area: Bounds, panEnabled: boolean) {
   const [view, setView] = useState<View>({ x: 0, y: 0, scale: 1, animate: false });
   const pointers = useRef(new Map<number, Point>());
   const last = useRef<{ center: Point; distance: number } | null>(null);
@@ -25,8 +26,8 @@ export function useViewport(container: RefObject<HTMLElement | null>, width: num
   const fit = (animate = false) => {
     const rect = container.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return;
-    const scale = clampScale(Math.min(rect.width / width, rect.height / height));
-    setView({ scale, x: (rect.width - width * scale) / 2, y: (rect.height - height * scale) / 2, animate });
+    const scale = clampScale(Math.min(rect.width / area.width, rect.height / area.height));
+    setView({ scale, x: (rect.width - area.width * scale) / 2 - area.x * scale, y: (rect.height - area.height * scale) / 2 - area.y * scale, animate });
   };
 
   useEffect(() => {
@@ -42,12 +43,12 @@ export function useViewport(container: RefObject<HTMLElement | null>, width: num
       const rect = entry?.contentRect;
       if (fitted.current || !rect || rect.width === 0) return;
       fitted.current = true;
-      const scale = clampScale(Math.min(rect.width / width, rect.height / height));
-      setView({ scale, x: (rect.width - width * scale) / 2, y: (rect.height - height * scale) / 2, animate: false });
+      const scale = clampScale(Math.min(rect.width / area.width, rect.height / area.height));
+      setView({ scale, x: (rect.width - area.width * scale) / 2 - area.x * scale, y: (rect.height - area.height * scale) / 2 - area.y * scale, animate: false });
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [container, width, height]);
+  }, [container, area.width, area.height]);
 
   const toMap = (clientX: number, clientY: number): Point => {
     const rect = container.current!.getBoundingClientRect();
@@ -71,7 +72,7 @@ export function useViewport(container: RefObject<HTMLElement | null>, width: num
     if (!rect) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     setView((v) => {
-      const target = clampScale(scale ?? Math.max(v.scale, Math.min(rect.width / width, rect.height / height) * 2.5));
+      const target = clampScale(scale ?? Math.max(v.scale, Math.min(rect.width / area.width, rect.height / area.height) * 2.5));
       return { scale: target, x: rect.width / 2 - point[0] * target, y: rect.height * 0.35 - point[1] * target, animate: !reduced };
     });
   };

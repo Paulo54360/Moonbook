@@ -3,8 +3,8 @@ import type { MapEffects } from './mapPalette';
 
 interface Props {
   id: string;
-  width: number;
-  height: number;
+  /** Zone à traiter, en unités de carte. */
+  region: { x: number; y: number; width: number; height: number };
   /** Taille d'une unité de carte en pixels de l'image. */
   unit: number;
   effects: MapEffects;
@@ -16,6 +16,7 @@ const SHORE_SPREAD = 1.25;
 const SHADOW_OFFSET = { x: 3, y: 4 };
 const SHADOW_BLUR = 4;
 const GRAIN_FREQUENCY = 0.35;
+const GRAIN_TILE = 400;
 const TEXTURE_FREQUENCY = 0.006;
 const RELIEF_BLUR = 3;
 const RELIEF_SCALE = 7;
@@ -33,17 +34,16 @@ const channelOf = (hex: string, index: number) => parseInt(hex.slice(1 + index *
 
 interface HeightProps {
   id: string;
-  width: number;
-  height: number;
+  region: { x: number; y: number; width: number; height: number };
   unit: number;
   terrain: Record<(typeof HEIGHT_LEVELS)[number], string>;
 }
 
 /** Transforme des traits blancs (monter) et noirs (creuser) en terrain : flou, paliers de couleur, puis éclairage des pentes. */
-export function HeightFilter({ id, width, height, unit, terrain }: HeightProps) {
+export function HeightFilter({ id, region, unit, terrain }: HeightProps) {
   const table = (channel: number) => HEIGHT_LEVELS.map((level) => channelOf(terrain[level], channel).toFixed(3)).join(' ');
   return (
-    <filter id={id} filterUnits="userSpaceOnUse" x={0} y={0} width={width} height={height} colorInterpolationFilters="sRGB">
+    <filter id={id} filterUnits="userSpaceOnUse" x={region.x} y={region.y} width={region.width} height={region.height} colorInterpolationFilters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation={HEIGHT_BLUR * unit} />
       <feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  1 0 0 0 0" result="gray" />
       <feComponentTransfer in="gray" result="bands">
@@ -66,10 +66,10 @@ function baseOf(effects: MapEffects): string {
   return effects.texture > 0 ? 'textured' : 'crisp';
 }
 
-export function TerrainFilter({ id, width, height, unit, effects }: Props) {
+export function TerrainFilter({ id, region, unit, effects }: Props) {
   const pad = 20 * unit;
   return (
-    <filter id={id} filterUnits="userSpaceOnUse" x={-pad} y={-pad} width={width + pad * 2} height={height + pad * 2} colorInterpolationFilters="sRGB">
+    <filter id={id} filterUnits="userSpaceOnUse" x={region.x - pad} y={region.y - pad} width={region.width + pad * 2} height={region.height + pad * 2} colorInterpolationFilters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation={effects.smooth * unit} result="soft" />
       <feComponentTransfer in="soft" result="crisp">
         <feFuncA type="linear" slope={12} intercept={-5.5} />
@@ -135,11 +135,18 @@ export function TerrainFilter({ id, width, height, unit, effects }: Props) {
 }
 
 /** Grain de papier : un bruit brun très léger posé sur toute la carte. */
-export function GrainFilter({ id, width, height, unit }: Omit<Props, 'effects'>) {
+/** Grain de papier : une tuile de bruit qui se raccorde d'elle-même, répétée à l'infini. */
+export function GrainPattern({ id, unit }: { id: string; unit: number }) {
+  const tile = GRAIN_TILE * unit;
   return (
-    <filter id={id} filterUnits="userSpaceOnUse" x={0} y={0} width={width} height={height} colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency={GRAIN_FREQUENCY / unit} numOctaves={3} seed={7} />
-      <feColorMatrix type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.17  0 0 0 0 0.09  1.6 0 0 0 -0.45" />
-    </filter>
+    <>
+      <filter id={`${id}-noise`} filterUnits="userSpaceOnUse" x={0} y={0} width={tile} height={tile} colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency={GRAIN_FREQUENCY / unit} numOctaves={3} seed={7} stitchTiles="stitch" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.17  0 0 0 0 0.09  1.6 0 0 0 -0.45" />
+      </filter>
+      <pattern id={id} patternUnits="userSpaceOnUse" width={tile} height={tile}>
+        <rect width={tile} height={tile} filter={`url(#${id}-noise)`} />
+      </pattern>
+    </>
   );
 }

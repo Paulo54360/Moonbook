@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
 import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, HeightStroke, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
 import { centroid, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints, wobbledPoints } from './drawingOps';
@@ -6,7 +6,8 @@ import { stampById } from './stamps';
 import { FOG_FILLS, REGION_COLORS, dashFor, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
 import { Compass, Grid, Legend, ScaleBar } from './MapOverlays';
-import { GrainFilter, HeightFilter, TerrainFilter } from './MapEffects';
+import { GrainPattern, HeightFilter, TerrainFilter } from './MapEffects';
+import { contentArea, type Bounds } from './selection';
 import { isRevealed } from './fog';
 import { DEFAULT_LAYER_ORDER } from './maps';
 import { colors, darkColors } from '../../design/tokens';
@@ -68,6 +69,9 @@ function StampShading({ ink }: { ink: string }) {
 
 /** Part de l'irrégularité de palette appliquée aux tracés (le reste vient du lissage du filtre). */
 const WOBBLE_SHARE = 0.3;
+/** Étendue de la mer : assez grande pour qu'on n'en voie jamais le bord. */
+const SEA_EXTENT = 1_000_000;
+const AREA_MARGIN = 60;
 const SLOPE_SHIFT = 14;
 const SLOPE_SPACING = 5;
 const SLOPE_OPACITY = 0.4;
@@ -132,7 +136,7 @@ function TerrainPath({ stroke, mapId, index, wobble, paint }: { stroke: TerrainI
 }
 
 /** Avec `filterId`, les traits opaques reçoivent les effets ; les traits translucides restent au-dessus, intacts. */
-const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, unit }: { items: DrawItem[]; mapId: string; filterId?: string; wobble: number; size: { width: number; height: number }; unit: number }) {
+const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, unit }: { items: DrawItem[]; mapId: string; filterId?: string; wobble: number; size: Bounds; unit: number }) {
   const strokes = items.filter((i): i is TerrainItem => i.kind === 'brush' || i.kind === 'fill').map((stroke, index) => ({ stroke, index }));
   const solid = filterId ? strokes.filter(({ stroke }) => stroke.opacity === 1) : strokes;
   const faint = filterId ? strokes.filter(({ stroke }) => stroke.opacity !== 1) : [];
@@ -156,12 +160,12 @@ const HEIGHT_RAISE_OPACITY = 0.4;
 const HEIGHT_LOWER_OPACITY = 0.5;
 
 /** Les coups d'altitude s'accumulent sur fond noir ; le filtre en tire le terrain. */
-function HeightLayer({ items, mapId, wobble, size }: { items: DrawItem[]; mapId: string; wobble: number; size: { width: number; height: number } }) {
+function HeightLayer({ items, mapId, wobble, size }: { items: DrawItem[]; mapId: string; wobble: number; size: Bounds }) {
   const strokes = items.filter((i): i is HeightStroke => i.kind === 'height');
   if (strokes.length === 0) return null;
   return (
     <g filter={`url(#height-fx-${mapId})`}>
-      <rect width={size.width} height={size.height} fill="black" />
+      <rect x={size.x} y={size.y} width={size.width} height={size.height} fill="black" />
       {strokes.map((stroke, index) => (
         <path
           key={index}
@@ -179,7 +183,7 @@ function HeightLayer({ items, mapId, wobble, size }: { items: DrawItem[]; mapId:
 }
 
 /** Hachures du versant ombré des massifs : le massif moins sa copie décalée vers la lumière. */
-function SlopeShading({ strokes, mapId, wobble, size, unit }: { strokes: { stroke: TerrainItem; index: number }[]; mapId: string; wobble: number; size: { width: number; height: number }; unit: number }) {
+function SlopeShading({ strokes, mapId, wobble, size, unit }: { strokes: { stroke: TerrainItem; index: number }[]; mapId: string; wobble: number; size: Bounds; unit: number }) {
   const { ink } = usePalette();
   if (!strokes.some(({ stroke }) => stroke.terrain === 'mountain')) return null;
   const maskId = `slope-mask-${mapId}`;
@@ -191,7 +195,7 @@ function SlopeShading({ strokes, mapId, wobble, size, unit }: { strokes: { strok
         <pattern id={patternId} width={SLOPE_SPACING * unit} height={SLOPE_SPACING * unit} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1={0} y1={0} x2={0} y2={SLOPE_SPACING * unit} stroke={ink} strokeWidth={unit * 1.1} />
         </pattern>
-        <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={size.width} height={size.height}>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x={size.x} y={size.y} width={size.width} height={size.height}>
           {strokes.map(({ stroke, index }) =>
             stroke.terrain === 'mountain' ? (
               <g key={index}>
@@ -206,7 +210,7 @@ function SlopeShading({ strokes, mapId, wobble, size, unit }: { strokes: { strok
           )}
         </mask>
       </defs>
-      <rect width={size.width} height={size.height} fill={`url(#${patternId})`} opacity={SLOPE_OPACITY} mask={`url(#${maskId})`} pointerEvents="none" />
+      <rect x={size.x} y={size.y} width={size.width} height={size.height} fill={`url(#${patternId})`} opacity={SLOPE_OPACITY} mask={`url(#${maskId})`} pointerEvents="none" />
     </>
   );
 }
@@ -326,12 +330,13 @@ export function MapScene(props: SceneProps) {
   const palette = paletteOf(map.style);
   const unit = Math.max(map.width, map.height) / 1000;
   const styled = map.kind === 'drawn' && !props.transparent;
+  const area = useMemo(() => (map.kind === 'drawn' ? contentArea(items, map.width, map.height, AREA_MARGIN * unit) : { x: 0, y: 0, width: map.width, height: map.height }), [items, map.kind, map.width, map.height, unit]);
   const terrainFilter = styled ? `terrain-fx-${map.id}` : undefined;
   const grainFilter = styled && palette.effects.grain > 0 ? `grain-fx-${map.id}` : undefined;
   const order = map.layerOrder ?? DEFAULT_LAYER_ORDER;
 
   const layers: Record<MapGroup, ReactNode> = {
-    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} size={map} unit={unit} />,
+    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} size={area} unit={unit} />,
     stamps: <StampLayer key="stamps" items={items} />,
     routes: <RouteLayer key="routes" items={items} />,
     regions: <Regions key="regions" regions={props.regions} territories={props.territories} showLabels={showLabels} />,
@@ -343,9 +348,9 @@ export function MapScene(props: SceneProps) {
     <PaletteContext.Provider value={palette}>
       <defs>
         <StampShading ink={palette.ink} />
-        {terrainFilter && <TerrainFilter id={terrainFilter} width={map.width} height={map.height} unit={unit} effects={palette.effects} />}
-        {terrainFilter && <HeightFilter id={`height-fx-${map.id}`} width={map.width} height={map.height} unit={unit} terrain={palette.terrain} />}
-        {grainFilter && <GrainFilter id={grainFilter} width={map.width} height={map.height} unit={unit} />}
+        {terrainFilter && <TerrainFilter id={terrainFilter} region={area} unit={unit} effects={palette.effects} />}
+        {terrainFilter && <HeightFilter id={`height-fx-${map.id}`} region={area} unit={unit} terrain={palette.terrain} />}
+        {grainFilter && <GrainPattern id={grainFilter} unit={unit} />}
         <mask id={`fog-${map.id}`}>
           <rect width={map.width} height={map.height} fill="white" />
           {map.fogReveals.map((reveal, i) =>
@@ -360,13 +365,13 @@ export function MapScene(props: SceneProps) {
           <rect width={map.width} height={map.height} />
         </clipPath>
       </defs>
-      <g clipPath={`url(#clip-${map.id})`}>
-        {!props.transparent && map.kind === 'drawn' && <rect width={map.width} height={map.height} fill={palette.terrain.sea} />}
+      <g clipPath={map.kind === 'drawn' ? undefined : `url(#clip-${map.id})`}>
+        {!props.transparent && map.kind === 'drawn' && <rect x={-SEA_EXTENT} y={-SEA_EXTENT} width={SEA_EXTENT * 2} height={SEA_EXTENT * 2} fill={palette.terrain.sea} />}
         {!props.transparent && props.baseUrls.imageUrl && !props.baseUrls.tiles.length && <image href={props.baseUrls.imageUrl} width={map.width} height={map.height} preserveAspectRatio="none" />}
         {!props.transparent && props.baseUrls.tiles.map((tile) => <image key={`${tile.x}-${tile.y}`} href={tile.url} x={tile.x} y={tile.y} width={tile.width} height={tile.height} preserveAspectRatio="none" />)}
         {order.filter((group) => !hidden.has(group)).map((group) => layers[group])}
         {map.grid && <Grid map={map} />}
-        {grainFilter && <rect width={map.width} height={map.height} filter={`url(#${grainFilter})`} opacity={palette.effects.grain} style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />}
+        {grainFilter && <rect x={-SEA_EXTENT} y={-SEA_EXTENT} width={SEA_EXTENT * 2} height={SEA_EXTENT * 2} fill={`url(#${grainFilter})`} opacity={palette.effects.grain} pointerEvents="none" />}
         {fogActive && <rect width={map.width} height={map.height} fill={fog.color} opacity={fog.opacity * (props.fogOpacityFactor ?? 1)} mask={`url(#fog-${map.id})`} pointerEvents="none" />}
         {map.compass && <Compass map={map} />}
         {map.scale && <ScaleBar map={map} />}

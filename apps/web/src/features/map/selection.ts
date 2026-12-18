@@ -53,6 +53,22 @@ export function moveItem(item: DrawItem, dx: number, dy: number): DrawItem {
   return { ...item, points: item.points.map(([x, y]): Point => [x + dx, y + dy]) };
 }
 
+/** Zone qui contient la carte de départ et tout ce qui a été dessiné, même au-delà : le canevas n'a pas de bord. */
+export function contentArea(items: DrawItem[], width: number, height: number, margin: number): Bounds {
+  let left = 0;
+  let top = 0;
+  let right = width;
+  let bottom = height;
+  for (const item of items) {
+    const b = itemBounds(item);
+    left = Math.min(left, b.x);
+    top = Math.min(top, b.y);
+    right = Math.max(right, b.x + b.width);
+    bottom = Math.max(bottom, b.y + b.height);
+  }
+  return { x: left - margin, y: top - margin, width: right - left + margin * 2, height: bottom - top + margin * 2 };
+}
+
 export function itemBounds(item: DrawItem): Bounds {
   if (item.kind === 'stamp') {
     const half = STAMP_HALF * item.scale;

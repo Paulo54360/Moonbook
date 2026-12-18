@@ -9,7 +9,7 @@ import { safeFileName, saveFile } from '../../lib/files';
 import { db } from '../../db/db';
 import { DEFAULT_LAYER_ORDER, setFactionRelation, updateMap } from './maps';
 import { relationOf, type SceneProps } from './MapScene';
-import { exportFits, exportMapPng, exportSize, MapExportError, RESOLUTIONS } from './exportMap';
+import { exportArea, exportFits, exportMapPng, exportSize, MapExportError, RESOLUTIONS } from './exportMap';
 import type { FactionRelationRecord } from './drawingTypes';
 import { DEFAULT_MAP_STYLE, MAP_STYLES } from './mapPalette';
 import { DISTANCE_UNITS } from './mapScale';
@@ -226,7 +226,8 @@ export function ExportDialog({ scene, open, onOpenChange }: { scene: Omit<SceneP
         <span>{t('map.resolution')}</span>
         <div className="choices" role="radiogroup" aria-label={t('map.resolution')}>
           {RESOLUTIONS.map((f) => {
-            const size = exportSize(map.width, map.height, f);
+            const area = exportArea(scene);
+            const size = exportSize(area.width, area.height, f);
             return (
               <button key={f} type="button" role="radio" aria-checked={factor === f} className="choice" disabled={!exportFits(size.width, size.height)} onClick={() => setFactor(f)}>
                 {size.width} × {size.height}

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import type { Asset } from '@moonbook/shared';
 import { MapScene, type SceneProps } from './MapScene';
+import { contentArea, type Bounds } from './selection';
 
 import cormorantItalic from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2?url';
 import cormorant from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
@@ -40,6 +41,13 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+/** Zone exportée : la carte entière, y compris ce qui dépasse du cadre de départ. */
+export function exportArea(scene: Pick<SceneProps, 'map' | 'items'>): Bounds {
+  const { map } = scene;
+  if (map.kind !== 'drawn') return { x: 0, y: 0, width: map.width, height: map.height };
+  return contentArea(scene.items, map.width, map.height, (Math.max(map.width, map.height) / 1000) * 30);
+}
+
 export function exportSize(width: number, height: number, factor: number): { width: number; height: number } {
   return { width: Math.round(width * factor), height: Math.round(height * factor) };
 }
@@ -50,7 +58,8 @@ export function exportFits(width: number, height: number): boolean {
 
 /** Export PNG entièrement sur l'appareil (Story 4.11). */
 export async function exportMapPng(scene: Omit<SceneProps, 'baseUrls'>, assets: { image?: Asset; tiles: { x: number; y: number; width: number; height: number; asset: Asset }[] }, factor: number): Promise<Blob> {
-  const { width, height } = exportSize(scene.map.width, scene.map.height, factor);
+  const area = exportArea(scene);
+  const { width, height } = exportSize(area.width, area.height, factor);
   if (!exportFits(width, height)) throw new MapExportError('tooBig');
   const baseUrls = {
     imageUrl: assets.image ? await blobToDataUrl(assets.image.blob) : undefined,
@@ -58,7 +67,7 @@ export async function exportMapPng(scene: Omit<SceneProps, 'baseUrls'>, assets: 
   };
   const markup = renderToStaticMarkup(createElement(MapScene, { ...scene, baseUrls }));
   const fonts = await embeddedFontCss();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${scene.map.width} ${scene.map.height}"><style>${fonts}</style>${markup}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="${area.x} ${area.y} ${area.width} ${area.height}"><style>${fonts}</style>${markup}</svg>`;
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
     const image = new Image();

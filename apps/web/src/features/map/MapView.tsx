@@ -18,7 +18,7 @@ import { PinSheet } from './PinSheet';
 import { ExportDialog, FactionsPanel, FogPanel, LayersPanel } from './MapPanels';
 import { MapToolbar } from './MapToolbar';
 import { MapSelection } from './MapSelection';
-import { hitItem, itemBounds, moveItem } from './selection';
+import { contentArea, hitItem, itemBounds, moveItem } from './selection';
 import { distanceOf, formatDistance } from './mapScale';
 import { LabelDialog, NameDialog, RegionDialog } from './MapDialogs';
 import { RealMapView } from './RealMapView';
@@ -125,7 +125,8 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
   const drag = useRef<{ start: Point; delta: Point } | null>(null);
   const [panel, setPanel] = useState<'layers' | 'factions' | 'export' | 'delete' | 'fog'>();
   const [showSecrets, setShowSecrets] = useState(true);
-  const viewport = useViewport(container, map.width, map.height, tool === 'pan' || tool === 'select' || tool === 'measure' || tool === 'place' || tool === 'move' || tool === 'stamp');
+  const area = useMemo(() => (map.kind === 'drawn' ? contentArea(data?.items ?? NO_ITEMS, map.width, map.height, (Math.max(map.width, map.height) / 1000) * 60) : { x: 0, y: 0, width: map.width, height: map.height }), [data?.items, map.kind, map.width, map.height]);
+  const viewport = useViewport(container, area, tool === 'pan' || tool === 'select' || tool === 'measure' || tool === 'place' || tool === 'move' || tool === 'stamp');
   const drawing = useDrawing(map.id, bookId, data?.items ?? NO_ITEMS);
   const shownItems = useMemo(() => {
     const items = data?.items ?? NO_ITEMS;
@@ -144,7 +145,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
     async (active: Tool, point: Point) => {
       if (!data) return;
       const inside = point[0] >= 0 && point[1] >= 0 && point[0] <= map.width && point[1] <= map.height;
-      if (!inside) return;
+      if (!inside && map.kind !== 'drawn') return;
       if (moving) {
         await updatePin(moving.id, { x: point[0] / map.width, y: point[1] / map.height });
         setMoving(undefined);
