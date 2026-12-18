@@ -66,13 +66,16 @@ export interface Note extends Timestamps {
   filedTo?: { kind: 'sheet' | 'chapter'; id: Id };
 }
 
-/** -1 = ennemi, 0 = neutre, 1 = allié. */
+export type Kinship = 'parent' | 'spouse' | 'sibling';
+
+/** -1 = ennemi, 0 = neutre, 1 = allié. Pour la filiation `parent`, `fromId` est le parent de `toId`. */
 export interface Link extends Timestamps {
   id: Id;
   bookId: Id;
   fromId: Id;
   toId: Id;
   value: number;
+  kinship?: Kinship;
 }
 
 export interface Plot extends Timestamps {

@@ -1305,3 +1305,54 @@
   color: var(--color-accent);
   text-decoration: underline;
 }
+.tree__scroll {
+  overflow-x: auto;
+}
+.tree__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+}
+.tree__edge {
+  stroke: var(--color-line-strong);
+  stroke-width: 2;
+  fill: none;
+}
+.tree__edge--spouse {
+  stroke-dasharray: 8 4;
+}
+.tree__edge--sibling {
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+.tree__node {
+  cursor: pointer;
+}
+.tree__node rect {
+  fill: var(--color-surface-base);
+  stroke: var(--color-accent);
+}
+.tree__node text {
+  fill: var(--color-text-primary);
+  font: 500 14px var(--font-display);
+  text-anchor: middle;
+}
+.tree__node:focus-visible rect {
+  fill: var(--color-accent-wash);
+}
+.tree__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+}
+.tree__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}

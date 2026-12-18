@@ -39,7 +39,7 @@ export function SheetLinks({ sheet }: { sheet: Sheet }) {
     <section>
       <h2 className="section-label">{t('sheets.links')}</h2>
       <ul className="list">
-        {data.links.map((link) => {
+        {data.links.filter((link) => !link.kinship || link.value !== 0).map((link) => {
           const otherId = link.fromId === sheet.id ? link.toId : link.fromId;
           const label = linkLabel(link.value);
           return (

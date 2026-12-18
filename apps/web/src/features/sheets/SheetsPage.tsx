@@ -11,6 +11,7 @@ import { ListRow } from '../../components/ListRow';
 import { Dialog } from '../../components/Dialog';
 import { useBookId } from '../book/useBook';
 import { LinkWeb } from './LinkWeb';
+import { FamilyTree } from './FamilyTree';
 
 const KINDS: SheetKind[] = ['character', 'place', 'faction'];
 
@@ -19,7 +20,7 @@ export function SheetsPage() {
   const bookId = useBookId();
   const navigate = useNavigate();
   const [kind, setKind] = useState<SheetKind>('character');
-  const [view, setView] = useState<'list' | 'web'>('list');
+  const [view, setView] = useState<'list' | 'web' | 'tree'>('list');
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const sheets = useLiveQuery(() => db.sheets.where('bookId').equals(bookId).toArray(), [bookId]);
@@ -54,12 +55,17 @@ export function SheetsPage() {
             <button type="button" role="radio" aria-checked={view === 'web'} className="choice" onClick={() => setView('web')}>
               {t('sheets.web')}
             </button>
+            <button type="button" role="radio" aria-checked={view === 'tree'} className="choice" onClick={() => setView('tree')}>
+              {t('sheets.tree')}
+            </button>
           </div>
         )}
       </div>
 
       {kind === 'character' && view === 'web' ? (
         <LinkWeb bookId={bookId} />
+      ) : kind === 'character' && view === 'tree' ? (
+        <FamilyTree bookId={bookId} />
       ) : visible.length === 0 ? (
         <EmptyState
           title={t('sheets.emptyTitle')}

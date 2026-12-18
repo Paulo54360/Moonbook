@@ -10,6 +10,7 @@ import { Button, IconButton } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/Dialog';
 import { SheetLinks } from './SheetLinks';
+import { SheetKinship } from './SheetKinship';
 import { SheetMoodboard } from './SheetMoodboard';
 
 const SAVE_DELAY_MS = 400;
@@ -103,6 +104,7 @@ function SheetEditor({ sheet }: { sheet: Sheet }) {
       </Button>
 
       {sheet.kind === 'character' && <SheetLinks sheet={sheet} />}
+      {sheet.kind === 'character' && <SheetKinship sheet={sheet} />}
 
       <h2 className="section-label">{t('sheets.citedIn')}</h2>
       {related.cited.length ? (
