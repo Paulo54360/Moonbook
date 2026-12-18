@@ -17,6 +17,7 @@ const SHADOW_OFFSET = { x: 3, y: 4 };
 const SHADOW_BLUR = 4;
 const GRAIN_FREQUENCY = 0.35;
 const GRAIN_TILE = 400;
+const STAIN_TILE = 1600;
 const TEXTURE_FREQUENCY = 0.006;
 const RELIEF_BLUR = 3;
 const RELIEF_SCALE = 7;
@@ -143,6 +144,28 @@ export function GrainPattern({ id, unit }: { id: string; unit: number }) {
       <filter id={`${id}-noise`} filterUnits="userSpaceOnUse" x={0} y={0} width={tile} height={tile} colorInterpolationFilters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency={GRAIN_FREQUENCY / unit} numOctaves={3} seed={7} stitchTiles="stitch" />
         <feColorMatrix type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.17  0 0 0 0 0.09  1.6 0 0 0 -0.45" />
+      </filter>
+      <pattern id={id} patternUnits="userSpaceOnUse" width={tile} height={tile}>
+        <rect width={tile} height={tile} filter={`url(#${id}-noise)`} />
+      </pattern>
+    </>
+  );
+}
+
+/** Taches de vieillissement (auréoles d'eau, rousseurs) : une grande tuile qui se raccorde, répétée à l'infini. */
+export function StainPattern({ id, unit }: { id: string; unit: number }) {
+  const tile = STAIN_TILE * unit;
+  return (
+    <>
+      <filter id={`${id}-noise`} filterUnits="userSpaceOnUse" x={0} y={0} width={tile} height={tile} colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency={0.0028 / unit} numOctaves={4} seed={13} stitchTiles="stitch" result="blotch" />
+        <feColorMatrix in="blotch" type="matrix" values="0 0 0 0 0.30  0 0 0 0 0.25  0 0 0 0 0.16  3.2 0 0 0 -1.35" result="blots" />
+        <feTurbulence type="fractalNoise" baseFrequency={0.16 / unit} numOctaves={2} seed={5} stitchTiles="stitch" result="grit" />
+        <feColorMatrix in="grit" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.13  0 0 0 0 0.07  16 0 0 0 -11.6" result="specks" />
+        <feMerge>
+          <feMergeNode in="blots" />
+          <feMergeNode in="specks" />
+        </feMerge>
       </filter>
       <pattern id={id} patternUnits="userSpaceOnUse" width={tile} height={tile}>
         <rect width={tile} height={tile} filter={`url(#${id}-noise)`} />

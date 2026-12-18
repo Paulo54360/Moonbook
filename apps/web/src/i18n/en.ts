@@ -435,7 +435,7 @@ export const en: Dictionary = {
     measureResult: 'Distance: {{distance}}',
     measureUndo: 'Remove last point',
     measureClear: 'Clear',
-    styles: { night: 'Night', parchment: 'Parchment', ancient: 'Ancient map' },
+    styles: { night: 'Night', parchment: 'Parchment', ancient: 'Ancient map', weathered: 'Weathered cloth' },
     terrains: { sea: 'Sea', land: 'Land', mountain: 'Mountain', forest: 'Forest', desert: 'Desert', snow: 'Snow' },
     sculptModes: { raise: 'Raise', lower: 'Lower' },
     pathStyles: { river: 'River', road: 'Road', trail: 'Trail', border: 'Border' },

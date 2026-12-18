@@ -6,7 +6,7 @@ import { stampById } from './stamps';
 import { FOG_FILLS, REGION_COLORS, dashFor, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
 import { Compass, Grid, Legend, ScaleBar } from './MapOverlays';
-import { GrainPattern, HeightFilter, TerrainFilter } from './MapEffects';
+import { GrainPattern, HeightFilter, StainPattern, TerrainFilter } from './MapEffects';
 import { contentArea, type Bounds } from './selection';
 import { isRevealed } from './fog';
 import { DEFAULT_LAYER_ORDER } from './maps';
@@ -126,17 +126,17 @@ const Label = memo(function Label({ item }: { item: LabelItem }) {
 
 type TerrainItem = Extract<DrawItem, { kind: 'brush' | 'fill' }>;
 
-function TerrainPath({ stroke, mapId, index, wobble, paint }: { stroke: TerrainItem; mapId: string; index: number; wobble: number; paint?: string }) {
+function TerrainPath({ stroke, mapId, index, wobble, paint, grow = 0 }: { stroke: TerrainItem; mapId: string; index: number; wobble: number; paint?: string; grow?: number }) {
   const { terrain } = usePalette();
   const key = `${mapId}-${index}`;
-  if (stroke.kind === 'fill') return <path key={key} d={`${smoothPath(wobbledPoints(stroke.points, wobble))} Z`} fill={paint ?? terrain[stroke.terrain]} fillOpacity={paint ? 1 : stroke.opacity} />;
+  if (stroke.kind === 'fill') return <path key={key} d={`${smoothPath(wobbledPoints(stroke.points, wobble))} Z`} fill={paint ?? terrain[stroke.terrain]} fillOpacity={paint ? 1 : stroke.opacity} stroke={grow ? paint : undefined} strokeWidth={grow || undefined} strokeLinejoin="round" />;
   const d = smoothPath(wobbledPoints(stroke.points.length === 1 ? [stroke.points[0]!, [stroke.points[0]![0] + 0.1, stroke.points[0]![1]]] : stroke.points, wobble));
   const color = paint ?? (stroke.terrain === 'erase' ? terrain.sea : terrain[stroke.terrain]);
-  return <path key={key} d={d} fill="none" stroke={color} strokeOpacity={paint ? 1 : stroke.opacity} strokeWidth={stroke.size} strokeLinecap="round" strokeLinejoin="round" />;
+  return <path key={key} d={d} fill="none" stroke={color} strokeOpacity={paint ? 1 : stroke.opacity} strokeWidth={stroke.size + grow} strokeLinecap="round" strokeLinejoin="round" />;
 }
 
 /** Avec `filterId`, les traits opaques reçoivent les effets ; les traits translucides restent au-dessus, intacts. */
-const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, unit }: { items: DrawItem[]; mapId: string; filterId?: string; wobble: number; size: Bounds; unit: number }) {
+const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, unit, hatch }: { items: DrawItem[]; mapId: string; filterId?: string; wobble: number; size: Bounds; unit: number; hatch: number }) {
   const strokes = items.filter((i): i is TerrainItem => i.kind === 'brush' || i.kind === 'fill').map((stroke, index) => ({ stroke, index }));
   const solid = filterId ? strokes.filter(({ stroke }) => stroke.opacity === 1) : strokes;
   const faint = filterId ? strokes.filter(({ stroke }) => stroke.opacity !== 1) : [];
@@ -151,6 +151,7 @@ const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, un
       {faint.map(({ stroke, index }) => (
         <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} />
       ))}
+      {filterId && hatch > 0 && <CoastHatch strokes={solid} mapId={mapId} wobble={wobble} size={size} unit={unit} opacity={hatch} />}
       {filterId && <SlopeShading strokes={solid} mapId={mapId} wobble={wobble} size={size} unit={unit} />}
     </g>
   );
@@ -179,6 +180,46 @@ function HeightLayer({ items, mapId, wobble, size }: { items: DrawItem[]; mapId:
         />
       ))}
     </g>
+  );
+}
+
+const COAST_BAND = 18;
+const COAST_FADE = 5;
+const COAST_SPACING = 4;
+
+/** Hachures d'encre côté mer : le terrain épaissi moins le terrain lui-même, adouci, rempli de traits fins. */
+function CoastHatch({ strokes, mapId, wobble, size, unit, opacity }: { strokes: { stroke: TerrainItem; index: number }[]; mapId: string; wobble: number; size: Bounds; unit: number; opacity: number }) {
+  const { ink } = usePalette();
+  const maskId = `coast-mask-${mapId}`;
+  const patternId = `coast-hatch-${mapId}`;
+  const fadeId = `coast-fade-${mapId}`;
+  const band = COAST_BAND * unit;
+  return (
+    <>
+      <defs>
+        <filter id={fadeId} x={size.x} y={size.y} width={size.width} height={size.height} filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation={COAST_FADE * unit} />
+        </filter>
+        <pattern id={patternId} width={COAST_SPACING * unit} height={COAST_SPACING * unit} patternUnits="userSpaceOnUse" patternTransform="rotate(60)">
+          <line x1={0} y1={0} x2={0} y2={COAST_SPACING * unit} stroke={ink} strokeWidth={unit * 0.9} />
+        </pattern>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x={size.x} y={size.y} width={size.width} height={size.height}>
+          <g filter={`url(#${fadeId})`}>
+            {strokes.map(({ stroke, index }) =>
+              stroke.terrain === 'sea' || stroke.terrain === 'erase' ? (
+                <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="black" />
+              ) : (
+                <g key={index}>
+                  <TerrainPath stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="white" grow={band * 2} />
+                  <TerrainPath stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="black" />
+                </g>
+              ),
+            )}
+          </g>
+        </mask>
+      </defs>
+      <rect x={size.x} y={size.y} width={size.width} height={size.height} fill={`url(#${patternId})`} opacity={opacity} mask={`url(#${maskId})`} pointerEvents="none" />
+    </>
   );
 }
 
@@ -333,10 +374,11 @@ export function MapScene(props: SceneProps) {
   const area = useMemo(() => (map.kind === 'drawn' ? contentArea(items, map.width, map.height, AREA_MARGIN * unit) : { x: 0, y: 0, width: map.width, height: map.height }), [items, map.kind, map.width, map.height, unit]);
   const terrainFilter = styled ? `terrain-fx-${map.id}` : undefined;
   const grainFilter = styled && palette.effects.grain > 0 ? `grain-fx-${map.id}` : undefined;
+  const stainFilter = styled && palette.effects.stains > 0 ? `stain-fx-${map.id}` : undefined;
   const order = map.layerOrder ?? DEFAULT_LAYER_ORDER;
 
   const layers: Record<MapGroup, ReactNode> = {
-    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} size={area} unit={unit} />,
+    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} size={area} unit={unit} hatch={styled ? palette.effects.hatch : 0} />,
     stamps: <StampLayer key="stamps" items={items} />,
     routes: <RouteLayer key="routes" items={items} />,
     regions: <Regions key="regions" regions={props.regions} territories={props.territories} showLabels={showLabels} />,
@@ -351,6 +393,7 @@ export function MapScene(props: SceneProps) {
         {terrainFilter && <TerrainFilter id={terrainFilter} region={area} unit={unit} effects={palette.effects} />}
         {terrainFilter && <HeightFilter id={`height-fx-${map.id}`} region={area} unit={unit} terrain={palette.terrain} />}
         {grainFilter && <GrainPattern id={grainFilter} unit={unit} />}
+        {stainFilter && <StainPattern id={stainFilter} unit={unit} />}
         <mask id={`fog-${map.id}`}>
           <rect width={map.width} height={map.height} fill="white" />
           {map.fogReveals.map((reveal, i) =>
@@ -367,6 +410,7 @@ export function MapScene(props: SceneProps) {
       </defs>
       <g clipPath={map.kind === 'drawn' ? undefined : `url(#clip-${map.id})`}>
         {!props.transparent && map.kind === 'drawn' && <rect x={-SEA_EXTENT} y={-SEA_EXTENT} width={SEA_EXTENT * 2} height={SEA_EXTENT * 2} fill={palette.terrain.sea} />}
+        {stainFilter && <rect x={-SEA_EXTENT} y={-SEA_EXTENT} width={SEA_EXTENT * 2} height={SEA_EXTENT * 2} fill={`url(#${stainFilter})`} opacity={palette.effects.stains} pointerEvents="none" />}
         {!props.transparent && props.baseUrls.imageUrl && !props.baseUrls.tiles.length && <image href={props.baseUrls.imageUrl} width={map.width} height={map.height} preserveAspectRatio="none" />}
         {!props.transparent && props.baseUrls.tiles.map((tile) => <image key={`${tile.x}-${tile.y}`} href={tile.url} x={tile.x} y={tile.y} width={tile.width} height={tile.height} preserveAspectRatio="none" />)}
         {order.filter((group) => !hidden.has(group)).map((group) => layers[group])}

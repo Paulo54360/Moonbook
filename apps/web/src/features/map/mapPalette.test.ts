@@ -14,7 +14,7 @@ describe('palettes de carte', () => {
     for (const name of LAND_TERRAINS) expect(contrastRatio(terrain[name], terrain.sea)).toBeGreaterThanOrEqual(2);
   });
 
-  it.each(['parchment', 'ancient'] as const)('%s : l’encre se lit sur chaque terre', (style) => {
+  it.each(['parchment', 'ancient', 'weathered'] as const)('%s : l’encre se lit sur chaque terre', (style) => {
     const { terrain, ink } = MAP_STYLES[style];
     for (const name of LAND_TERRAINS) expect(contrastRatio(ink, terrain[name])).toBeGreaterThanOrEqual(4.5);
   });

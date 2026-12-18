@@ -433,7 +433,7 @@ export const fr = {
     measureResult: 'Distance : {{distance}}',
     measureUndo: 'Retirer le dernier point',
     measureClear: 'Effacer',
-    styles: { night: 'Nuit', parchment: 'Parchemin', ancient: 'Carte ancienne' },
+    styles: { night: 'Nuit', parchment: 'Parchemin', ancient: 'Carte ancienne', weathered: 'Vieille toile' },
     terrains: { sea: 'Mer', land: 'Terre', mountain: 'Montagne', forest: 'Forêt', desert: 'Désert', snow: 'Neige' },
     sculptModes: { raise: 'Monter', lower: 'Creuser' },
     pathStyles: { river: 'Fleuve', road: 'Route', trail: 'Sentier', border: 'Frontière' },

@@ -92,7 +92,7 @@ export interface Presence {
 }
 
 export type FogStyle = 'cloud' | 'parchment' | 'night';
-export type MapStyle = 'night' | 'parchment' | 'ancient';
+export type MapStyle = 'night' | 'parchment' | 'ancient' | 'weathered';
 export type DistanceUnit = 'km' | 'mi' | 'league';
 
 /** Échelle d'une carte : la largeur de la carte mesure `distance` `unit`. */
