@@ -8,6 +8,7 @@ import { ConfirmDialog, Dialog } from '../../components/Dialog';
 import { useToast } from '../../components/Toast';
 import { linkChildMap, removePin, removePresence, setPresence, updatePin } from './maps';
 import { PIN_ICONS } from './MapScene';
+import { MoodboardGallery } from '../sheets/SheetMoodboard';
 
 interface PinSheetProps {
   pin: Pin;
@@ -33,6 +34,7 @@ export function PinSheet({ pin, place, characters, maps, onClose, onMove }: PinS
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} title={place?.name ?? ''} variant="sheet">
       {place?.description ? <p className="pin-sheet__desc">{place.description}</p> : null}
+      {place && <MoodboardGallery sheet={place} />}
 
       <div className="row">
         {childMap && <Button onClick={() => navigate(`../map/${childMap.id}`)}>{t('map.openMap')}</Button>}

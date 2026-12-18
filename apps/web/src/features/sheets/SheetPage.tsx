@@ -10,7 +10,7 @@ import { Button, IconButton } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/Dialog';
 import { SheetLinks } from './SheetLinks';
-import { SheetImage } from './SheetImage';
+import { SheetMoodboard } from './SheetMoodboard';
 
 const SAVE_DELAY_MS = 400;
 
@@ -86,7 +86,7 @@ function SheetEditor({ sheet }: { sheet: Sheet }) {
         <textarea className="input" rows={5} value={draft.description} onChange={(e) => set({ description: e.target.value })} />
       </label>
 
-      <SheetImage sheet={sheet} />
+      <SheetMoodboard sheet={sheet} />
 
       <h2 className="section-label">{t('sheets.fields')}</h2>
       {draft.fields.map((field, index) => (

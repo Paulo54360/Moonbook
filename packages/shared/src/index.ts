@@ -54,6 +54,8 @@ export interface Sheet extends Timestamps {
   description: string;
   fields: SheetField[];
   imageAssetId?: Id;
+  /** Tableau d'images (moodboard) ; s'ajoute à `imageAssetId`, qui reste la première image. */
+  imageAssetIds?: Id[];
 }
 
 export interface Note extends Timestamps {

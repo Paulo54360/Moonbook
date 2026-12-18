@@ -17,6 +17,27 @@ export async function updateSheet(id: string, changes: Partial<Omit<Sheet, 'id' 
   await db.sheets.update(id, { ...changes, updatedAt: now() });
 }
 
+/** Identifiants des images du tableau, l'ancienne image unique en premier. */
+export function moodboardOf(sheet: Pick<Sheet, 'imageAssetId' | 'imageAssetIds'>): string[] {
+  return [...new Set([sheet.imageAssetId, ...(sheet.imageAssetIds ?? [])].filter((id): id is string => Boolean(id)))];
+}
+
+export async function addToMoodboard(sheetId: string, assetIds: string[]): Promise<void> {
+  const sheet = await db.sheets.get(sheetId);
+  if (!sheet) return;
+  await updateSheet(sheetId, { imageAssetIds: [...new Set([...(sheet.imageAssetIds ?? []), ...assetIds])] });
+}
+
+export async function removeFromMoodboard(sheetId: string, assetId: string): Promise<void> {
+  const sheet = await db.sheets.get(sheetId);
+  if (!sheet) return;
+  await updateSheet(sheetId, {
+    imageAssetId: sheet.imageAssetId === assetId ? undefined : sheet.imageAssetId,
+    imageAssetIds: (sheet.imageAssetIds ?? []).filter((id) => id !== assetId),
+  });
+  await db.assets.delete(assetId);
+}
+
 /** Supprime la fiche et tout ce qui la cite par identifiant. */
 export async function deleteSheet(id: string): Promise<void> {
   await db.transaction('rw', [db.sheets, db.links, db.notes, db.plots, db.pins, db.regions, db.factionRelations], async () => {
