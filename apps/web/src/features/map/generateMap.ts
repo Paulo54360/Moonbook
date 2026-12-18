@@ -5,15 +5,20 @@ import type { DrawItem, PathItem, Point, StampItem, Terrain } from './drawingTyp
 export type MapShape = 'island' | 'continent' | 'archipelago';
 export const MAP_SHAPES: MapShape[] = ['island', 'continent', 'archipelago'];
 
-const CELL = 30;
-const COLS = 80;
-const ROWS = 53;
+const CELL = 15;
+const COLS = 160;
+const ROWS = 106;
 /** Cases de mer garanties tout autour : la terre ne touche jamais le bord. */
-const SEA_MARGIN = 3;
+const SEA_MARGIN = 6;
+const RAMP_CELLS = 14;
 const DENSITY = (CELL / 50) ** 2;
+const TOWN_SPACING = 300;
+const RIVER_SAMPLING = 4;
 const BRUSH = CELL * 1.5;
-const MOUNTAIN_LEVEL = 0.64;
-const SNOW_LEVEL = 0.79;
+const MOUNTAIN_SHARE = 0.14;
+const SNOW_SHARE = 0.04;
+const RIVER_MOMENTUM = 0.006;
+const MAX_RIVER_DETOUR = 2;
 const FOREST_MOISTURE = 0.58;
 
 interface ShapeSettings {
@@ -25,7 +30,7 @@ interface ShapeSettings {
 const SHAPES: Record<MapShape, ShapeSettings> = {
   island: { landShare: 0.2, falloff: 1.2, frequency: 3 },
   continent: { landShare: 0.38, falloff: 0.95, frequency: 2.5 },
-  archipelago: { landShare: 0.2, falloff: 0.85, frequency: 5 },
+  archipelago: { landShare: 0.22, falloff: 0.3, frequency: 6 },
 };
 
 function hash(x: number, y: number, seed: number): number {
@@ -65,6 +70,13 @@ function warp(u: number, v: number, seed: number): [number, number] {
   return [u + (valueNoise(u * 4, v * 4, seed + 901) - 0.5) * 0.16, v + (valueNoise(u * 4 + 17, v * 4 + 5, seed + 902) - 0.5) * 0.16];
 }
 
+/** Monte de 0 (bord de la carte) à 1 en passant par la marge de mer : la terre s'arrondit avant le bord au lieu d'être coupée. */
+function shoreRamp(col: number, row: number): number {
+  const toBorder = Math.min(col, row, COLS - 1 - col, ROWS - 1 - row);
+  const t = Math.min(1, Math.max(0, (toBorder - SEA_MARGIN) / RAMP_CELLS));
+  return t * t * (3 - 2 * t);
+}
+
 /** Altitude de chaque case, abaissée vers les bords pour que la terre reste dans la carte. */
 export function heightGrid(seed: number, shape: MapShape): number[][] {
   const { falloff, frequency } = SHAPES[shape];
@@ -72,13 +84,19 @@ export function heightGrid(seed: number, shape: MapShape): number[][] {
     Array.from({ length: COLS }, (_, col) => {
       const u = col / (COLS - 1);
       const v = row / (ROWS - 1);
-      const edge = Math.min(1, Math.hypot((u - 0.5) * 2, (v - 0.5) * 2));
+      const edge = Math.hypot((u - 0.5) * 2, (v - 0.5) * 2);
       const [wu, wv] = warp(u, v * (ROWS / COLS), seed);
       const noise = fractalNoise(wu, wv, seed, frequency);
-      const inOpenSea = col < SEA_MARGIN || row < SEA_MARGIN || col >= COLS - SEA_MARGIN || row >= ROWS - SEA_MARGIN;
-      return inOpenSea ? 0 : Math.max(0, noise - Math.pow(edge, 2) * falloff * 0.5);
+      return Math.max(0, noise - Math.pow(edge, 2) * falloff * 0.5) * shoreRamp(col, row);
     }),
   );
+}
+
+/** Altitudes de coupure, relatives à chaque carte : la mer, puis le haut du relief et les neiges. */
+interface Levels {
+  sea: number;
+  mountain: number;
+  snow: number;
 }
 
 /** Niveau de la mer qui laisse émergée la part voulue de la carte, quelle que soit la graine. */
@@ -119,46 +137,59 @@ function stampAt(stamp: string, col: number, row: number, random: () => number, 
   return { kind: 'stamp', id: newId(), stamp, x: x + (random() - 0.5) * CELL, y: y + (random() - 0.5) * CELL, scale, rotation: 0, layer: 'back' };
 }
 
-function reliefStamps(grid: number[][], sea: number, seed: number): StampItem[] {
+function reliefStamps(grid: number[][], { sea, mountain }: Levels, seed: number): StampItem[] {
   const random = seeded(seed + 31);
   const stamps: StampItem[] = [];
   grid.forEach((cells, row) =>
     cells.forEach((height, col) => {
       if (height < sea) return;
       const roll = random();
-      if (height >= MOUNTAIN_LEVEL && roll < 0.55 * DENSITY * 0.7) stamps.push(stampAt(roll < 0.2 * DENSITY ? 'peak' : 'mountain', col, row, random, 1.1));
+      if (height >= mountain && roll < 0.55 * DENSITY * 0.7) stamps.push(stampAt(roll < 0.2 * DENSITY ? 'peak' : 'mountain', col, row, random, 1.1));
       else if (height >= sea + 0.04 && moistureAt(col, row, seed) >= FOREST_MOISTURE && roll < 0.35 * DENSITY) stamps.push(stampAt(roll < 0.15 * DENSITY ? 'tree' : 'pine', col, row, random, 0.8));
-      else if (height < MOUNTAIN_LEVEL && height > sea + 0.02 && roll > 1 - 0.03 * DENSITY) stamps.push(stampAt('hill', col, row, random, 0.9));
+      else if (height < mountain && height > sea + 0.02 && roll > 1 - 0.03 * DENSITY) stamps.push(stampAt('hill', col, row, random, 0.9));
     }),
   );
   return stamps;
 }
 
+/** Un fleuve crédible est assez long et ne tourne pas en rond. */
+function isDirect(points: Point[]): boolean {
+  const [first, last] = [points[0]!, points[points.length - 1]!];
+  const straight = Math.hypot(last[0] - first[0], last[1] - first[1]);
+  return points.length > 16 && points.length * CELL < straight * MAX_RIVER_DETOUR;
+}
+
 /** Descend de case en case vers la plus basse voisine, jusqu'à la mer. */
 function riverFrom(grid: number[][], sea: number, col: number, row: number, random: () => number): Point[] | undefined {
+  let heading: [number, number] = [0, 0];
   const points: Point[] = [center(col, row)];
   const seen = new Set<string>([`${col},${row}`]);
   for (let step = 0; step < COLS * 2; step += 1) {
     const neighbours = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]
       .map(([dc, dr]) => [col + dc!, row + dr!] as const)
       .filter(([c, r]) => c >= 0 && r >= 0 && c < COLS && r < ROWS && !seen.has(`${c},${r}`));
-    const score = (cell: readonly [number, number]) => grid[cell[1]]![cell[0]]! + random() * 0.012;
+    const score = (cell: readonly [number, number]) => {
+      const [dc, dr] = [cell[0] - col, cell[1] - row];
+      const turn = 1 - (dc * heading[0] + dr * heading[1]) / (Math.hypot(dc, dr) * Math.hypot(...heading) || 1);
+      return grid[cell[1]]![cell[0]]! + random() * 0.002 + turn * RIVER_MOMENTUM;
+    };
     const lowest = neighbours.reduce<readonly [number, number] | undefined>((best, cell) => (!best || score(cell) < score(best) ? cell : best), undefined);
     if (!lowest) return undefined;
+    heading = [lowest[0] - col, lowest[1] - row];
     [col, row] = lowest;
     seen.add(`${col},${row}`);
     points.push(center(col, row));
-    if (grid[row]![col]! < sea) return points.length > 8 ? points.filter((_, i) => i % 2 === 0 || i === points.length - 1) : undefined;
+    if (grid[row]![col]! < sea) return isDirect(points) ? points.filter((_, i) => i % RIVER_SAMPLING === 0 || i === points.length - 1) : undefined;
   }
   return undefined;
 }
 
-function rivers(grid: number[][], sea: number, seed: number): PathItem[] {
+function rivers(grid: number[][], { sea, mountain }: Levels, seed: number): PathItem[] {
   const random = seeded(seed + 53);
   const sources: [number, number][] = [];
-  grid.forEach((cells, row) => cells.forEach((height, col) => height >= MOUNTAIN_LEVEL - 0.04 && sources.push([col, row])));
+  grid.forEach((cells, row) => cells.forEach((height, col) => height >= mountain - 0.02 && sources.push([col, row])));
   const result: PathItem[] = [];
-  for (let attempt = 0; attempt < 12 && result.length < 3 && sources.length > 0; attempt += 1) {
+  for (let attempt = 0; attempt < 30 && result.length < 3 && sources.length > 0; attempt += 1) {
     const [col, row] = sources[Math.floor(random() * sources.length)]!;
     const points = riverFrom(grid, sea, col, row, random);
     if (points) result.push({ kind: 'path', id: newId(), style: 'river', width: 5, points, seed: Math.floor(random() * 1e6) });
@@ -166,12 +197,12 @@ function rivers(grid: number[][], sea: number, seed: number): PathItem[] {
   return result;
 }
 
-function towns(grid: number[][], sea: number, seed: number): StampItem[] {
+function towns(grid: number[][], { sea, mountain }: Levels, seed: number): StampItem[] {
   const random = seeded(seed + 97);
   const coast: [number, number][] = [];
   grid.forEach((cells, row) =>
     cells.forEach((height, col) => {
-      const onLand = height >= sea + 0.03 && height < MOUNTAIN_LEVEL;
+      const onLand = height >= sea + 0.03 && height < mountain;
       const nearSea = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => (grid[row + dr!]?.[col + dc!] ?? 0) < sea);
       if (onLand && nearSea) coast.push([col, row]);
     }),
@@ -180,7 +211,7 @@ function towns(grid: number[][], sea: number, seed: number): StampItem[] {
   for (let attempt = 0; attempt < 40 && picked.length < 4 && coast.length > 0; attempt += 1) {
     const [col, row] = coast[Math.floor(random() * coast.length)]!;
     const spot = center(col, row);
-    if (picked.some((s) => Math.hypot(s.x - spot[0], s.y - spot[1]) < CELL * 10)) continue;
+    if (picked.some((s) => Math.hypot(s.x - spot[0], s.y - spot[1]) < TOWN_SPACING)) continue;
     picked.push({ ...stampAt(picked.length === 0 ? 'city' : picked.length === 1 ? 'port' : 'house', col, row, random, 1.3), x: spot[0], y: spot[1], layer: 'front' });
   }
   return picked;
@@ -189,15 +220,21 @@ function towns(grid: number[][], sea: number, seed: number): StampItem[] {
 /** Carte entière à partir d'un simple nombre : la même graine donne toujours la même carte. */
 export function generateMap(seed: number, shape: MapShape): DrawItem[] {
   const grid = heightGrid(seed, shape);
-  const sea = seaLevelFor(grid, SHAPES[shape].landShare);
-  const isLand = (col: number, row: number) => grid[row]![col]! >= sea;
+  const { landShare } = SHAPES[shape];
+  const levels: Levels = {
+    sea: seaLevelFor(grid, landShare),
+    mountain: seaLevelFor(grid, landShare * MOUNTAIN_SHARE),
+    snow: seaLevelFor(grid, landShare * SNOW_SHARE),
+  };
+  const isLand = (col: number, row: number) => grid[row]![col]! >= levels.sea;
+  const height = (col: number, row: number) => grid[row]![col]!;
   return [
     ...runsOf(grid, isLand, 'land'),
-    ...runsOf(grid, (col, row) => isLand(col, row) && moistureAt(col, row, seed) >= FOREST_MOISTURE && grid[row]![col]! < MOUNTAIN_LEVEL, 'forest'),
-    ...runsOf(grid, (col, row) => grid[row]![col]! >= MOUNTAIN_LEVEL, 'mountain'),
-    ...runsOf(grid, (col, row) => grid[row]![col]! >= SNOW_LEVEL, 'snow'),
-    ...rivers(grid, sea, seed),
-    ...reliefStamps(grid, sea, seed),
-    ...towns(grid, sea, seed),
+    ...runsOf(grid, (col, row) => isLand(col, row) && moistureAt(col, row, seed) >= FOREST_MOISTURE && height(col, row) < levels.mountain, 'forest'),
+    ...runsOf(grid, (col, row) => height(col, row) >= levels.mountain, 'mountain'),
+    ...runsOf(grid, (col, row) => height(col, row) >= levels.snow, 'snow'),
+    ...rivers(grid, levels, seed),
+    ...reliefStamps(grid, levels, seed),
+    ...towns(grid, levels, seed),
   ];
 }
