@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { db } from '../../db/db';
 import { useBook } from '../book/useBook';
@@ -44,7 +44,7 @@ function MapCreateActions({ bookId }: { bookId: string }) {
       <div className="map-generate" role="group" aria-label={t('map.generate')}>
         <span>{t('map.generate')}</span>
         {MAP_SHAPES.map((shape) => (
-          <Button key={shape} variant="secondary" onClick={async () => navigate((await createDrawnMap(bookId, t('map.newMapName'), generateMap(Math.floor(Math.random() * 1e9), shape))).id)}>
+          <Button key={shape} variant="secondary" onClick={async () => navigate((await createDrawnMap(bookId, t(`map.shapeNames.${shape}`), generateMap(Math.floor(Math.random() * 1e9), shape))).id)}>
             {t(`map.shapes.${shape}`)}
           </Button>
         ))}
@@ -81,7 +81,6 @@ function MapList({ bookId }: { bookId: string }) {
       </div>
     );
   }
-  if (maps.length === 1 && all === 1) return <Navigate to={maps[0]!.id} replace />;
 
   return (
     <div className="page">
