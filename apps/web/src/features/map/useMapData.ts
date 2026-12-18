@@ -46,6 +46,7 @@ export function useMapData(map: MapDoc | undefined) {
       regions,
       sheets,
       factions: sheets.filter((s) => s.kind === 'faction'),
+      territories: sheets.filter((s) => s.kind === 'faction' || s.kind === 'place'),
       characters: sheets.filter((s) => s.kind === 'character'),
       placeNames: Object.fromEntries(sheets.map((s) => [s.id, s.name])),
       relations,

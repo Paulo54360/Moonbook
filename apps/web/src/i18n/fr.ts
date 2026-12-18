@@ -426,7 +426,7 @@ export const fr = {
     labelText: 'Texte de l’étiquette',
     labelTooSmall: 'Le texte est trop long pour ce tracé : allonge la courbe.',
     drawOnDesktop: 'L’édition fine de la carte se fait sur un écran plus large. Ici, tu peux consulter et poser des lieux.',
-    region: { faction: 'Faction', newFactionName: 'Nom de la nouvelle faction', name: 'Nom du territoire', assign: 'Assigner à une faction' },
+    region: { kind: 'Type de territoire', kinds: { faction: 'Pays ou faction', place: 'Lieu (village, ville, royaume…)' }, sheet: 'Fiche', create: 'Créer une nouvelle fiche', name: 'Nom', assign: 'Nouveau territoire' },
     relations: 'Relations entre factions',
     relation: { alliance: 'alliance', neutral: 'neutre', war: 'guerre' },
     realRegion: 'Région',

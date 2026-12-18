@@ -191,7 +191,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
     viewport.focusOn([pin.x * map.width, pin.y * map.height]);
   };
   const livePin = selected && data.pins.find((p) => p.id === selected.id);
-  const scene = { map, items: shownItems, regions: data.regions, factions: data.factions, pins: data.pins, placeNames, currentPinId, showSecrets };
+  const scene = { map, items: shownItems, regions: data.regions, territories: data.territories, pins: data.pins, placeNames, currentPinId, showSecrets };
 
   return (
     <div className="map-view">
@@ -314,6 +314,8 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
               const wasMulti = viewport.multiTouch();
               viewport.handlers.onPointerUp(e);
               if (wasMulti || (e.target as Element).closest('.map-pin, .map-canvas__zoom')) return;
+              const territory = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-territory]')?.getAttribute('data-territory');
+              if (territory && tool === 'pan' && !moving && !tools.freehand && Math.hypot(e.clientX - downAt.current[0], e.clientY - downAt.current[1]) <= 6) return navigate(`../sheets/${territory}`);
               if (tool === 'pan' && !moving) return;
               const dragged = Math.hypot(e.clientX - downAt.current[0], e.clientY - downAt.current[1]) > 6;
               if (dragged && !tools.freehand) return;
@@ -404,7 +406,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
         />
       )}
       {prompt?.kind === 'label' && <LabelDialog points={prompt.points} commit={drawing.commit} onClose={() => setPrompt(undefined)} />}
-      {prompt?.kind === 'region' && <RegionDialog map={map} points={prompt.points} factions={data.factions} onClose={() => setPrompt(undefined)} />}
+      {prompt?.kind === 'region' && <RegionDialog map={map} points={prompt.points} sheets={data.sheets} onClose={() => setPrompt(undefined)} />}
 
       <LayersPanel map={map} open={panel === 'layers'} onOpenChange={(open) => setPanel(open ? 'layers' : undefined)} showSecrets={showSecrets} onShowSecrets={setShowSecrets} />
       <FactionsPanel bookId={bookId} factions={data.factions} relations={data.relations} open={panel === 'factions'} onOpenChange={(open) => setPanel(open ? 'factions' : undefined)} />

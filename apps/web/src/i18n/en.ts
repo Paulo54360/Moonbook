@@ -428,7 +428,7 @@ export const en: Dictionary = {
     labelText: 'Label text',
     labelTooSmall: 'The text is too long for this line: lengthen the curve.',
     drawOnDesktop: 'Detailed map editing happens on a wider screen. Here you can browse and place locations.',
-    region: { faction: 'Faction', newFactionName: 'New faction name', name: 'Territory name', assign: 'Assign to a faction' },
+    region: { kind: 'Territory type', kinds: { faction: 'Country or faction', place: 'Place (village, city, kingdom…)' }, sheet: 'Sheet', create: 'Create a new sheet', name: 'Name', assign: 'New territory' },
     relations: 'Relations between factions',
     relation: { alliance: 'alliance', neutral: 'neutral', war: 'war' },
     realRegion: 'Region',

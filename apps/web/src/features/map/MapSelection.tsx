@@ -3,7 +3,7 @@ import { Button } from '../../components/Button';
 import type { DrawItem, PathStyle, Terrain } from './drawingTypes';
 
 const TERRAINS: Terrain[] = ['sea', 'land', 'mountain', 'forest', 'desert', 'snow'];
-const PATHS: PathStyle[] = ['river', 'road', 'trail', 'border'];
+const PATHS: PathStyle[] = ['river', 'road', 'trail'];
 const STAMP_BASE_SIZE = 40;
 
 interface Props {

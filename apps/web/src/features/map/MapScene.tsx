@@ -16,7 +16,7 @@ export interface SceneProps {
   baseUrls: { imageUrl?: string; tiles: { x: number; y: number; width: number; height: number; url: string }[] };
   items: DrawItem[];
   regions: Region[];
-  factions: Sheet[];
+  territories: Sheet[];
   pins: Pin[];
   placeNames: Record<string, string>;
   currentPinId?: string;
@@ -32,8 +32,8 @@ export interface SceneProps {
 export const PIN_ICONS = ['city', 'fort', 'port', 'ruin', 'forest', 'mountain', 'temple', 'camp'] as const;
 const PIN_ICON_STAMP: Record<string, string> = { city: 'city', fort: 'castle', port: 'port', ruin: 'ruin', forest: 'pine', mountain: 'mountain', temple: 'temple', camp: 'house' };
 
-export function factionColor(factions: Sheet[], factionId: string): string {
-  const index = factions.findIndex((f) => f.id === factionId);
+export function territoryColor(territories: Sheet[], sheetId: string): string {
+  const index = territories.findIndex((s) => s.id === sheetId);
   return REGION_COLORS[(index >= 0 ? index : 0) % REGION_COLORS.length]!;
 }
 
@@ -226,20 +226,20 @@ function Pins({ pins, props }: { pins: Pin[]; props: SceneProps }) {
   );
 }
 
-function Regions({ regions, factions, showLabels }: { regions: Region[]; factions: Sheet[]; showLabels: boolean }) {
-  const { ink, halo } = usePalette();
+function Regions({ regions, territories, showLabels }: { regions: Region[]; territories: Sheet[]; showLabels: boolean }) {
+  const { ink, halo, paths } = usePalette();
   return (
     <g>
       {regions.map((region) => {
-        const color = factionColor(factions, region.factionId);
+        const color = territoryColor(territories, region.factionId);
         const [cx, cy] = centroid(region.points);
-        const faction = factions.find((f) => f.id === region.factionId)?.name ?? '';
+        const name = territories.find((s) => s.id === region.factionId)?.name ?? region.name;
         return (
-          <g key={region.id} data-region={region.id}>
-            <path d={`${smoothPath([...region.points, region.points[0]!])}Z`} fill={color} fillOpacity={0.18} stroke={color} strokeWidth={3} strokeDasharray="12 6" />
+          <g key={region.id} data-region={region.id} data-territory={region.factionId}>
+            <path d={`${smoothPath([...region.points, region.points[0]!])}Z`} fill={color} fillOpacity={0.18} stroke={color} strokeWidth={3.5} strokeDasharray={dashFor(paths.border, 3.5)} strokeLinecap="butt" />
             {showLabels && (
               <text x={cx} y={cy} textAnchor="middle" fill={ink} stroke={halo} strokeWidth={6} paintOrder="stroke" strokeLinejoin="round" fontSize={28} fontWeight={700} fontFamily="Cormorant Garamond, serif" letterSpacing={4}>
-                {(region.name || faction).toUpperCase()}
+                {name.toUpperCase()}
               </text>
             )}
           </g>
@@ -270,7 +270,7 @@ export function MapScene(props: SceneProps) {
     terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} />,
     stamps: <StampLayer key="stamps" items={items} />,
     routes: <RouteLayer key="routes" items={items} />,
-    regions: <Regions key="regions" regions={props.regions} factions={props.factions} showLabels={showLabels} />,
+    regions: <Regions key="regions" regions={props.regions} territories={props.territories} showLabels={showLabels} />,
     labels: <LabelLayer key="labels" items={items} />,
     places: <Pins key="places" pins={visiblePins} props={{ ...props, showLabels }} />,
   };

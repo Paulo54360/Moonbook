@@ -75,17 +75,18 @@ export function LabelDialog({ points, commit, onClose }: { points: Point[]; comm
   );
 }
 
-export function RegionDialog({ map, points, factions, onClose }: { map: MapDoc; points: Point[]; factions: Sheet[]; onClose: () => void }) {
+const TERRITORY_KINDS = ['faction', 'place'] as const;
+
+export function RegionDialog({ map, points, sheets, onClose }: { map: MapDoc; points: Point[]; sheets: Sheet[]; onClose: () => void }) {
   const { t } = useTranslation();
-  const [chosenFaction, setFactionId] = useState<string | undefined>(undefined);
-  const factionId = chosenFaction ?? factions[0]?.id ?? '';
-  const [newFaction, setNewFaction] = useState('');
+  const [kind, setKind] = useState<(typeof TERRITORY_KINDS)[number]>('faction');
+  const [chosen, setChosen] = useState('');
   const [name, setName] = useState('');
-  const canSave = Boolean(factionId || newFaction.trim());
+  const candidates = sheets.filter((s) => s.kind === kind);
+  const canSave = Boolean(chosen || name.trim());
   async function save() {
-    let id = factionId;
-    if (!id) id = (await createSheet(map.bookId, 'faction', newFaction.trim())).id;
-    await addRegion(map, id, name.trim(), points);
+    const sheet = chosen ? candidates.find((s) => s.id === chosen) : await createSheet(map.bookId, kind, name.trim());
+    if (sheet) await addRegion(map, sheet.id, sheet.name, points);
     onClose();
   }
   return (
@@ -100,26 +101,39 @@ export function RegionDialog({ map, points, factions, onClose }: { map: MapDoc; 
       }
     >
       <label className="field">
-        <span>{t('map.region.faction')}</span>
-        <select className="input" value={factionId} onChange={(e) => setFactionId(e.target.value)}>
-          {factions.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
+        <span>{t('map.region.kind')}</span>
+        <select
+          className="input"
+          value={kind}
+          onChange={(e) => {
+            setKind(e.target.value as (typeof TERRITORY_KINDS)[number]);
+            setChosen('');
+          }}
+        >
+          {TERRITORY_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {t(`map.region.kinds.${k}`)}
             </option>
           ))}
-          <option value="">{t('sheets.newFaction')}</option>
         </select>
       </label>
-      {!factionId && (
+      <label className="field">
+        <span>{t('map.region.sheet')}</span>
+        <select className="input" value={chosen} onChange={(e) => setChosen(e.target.value)}>
+          <option value="">{t('map.region.create')}</option>
+          {candidates.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!chosen && (
         <label className="field">
-          <span>{t('map.region.newFactionName')}</span>
-          <input className="input" value={newFaction} onChange={(e) => setNewFaction(e.target.value)} />
+          <span>{t('map.region.name')}</span>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
       )}
-      <label className="field">
-        <span>{t('map.region.name')}</span>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
     </Dialog>
   );
 }

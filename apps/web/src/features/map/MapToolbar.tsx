@@ -17,7 +17,7 @@ const DRAW: { tool: Tool; icon: IconName }[] = [
   { tool: 'measure', icon: 'ruler' },
 ];
 const TERRAINS: Terrain[] = ['sea', 'land', 'mountain', 'forest', 'desert', 'snow'];
-const PATHS: PathStyle[] = ['river', 'road', 'trail', 'border'];
+const PATHS: PathStyle[] = ['river', 'road', 'trail'];
 
 interface Props {
   tool: Tool;

@@ -63,6 +63,7 @@ export interface Region {
   id: string;
   bookId: string;
   mapId: string;
+  /** Fiche liée à la zone : une faction ou un lieu (le nom historique du champ est conservé pour les données existantes). */
   factionId: string;
   name: string;
   points: Point[];
