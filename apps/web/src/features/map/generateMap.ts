@@ -238,10 +238,58 @@ export function placeName(random: () => number): string {
 
 function townsWithNames(stamps: StampItem[], seed: number): DrawItem[] {
   const random = seeded(seed + 211);
-  return stamps.flatMap((stamp) => [
-    stamp,
-    { kind: 'label' as const, id: newId(), text: placeName(random), points: [[stamp.x - 70, stamp.y + NAME_OFFSET], [stamp.x + 70, stamp.y + NAME_OFFSET]] as Point[], size: NAME_SIZE, font: 'display' as const },
-  ]);
+  return stamps.flatMap((stamp) => {
+    const text = placeName(random);
+    return [stamp, { kind: 'label' as const, id: newId(), text, points: labelLine(stamp.x, stamp.y + NAME_OFFSET, text, NAME_SIZE), size: NAME_SIZE, font: 'display' as const }];
+  });
+}
+
+const HAMLET_SPACING = 165;
+const MAX_HAMLETS = 36;
+const HAMLET_ATTEMPTS = 900;
+const HAMLET_NAME_SIZE = 19;
+/** Largeur d'une lettre, en parts de la taille du texte : assez pour que le nom tienne entier sur son tracé. */
+const CHAR_WIDTH = 0.9;
+const LABEL_MARGIN = 20;
+
+function labelLine(cx: number, cy: number, text: string, size: number): Point[] {
+  const spaced = size >= 50 ? 0.2 : 0;
+  const half = (text.length * size * (CHAR_WIDTH + spaced)) / 2;
+  const middle = Math.min(Math.max(cx, half + LABEL_MARGIN), COLS * CELL - half - LABEL_MARGIN);
+  return [[middle - half, cy], [middle + half, cy]];
+}
+
+/** Un nom de hameau qui dit où il se trouve : un port près de la mer, un mont près des cimes. */
+function hamletName(random: () => number, nearSea: boolean, high: boolean): string {
+  const base = placeName(random);
+  const roll = random();
+  if (nearSea && roll < 0.35) return `Port-${base}`;
+  if (high && roll < 0.35) return `Mont-${base}`;
+  return base;
+}
+
+/** Des dizaines de petits lieux, chacun un point à l'encre et son nom : ce qui donne de la vie à la carte. */
+function hamlets(grid: number[][], { sea, mountain, snow }: Levels, seed: number, towns: StampItem[]): DrawItem[] {
+  const random = seeded(seed + 401);
+  const spots: Point[] = towns.map((town) => [town.x, town.y]);
+  const items: DrawItem[] = [];
+  for (let attempt = 0; attempt < HAMLET_ATTEMPTS && items.length < MAX_HAMLETS * 2; attempt += 1) {
+    const col = 4 + Math.floor(random() * (COLS - 8));
+    const row = 4 + Math.floor(random() * (ROWS - 8));
+    const height = grid[row]![col]!;
+    if (height < sea + 0.03 || height >= snow) continue;
+    const [x, y] = center(col, row);
+    if (spots.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < HAMLET_SPACING)) continue;
+    spots.push([x, y]);
+    const nearSea = [[3, 0], [-3, 0], [0, 3], [0, -3]].some(([dc, dr]) => (grid[row + dr!]?.[col + dc!] ?? 0) < sea);
+    const text = hamletName(random, nearSea, height >= (sea + mountain) / 2);
+    const width = text.length * HAMLET_NAME_SIZE * CHAR_WIDTH;
+    items.push(
+      { kind: 'stamp', id: newId(), stamp: 'dot', x, y, scale: 0.7, rotation: 0, layer: 'front' },
+      { kind: 'label', id: newId(), text, points: labelLine(x + 10 + width / 2, y + 7, text, HAMLET_NAME_SIZE), size: HAMLET_NAME_SIZE, font: 'display' },
+    );
+  }
+  return items;
 }
 
 const SEA_NAME_SIZE = 64;
@@ -272,7 +320,15 @@ function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number):
     const col = peaks.reduce((sum, p) => sum + p[0], 0) / peaks.length;
     const bottom = Math.max(...peaks.map((p) => p[1]));
     const [x, y] = center(col, bottom + 2);
-    labels.push({ kind: 'label', id: newId(), text: withArticle('Monts ', placeName(random)), points: [[x - 140, y], [x + 140, y]], size: RANGE_NAME_SIZE, font: 'display' });
+    const text = withArticle('Monts ', placeName(random));
+    labels.push({ kind: 'label', id: newId(), text, points: labelLine(x, y, text, RANGE_NAME_SIZE), size: RANGE_NAME_SIZE, font: 'display' });
+  }
+  const woods: [number, number][] = [];
+  grid.forEach((cells, row) => cells.forEach((height, col) => height >= sea && height < mountain && moistureAt(col, row, seed) >= FOREST_MOISTURE && woods.push([col, row])));
+  if (woods.length > 20) {
+    const [x, y] = center(woods.reduce((sum, p) => sum + p[0], 0) / woods.length, woods.reduce((sum, p) => sum + p[1], 0) / woods.length);
+    const text = withArticle('Bois ', placeName(random));
+    labels.push({ kind: 'label', id: newId(), text, points: labelLine(x, y, text, 34), size: 34, font: 'display' });
   }
   let best: { col: number; row: number; distance: number } | undefined;
   for (let i = 0; i < SEA_CANDIDATES; i += 1) {
@@ -284,7 +340,8 @@ function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number):
   }
   if (best) {
     const [x, y] = center(best.col, best.row);
-    labels.push({ kind: 'label', id: newId(), text: withArticle('Mer ', placeName(random)), points: [[x - 260, y], [x + 260, y]], size: SEA_NAME_SIZE, font: 'display' });
+    const text = withArticle('Mer ', placeName(random));
+    labels.push({ kind: 'label', id: newId(), text, points: labelLine(x, y, text, SEA_NAME_SIZE), size: SEA_NAME_SIZE, font: 'display' });
   }
   return labels;
 }
@@ -298,6 +355,7 @@ export function generateMap(seed: number, shape: MapShape): DrawItem[] {
     mountain: seaLevelFor(grid, landShare * MOUNTAIN_SHARE),
     snow: seaLevelFor(grid, landShare * SNOW_SHARE),
   };
+  const townStamps = towns(grid, levels, seed);
   const isLand = (col: number, row: number) => grid[row]![col]! >= levels.sea;
   const height = (col: number, row: number) => grid[row]![col]!;
   return [
@@ -307,7 +365,8 @@ export function generateMap(seed: number, shape: MapShape): DrawItem[] {
     ...runsOf(grid, (col, row) => height(col, row) >= levels.snow, 'snow'),
     ...rivers(grid, levels, seed),
     ...reliefStamps(grid, levels, seed),
-    ...townsWithNames(towns(grid, levels, seed), seed),
+    ...townsWithNames(townStamps, seed),
+    ...hamlets(grid, levels, seed, townStamps),
     ...regionNames(grid, levels, seed),
   ];
 }

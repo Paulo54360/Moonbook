@@ -54,8 +54,19 @@ describe('génération de carte', () => {
     const labels = (seed: number) => generateMap(seed, 'continent').filter((item) => item.kind === 'label').map((item) => (item.kind === 'label' ? item.text : ''));
     const names = labels(12);
     expect(names.length).toBeGreaterThan(0);
-    expect(names.every((name) => /^[A-ZÀ-Ý][A-Za-zà-ÿ’ ]{3,}$/.test(name))).toBe(true);
+    expect(names.every((name) => /^[A-ZÀ-Ý][A-Za-zà-ÿ’ -]{3,}$/.test(name))).toBe(true);
     expect(names.some((name) => name.startsWith('Mer '))).toBe(true);
     expect(labels(12)).toEqual(names);
+  });
+
+  it('sème de nombreux hameaux nommés, sans les superposer', () => {
+    const items = generateMap(12, 'continent');
+    const dots = items.filter((item) => item.kind === 'stamp' && item.stamp === 'dot');
+    expect(dots.length).toBeGreaterThan(12);
+    for (const [i, a] of dots.entries()) {
+      for (const b of dots.slice(i + 1)) {
+        if (a.kind === 'stamp' && b.kind === 'stamp') expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(100);
+      }
+    }
   });
 });

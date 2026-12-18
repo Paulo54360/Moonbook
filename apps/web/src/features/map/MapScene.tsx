@@ -45,7 +45,7 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
   if (palette.effects.cluster > 1 && def.category === 'relief') return <RangeGlyphs item={item} path={def.path} count={palette.effects.cluster} hatched={def.id !== 'hill'} />;
   return (
     <g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation}) scale(${item.scale}) translate(-20 -20)`} data-stamp={item.id}>
-      <path d={def.path} fill={palette.terrain.land} stroke={palette.ink} strokeWidth={1.4 / Math.max(item.scale, 0.3)} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={def.path} fill={def.id === 'dot' ? palette.ink : palette.terrain.land} stroke={palette.ink} strokeWidth={1.4 / Math.max(item.scale, 0.3)} strokeLinejoin="round" strokeLinecap="round" />
       {def.category === 'relief' && def.id !== 'hill' && <path d={def.path} fill={`url(#${hatchId(palette.ink)})`} clipPath={`url(#${SHADE_CLIP_ID})`} />}
     </g>
   );

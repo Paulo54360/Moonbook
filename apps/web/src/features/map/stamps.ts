@@ -29,6 +29,7 @@ export const STAMPS: StampDef[] = [
   { id: 'farm', category: 'buildings', label: { fr: 'Ferme', en: 'Farm' }, path: 'M6 36V22l8-6 8 6v14zM22 36V26h12v10zM26 26l6-5 6 5M10 36v-8h6v8' },
   { id: 'palm', category: 'vegetation', label: { fr: 'Palmier', en: 'Palm' }, path: 'M20 36V18M20 18c-6-4-10-2-14 2M20 18c6-4 10-2 14 2M20 18c-4-6-8-6-10-10M20 18c4-6 8-6 10-10M20 18V8' },
   { id: 'cactus', category: 'vegetation', label: { fr: 'Cactus', en: 'Cactus' }, path: 'M18 36V10a2 2 0 0 1 4 0v26M18 24h-6V16M22 20h6v-6M14 36h12' },
+  { id: 'dot', category: 'marks', label: { fr: 'Hameau', en: 'Hamlet' }, path: 'M20 13a7 7 0 1 0 .01 0z' },
   { id: 'mine', category: 'marks', label: { fr: 'Mine', en: 'Mine' }, path: 'M8 34l16-16M12 14c6-6 14-4 18 2M24 18l8 14M24 18l-5 5' },
   { id: 'ship', category: 'marks', label: { fr: 'Navire', en: 'Ship' }, path: 'M6 26h28l-4 8H10zM20 26V6l10 14H20M20 10L12 22h8' },
   { id: 'compass', category: 'marks', label: { fr: 'Rose des vents', en: 'Compass rose' }, path: 'M20 2l4 14 14 4-14 4-4 14-4-14-14-4 14-4zM20 2v36M2 20h36' },
