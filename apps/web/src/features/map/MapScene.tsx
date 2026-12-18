@@ -68,6 +68,9 @@ function StampShading({ ink }: { ink: string }) {
 
 /** Part de l'irrégularité de palette appliquée aux tracés (le reste vient du lissage du filtre). */
 const WOBBLE_SHARE = 0.3;
+const SLOPE_SHIFT = 14;
+const SLOPE_SPACING = 5;
+const SLOPE_OPACITY = 0.4;
 const PATH_CASING = 3;
 const RIVER_PARTS = 8;
 const RIVER_SAMPLES = 5;
@@ -119,17 +122,17 @@ const Label = memo(function Label({ item }: { item: LabelItem }) {
 
 type TerrainItem = Extract<DrawItem, { kind: 'brush' | 'fill' }>;
 
-function TerrainPath({ stroke, mapId, index, wobble }: { stroke: TerrainItem; mapId: string; index: number; wobble: number }) {
+function TerrainPath({ stroke, mapId, index, wobble, paint }: { stroke: TerrainItem; mapId: string; index: number; wobble: number; paint?: string }) {
   const { terrain } = usePalette();
   const key = `${mapId}-${index}`;
-  if (stroke.kind === 'fill') return <path key={key} d={`${smoothPath(wobbledPoints(stroke.points, wobble))} Z`} fill={terrain[stroke.terrain]} fillOpacity={stroke.opacity} />;
+  if (stroke.kind === 'fill') return <path key={key} d={`${smoothPath(wobbledPoints(stroke.points, wobble))} Z`} fill={paint ?? terrain[stroke.terrain]} fillOpacity={paint ? 1 : stroke.opacity} />;
   const d = smoothPath(wobbledPoints(stroke.points.length === 1 ? [stroke.points[0]!, [stroke.points[0]![0] + 0.1, stroke.points[0]![1]]] : stroke.points, wobble));
-  const color = stroke.terrain === 'erase' ? terrain.sea : terrain[stroke.terrain];
-  return <path key={key} d={d} fill="none" stroke={color} strokeOpacity={stroke.opacity} strokeWidth={stroke.size} strokeLinecap="round" strokeLinejoin="round" />;
+  const color = paint ?? (stroke.terrain === 'erase' ? terrain.sea : terrain[stroke.terrain]);
+  return <path key={key} d={d} fill="none" stroke={color} strokeOpacity={paint ? 1 : stroke.opacity} strokeWidth={stroke.size} strokeLinecap="round" strokeLinejoin="round" />;
 }
 
 /** Avec `filterId`, les traits opaques reçoivent les effets ; les traits translucides restent au-dessus, intacts. */
-const Terrain = memo(function Terrain({ items, mapId, filterId, wobble }: { items: DrawItem[]; mapId: string; filterId?: string; wobble: number }) {
+const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, unit }: { items: DrawItem[]; mapId: string; filterId?: string; wobble: number; size: { width: number; height: number }; unit: number }) {
   const strokes = items.filter((i): i is TerrainItem => i.kind === 'brush' || i.kind === 'fill').map((stroke, index) => ({ stroke, index }));
   const solid = filterId ? strokes.filter(({ stroke }) => stroke.opacity === 1) : strokes;
   const faint = filterId ? strokes.filter(({ stroke }) => stroke.opacity !== 1) : [];
@@ -143,9 +146,43 @@ const Terrain = memo(function Terrain({ items, mapId, filterId, wobble }: { item
       {faint.map(({ stroke, index }) => (
         <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} />
       ))}
+      {filterId && <SlopeShading strokes={solid} mapId={mapId} wobble={wobble} size={size} unit={unit} />}
     </g>
   );
 });
+
+/** Hachures du versant ombré des massifs : le massif moins sa copie décalée vers la lumière. */
+function SlopeShading({ strokes, mapId, wobble, size, unit }: { strokes: { stroke: TerrainItem; index: number }[]; mapId: string; wobble: number; size: { width: number; height: number }; unit: number }) {
+  const { ink } = usePalette();
+  if (!strokes.some(({ stroke }) => stroke.terrain === 'mountain')) return null;
+  const maskId = `slope-mask-${mapId}`;
+  const patternId = `slope-hatch-${mapId}`;
+  const shift = SLOPE_SHIFT * unit;
+  return (
+    <>
+      <defs>
+        <pattern id={patternId} width={SLOPE_SPACING * unit} height={SLOPE_SPACING * unit} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1={0} y1={0} x2={0} y2={SLOPE_SPACING * unit} stroke={ink} strokeWidth={unit * 1.1} />
+        </pattern>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={size.width} height={size.height}>
+          {strokes.map(({ stroke, index }) =>
+            stroke.terrain === 'mountain' ? (
+              <g key={index}>
+                <TerrainPath stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="white" />
+                <g transform={`translate(${-shift} ${-shift})`}>
+                  <TerrainPath stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="black" />
+                </g>
+              </g>
+            ) : (
+              <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="black" />
+            ),
+          )}
+        </mask>
+      </defs>
+      <rect width={size.width} height={size.height} fill={`url(#${patternId})`} opacity={SLOPE_OPACITY} mask={`url(#${maskId})`} pointerEvents="none" />
+    </>
+  );
+}
 
 const StampLayer = memo(function StampLayer({ items }: { items: DrawItem[] }) {
   const stamps = items.filter((i): i is StampItem => i.kind === 'stamp').sort((a, b) => Number(a.layer === 'front') - Number(b.layer === 'front'));
@@ -267,7 +304,7 @@ export function MapScene(props: SceneProps) {
   const order = map.layerOrder ?? DEFAULT_LAYER_ORDER;
 
   const layers: Record<MapGroup, ReactNode> = {
-    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} />,
+    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} size={map} unit={unit} />,
     stamps: <StampLayer key="stamps" items={items} />,
     routes: <RouteLayer key="routes" items={items} />,
     regions: <Regions key="regions" regions={props.regions} territories={props.territories} showLabels={showLabels} />,
