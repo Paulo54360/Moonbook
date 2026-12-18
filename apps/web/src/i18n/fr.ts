@@ -404,6 +404,8 @@ export const fr = {
     },
     selection: { hint: 'Touche un élément pour le sélectionner, puis glisse-le pour le déplacer.', duplicate: 'Dupliquer', remove: 'Supprimer' },
     style: 'Style de la carte',
+    generate: 'Générer une carte',
+    shapes: { island: 'Une île', continent: 'Un continent', archipelago: 'Un archipel' },
     guides: 'Repères',
     grid: 'Grille',
     legend: 'Légende',

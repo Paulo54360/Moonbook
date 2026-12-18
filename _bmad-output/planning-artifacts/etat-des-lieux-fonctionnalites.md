@@ -109,6 +109,12 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 - **Corrigé** : les boutons +, − et Recentrer ne répondaient pas à la souris (la carte capturait le pointeur).
 - **Pas fait** : rose des vents ; l'export de la légende et de la grille n'a pas été regardé en grand format.
 
+**Ajouté le 2026-12-18 (étape 4 « génération aléatoire », sans IA) 🟡** :
+- Sur la page des cartes, trois boutons : **Une île**, **Un continent**, **Un archipel**. Chacun crée une carte dessinée déjà remplie : terre, forêts, montagnes et neige, fleuves, villes et ports, arbres et reliefs. Ensuite tout se modifie avec les outils habituels.
+- **Technique** : `generateMap.ts`, bruit fractal en grille 80 × 53 avec décroissance vers les bords, seuils d'altitude pour les terrains, fleuves qui descendent vers la mer, villes en bord de côte. Une même graine redonne la même carte. 6 tests.
+- **Corrigé au passage** : la vue ne se recentrait pas à l'ouverture d'une carte.
+- **Pas fait** : noms de lieux générés, choix de la graine par l'utilisateur, régénérer une carte existante, rendu des côtes encore un peu en escalier de près.
+
 **Exceptions** :
 - 🟡 **Carte du monde réel hors ligne** : le code existe (MapLibre + fichier de carte local), jamais testé avec un vrai fichier.
 - ⬜ **Carte animée / avancée du monde** : pas faite. Il faut d'abord définir ce que veut dire « temps réel » pour toi.

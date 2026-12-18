@@ -30,6 +30,12 @@ export function useViewport(container: RefObject<HTMLElement | null>, width: num
   };
 
   useEffect(() => {
+    if (fitted.current || !container.current || container.current.getBoundingClientRect().width === 0) return;
+    fitted.current = true;
+    fit();
+  });
+
+  useEffect(() => {
     const element = container.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => {

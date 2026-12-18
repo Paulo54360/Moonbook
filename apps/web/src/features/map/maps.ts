@@ -3,7 +3,7 @@ import { db } from '../../db/db';
 import { createSheet, deleteSheet } from '../../db/sheets';
 import { newId, now } from '../../lib/id';
 import { AssetError, imageSize, MAX_IMAGE_PIXELS, prepareImage, storeAsset } from '../export/assets';
-import type { Point, Region } from './drawingTypes';
+import type { DrawItem, Point, Region } from './drawingTypes';
 
 export const DEFAULT_LAYER_ORDER: MapGroup[] = ['terrain', 'stamps', 'routes', 'regions', 'labels', 'places'];
 export const DRAWN_SIZE = { width: 2400, height: 1600 };
@@ -56,11 +56,11 @@ export async function createImageMap(bookId: string, file: File, name: string): 
   }
 }
 
-export async function createDrawnMap(bookId: string, name: string): Promise<MapDoc> {
+export async function createDrawnMap(bookId: string, name: string, items: DrawItem[] = []): Promise<MapDoc> {
   const map = baseMap(bookId, name, 'drawn', DRAWN_SIZE.width, DRAWN_SIZE.height);
   await db.transaction('rw', db.maps, db.drawings, async () => {
     await db.maps.add(map);
-    await db.drawings.add({ mapId: map.id, bookId, items: [], updatedAt: now() });
+    await db.drawings.add({ mapId: map.id, bookId, items, updatedAt: now() });
   });
   return map;
 }

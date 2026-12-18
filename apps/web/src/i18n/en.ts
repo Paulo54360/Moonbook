@@ -406,6 +406,8 @@ export const en: Dictionary = {
     },
     selection: { hint: 'Tap an item to select it, then drag it to move it.', duplicate: 'Duplicate', remove: 'Delete' },
     style: 'Map style',
+    generate: 'Generate a map',
+    shapes: { island: 'An island', continent: 'A continent', archipelago: 'An archipelago' },
     guides: 'Guides',
     grid: 'Grid',
     legend: 'Legend',
