@@ -3,7 +3,7 @@ import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
 import { centroid, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints, wobbledPoints } from './drawingOps';
 import { stampById } from './stamps';
-import { FOG_FILLS, REGION_COLORS, paletteOf } from './mapPalette';
+import { FOG_FILLS, REGION_COLORS, dashFor, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
 import { Compass, Grid, Legend, ScaleBar } from './MapOverlays';
 import { GrainFilter, TerrainFilter } from './MapEffects';
@@ -44,7 +44,7 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
   return (
     <g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation}) scale(${item.scale}) translate(-20 -20)`} data-stamp={item.id}>
       <path d={def.path} fill={palette.terrain.land} stroke={palette.ink} strokeWidth={1.4 / Math.max(item.scale, 0.3)} strokeLinejoin="round" strokeLinecap="round" />
-      {def.category === 'relief' && <path d={def.path} fill={`url(#${hatchId(palette.ink)})`} clipPath={`url(#${SHADE_CLIP_ID})`} />}
+      {def.category === 'relief' && def.id !== 'hill' && <path d={def.path} fill={`url(#${hatchId(palette.ink)})`} clipPath={`url(#${SHADE_CLIP_ID})`} />}
     </g>
   );
 });
@@ -68,6 +68,7 @@ function StampShading({ ink }: { ink: string }) {
 
 /** Part de l'irrégularité de palette appliquée aux tracés (le reste vient du lissage du filtre). */
 const WOBBLE_SHARE = 0.3;
+const PATH_CASING = 3;
 const RIVER_PARTS = 8;
 const RIVER_SAMPLES = 5;
 const RIVER_MIN_WIDTH = 0.4;
@@ -75,7 +76,7 @@ const RIVER_GROWTH = 0.9;
 const RIVER_BANK = 1.6;
 
 const PathShape = memo(function PathShape({ item }: { item: PathItem }) {
-  const { ink, paths } = usePalette();
+  const { ink, halo, paths } = usePalette();
   const style = paths[item.style];
   const width = item.width * style.widthFactor;
   if (item.style === 'river' && item.points.length >= RIVER_PARTS) {
@@ -92,7 +93,13 @@ const PathShape = memo(function PathShape({ item }: { item: PathItem }) {
       </g>
     );
   }
-  return <path d={naturalPath(item.points, item.seed)} fill="none" stroke={style.color} strokeWidth={width} strokeDasharray={style.dash} strokeLinecap="round" data-path={item.id} />;
+  const d = naturalPath(item.points, item.seed);
+  return (
+    <g data-path={item.id} fill="none" strokeLinejoin="round">
+      {!style.dash && <path d={d} stroke={halo} strokeOpacity={0.65} strokeWidth={width + PATH_CASING} strokeLinecap="round" />}
+      <path d={d} stroke={style.color} strokeWidth={width} strokeDasharray={dashFor(style, width)} strokeLinecap={style.cap} />
+    </g>
+  );
 });
 
 const Label = memo(function Label({ item }: { item: LabelItem }) {

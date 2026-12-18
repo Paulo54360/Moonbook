@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { MapDoc } from '@moonbook/shared';
 import type { DrawItem, PathStyle, Terrain } from './drawingTypes';
 import { niceDistance, formatDistance, scaleBar } from './mapScale';
+import { dashFor } from './mapPalette';
 import { usePalette } from './paletteContext';
 import { stampById } from './stamps';
 
@@ -125,7 +126,7 @@ export function Legend({ map, items }: { map: MapDoc; items: DrawItem[] }) {
         return (
           <g key={row.key}>
             {swatch.kind === 'terrain' && <rect x={10 * unit} y={cy - icon / 2} width={icon} height={icon} rx={3 * unit} fill={palette.terrain[swatch.terrain]} stroke={palette.ink} strokeOpacity={0.5} strokeWidth={unit * 0.8} />}
-            {swatch.kind === 'path' && <line x1={8 * unit} x2={8 * unit + icon * 1.4} y1={cy} y2={cy} stroke={palette.paths[swatch.style].color} strokeWidth={3 * unit} strokeDasharray={palette.paths[swatch.style].dash} strokeLinecap="round" />}
+            {swatch.kind === 'path' && <line x1={8 * unit} x2={8 * unit + icon * 1.4} y1={cy} y2={cy} stroke={palette.paths[swatch.style].color} strokeWidth={3.5 * unit} strokeDasharray={dashFor(palette.paths[swatch.style], 3.5 * unit)} strokeLinecap={palette.paths[swatch.style].cap} />}
             {swatch.kind === 'stamp' && (
               <g transform={`translate(${10 * unit} ${cy - icon / 2}) scale(${icon / 40})`}>
                 <path d={swatch.path} fill={palette.terrain.land} stroke={palette.ink} strokeWidth={2} strokeLinejoin="round" />
