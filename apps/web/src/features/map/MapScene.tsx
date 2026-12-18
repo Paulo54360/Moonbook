@@ -57,12 +57,14 @@ function ScreenLegend({ map, items, view }: { map: MapDoc; items: DrawItem[]; vi
   const frame = { ...map, width: view.width - SCREEN_LEGEND_INSET, height: view.height };
   return (
     <g transform={`translate(${-view.x / view.scale} ${-view.y / view.scale}) scale(${1 / view.scale})`}>
-      <Legend map={frame} items={items} />
+      <Legend map={frame} items={items} unitOverride={SCREEN_LEGEND_UNIT} />
     </g>
   );
 }
 
 const SCREEN_LEGEND_INSET = 70;
+/** Taille de la légende fixe à l'écran : discrète, quelle que soit la taille de la fenêtre. */
+const SCREEN_LEGEND_UNIT = 0.7;
 
 /** Un massif : plusieurs symboles serrés, bruns, d'encre fine, à la façon des cartes gravées. */
 function RangeGlyphs({ item, count, hatched }: { item: StampItem; count: number; hatched: boolean }) {

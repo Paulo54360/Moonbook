@@ -105,12 +105,12 @@ function legendRows(items: DrawItem[], t: (key: string) => string, lang: 'fr' | 
 }
 
 /** Légende établie d'après ce qui est dessiné : terrains, chemins et symboles utilisés. */
-export function Legend({ map, items }: { map: MapDoc; items: DrawItem[] }) {
+export function Legend({ map, items, unitOverride }: { map: MapDoc; items: DrawItem[]; unitOverride?: number }) {
   const { t, i18n } = useTranslation();
   const palette = usePalette();
   const rows = legendRows(items, t, i18n.language.startsWith('en') ? 'en' : 'fr');
   if (rows.length === 0) return null;
-  const unit = unitOf(map);
+  const unit = unitOverride ?? unitOf(map);
   const rowHeight = 22 * unit;
   const width = 170 * unit;
   const height = rowHeight * rows.length + 16 * unit;
