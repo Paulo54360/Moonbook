@@ -127,6 +127,7 @@ export interface MapDoc extends Timestamps {
   scale?: MapScale;
   grid?: boolean;
   legend?: boolean;
+  compass?: boolean;
   fogEnabled: boolean;
   fogStyle?: FogStyle;
   fogReveals: FogReveal[];

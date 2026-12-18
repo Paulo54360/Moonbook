@@ -5,7 +5,7 @@ import { centroid, naturalPath, smoothPath } from './drawingOps';
 import { stampById } from './stamps';
 import { FOG_FILLS, REGION_COLORS, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
-import { Grid, Legend, ScaleBar } from './MapOverlays';
+import { Compass, Grid, Legend, ScaleBar } from './MapOverlays';
 import { GrainFilter, TerrainFilter } from './MapEffects';
 import { isRevealed } from './fog';
 import { DEFAULT_LAYER_ORDER } from './maps';
@@ -242,6 +242,7 @@ export function MapScene(props: SceneProps) {
         {map.grid && <Grid map={map} />}
         {grainFilter && <rect width={map.width} height={map.height} filter={`url(#${grainFilter})`} opacity={palette.effects.grain} style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />}
         {fogActive && <rect width={map.width} height={map.height} fill={fog.color} opacity={fog.opacity * (props.fogOpacityFactor ?? 1)} mask={`url(#fog-${map.id})`} pointerEvents="none" />}
+        {map.compass && <Compass map={map} />}
         {map.scale && <ScaleBar map={map} />}
         {map.legend && <Legend map={map} items={items} />}
         {props.overlay}

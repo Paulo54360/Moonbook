@@ -44,6 +44,36 @@ export function ScaleBar({ map }: { map: MapDoc }) {
   );
 }
 
+/** Rose des vents en haut à droite : quatre branches, le nord en pointe pleine. */
+export function Compass({ map }: { map: MapDoc }) {
+  const { ink, halo, terrain } = usePalette();
+  const unit = unitOf(map);
+  const radius = 46 * unit;
+  const inner = radius * 0.22;
+  const cx = map.width - MARGIN * unit - radius - 8 * unit;
+  const cy = MARGIN * unit + radius + 12 * unit;
+  const branch = (angle: number) => {
+    const [dx, dy] = [Math.sin(angle), -Math.cos(angle)];
+    const [sx, sy] = [Math.cos(angle), Math.sin(angle)];
+    return `M${cx + dx * radius} ${cy + dy * radius}L${cx + sx * inner} ${cy + sy * inner}L${cx - dx * inner * 0.4} ${cy - dy * inner * 0.4}L${cx - sx * inner} ${cy - sy * inner}Z`;
+  };
+  const diagonal = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4].map((angle) => {
+    const [dx, dy] = [Math.sin(angle), -Math.cos(angle)];
+    return `M${cx} ${cy}L${cx + dx * radius * 0.62} ${cy + dy * radius * 0.62}`;
+  });
+  return (
+    <g pointerEvents="none" data-compass>
+      <circle cx={cx} cy={cy} r={radius * 0.7} fill={halo} fillOpacity={0.6} stroke={ink} strokeOpacity={0.5} strokeWidth={unit} />
+      <path d={diagonal.join('')} stroke={ink} strokeWidth={1.2 * unit} strokeLinecap="round" />
+      <path d={branch(Math.PI / 2) + branch(Math.PI) + branch((3 * Math.PI) / 2)} fill={terrain.land} stroke={ink} strokeWidth={1.4 * unit} strokeLinejoin="round" />
+      <path d={branch(0)} fill={ink} stroke={ink} strokeWidth={1.4 * unit} strokeLinejoin="round" />
+      <text x={cx} y={cy - radius - 6 * unit} textAnchor="middle" fontSize={16 * unit} fontWeight={700} fill={ink} stroke={halo} strokeWidth={3 * unit} paintOrder="stroke" fontFamily="Cormorant Garamond, serif">
+        N
+      </text>
+    </g>
+  );
+}
+
 interface LegendRow {
   key: string;
   label: string;
@@ -64,11 +94,13 @@ function legendRows(items: DrawItem[], t: (key: string) => string, lang: 'fr' | 
     const def = stampById(id);
     return def ? [{ id, def }] : [];
   });
-  return [
+  const rows = [
     ...terrains.map((terrain): LegendRow => ({ key: `t-${terrain}`, label: t(`map.terrains.${terrain}`), swatch: { kind: 'terrain', terrain } })),
     ...paths.map((style): LegendRow => ({ key: `p-${style}`, label: t(`map.pathStyles.${style}`), swatch: { kind: 'path', style } })),
     ...stamps.map(({ id, def }): LegendRow => ({ key: `s-${id}`, label: def.label[lang], swatch: { kind: 'stamp', path: def.path } })),
-  ].slice(0, LEGEND_MAX_ROWS);
+  ];
+  const seen = new Set<string>();
+  return rows.filter((row) => !seen.has(row.label) && seen.add(row.label)).slice(0, LEGEND_MAX_ROWS);
 }
 
 /** Légende établie d'après ce qui est dessiné : terrains, chemins et symboles utilisés. */

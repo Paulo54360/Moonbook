@@ -80,6 +80,10 @@ function Landmarks({ map }: { map: MapDoc }) {
         <span>{t('map.grid')}</span>
       </label>
       <label className="toggle">
+        <input type="checkbox" checked={map.compass ?? false} onChange={(e) => void updateMap(map.id, { compass: e.target.checked })} />
+        <span>{t('map.compass')}</span>
+      </label>
+      <label className="toggle">
         <input type="checkbox" checked={map.legend ?? false} onChange={(e) => void updateMap(map.id, { legend: e.target.checked })} />
         <span>{t('map.legend')}</span>
       </label>

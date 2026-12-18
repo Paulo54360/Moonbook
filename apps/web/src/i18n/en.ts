@@ -411,6 +411,7 @@ export const en: Dictionary = {
     guides: 'Guides',
     grid: 'Grid',
     legend: 'Legend',
+    compass: 'Compass rose',
     scaleWidth: 'Map width',
     scaleUnit: 'Unit',
     units: { km: 'km', mi: 'miles', league: 'leagues' },

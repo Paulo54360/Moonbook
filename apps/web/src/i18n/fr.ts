@@ -409,6 +409,7 @@ export const fr = {
     guides: 'Repères',
     grid: 'Grille',
     legend: 'Légende',
+    compass: 'Rose des vents',
     scaleWidth: 'Largeur de la carte',
     scaleUnit: 'Unité',
     units: { km: 'km', mi: 'miles', league: 'lieues' },
