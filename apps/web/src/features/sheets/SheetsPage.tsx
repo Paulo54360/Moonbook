@@ -12,6 +12,9 @@ import { Dialog } from '../../components/Dialog';
 import { useBookId } from '../book/useBook';
 import { LinkWeb } from './LinkWeb';
 import { FamilyTree } from './FamilyTree';
+import { CharacterAiDialog } from '../ai/CharacterAiDialog';
+import { loadAiConfig } from '../ai/aiConfig';
+import { useAiEnabled } from '../ai/aiGate';
 
 const KINDS: SheetKind[] = ['character', 'place', 'faction'];
 
@@ -23,6 +26,8 @@ export function SheetsPage() {
   const [view, setView] = useState<'list' | 'web' | 'tree'>('list');
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
+  const [generating, setGenerating] = useState(false);
+  const aiEnabled = useAiEnabled();
   const sheets = useLiveQuery(() => db.sheets.where('bookId').equals(bookId).toArray(), [bookId]);
 
   if (!sheets) return null;
@@ -81,8 +86,25 @@ export function SheetsPage() {
           </ul>
           <div className="library__actions">
             <Button onClick={() => setCreating(true)}>{t('sheets.create')}</Button>
+            {kind === 'character' && aiEnabled && loadAiConfig() && (
+              <Button variant="secondary" onClick={() => setGenerating(true)}>
+                {t('ai.generateCharacter')}
+              </Button>
+            )}
           </div>
         </>
+      )}
+
+      {generating && (
+        <CharacterAiDialog
+          bookId={bookId}
+          sheets={sheets}
+          onClose={() => setGenerating(false)}
+          onCreated={(sheet) => {
+            setGenerating(false);
+            navigate(`../sheets/${sheet.id}`);
+          }}
+        />
       )}
 
       <Dialog

@@ -1,5 +1,6 @@
 import type { Book, Chapter, PageStyle, Plot, Sheet } from '@moonbook/shared';
 import { BOOK_TABLES, db } from './db';
+import { clearAiConfig } from '../features/ai/aiConfig';
 import { setSession } from '../features/account/session';
 import { resetSyncState } from '../features/sync/reset';
 import { deleteChapterDoc } from './chapterDoc';
@@ -76,6 +77,7 @@ export async function deleteBook(id: string): Promise<void> {
 /** Efface les livres de cet appareil uniquement : la session est fermée d'abord pour ne rien propager au serveur. */
 export async function eraseEverything(): Promise<void> {
   setSession(null);
+  clearAiConfig();
   await resetSyncState();
   const books = await db.books.toArray();
   await Promise.all(books.map((book) => deleteBook(book.id)));

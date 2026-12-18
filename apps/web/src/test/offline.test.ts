@@ -3,8 +3,8 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..');
-/** Seuls ces modules parlent au réseau, et uniquement avec un compte (FR30). */
-const NETWORK_ALLOWED = ['features/account/', 'features/sync/', 'features/collab/', 'features/billing/'];
+/** Seuls ces modules parlent au réseau, avec un compte, ou avec l'IA activée par l'auteur (FR30). */
+const NETWORK_ALLOWED = ['features/account/', 'features/sync/', 'features/collab/', 'features/billing/', 'features/ai/'];
 /** Lecture de fichiers de l'application elle-même (polices embarquées dans l'export de carte). */
 const SAME_ORIGIN_READS = ['features/map/exportMap.ts'];
 

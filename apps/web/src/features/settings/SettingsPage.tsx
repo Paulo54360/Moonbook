@@ -7,6 +7,7 @@ import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { ThemeSwitch } from '../../components/ThemeToggle';
 import { prefs } from '../../lib/prefs';
 import { AccountSection } from '../account/AccountSection';
+import { AiSection } from '../ai/AiSection';
 import { SubscriptionSection } from '../billing/SubscriptionSection';
 
 export function SettingsPage() {
@@ -41,6 +42,8 @@ export function SettingsPage() {
         />
         <span>{t('settings.quickOpen')}</span>
       </label>
+
+      <AiSection />
 
       <AccountSection />
       <SubscriptionSection />

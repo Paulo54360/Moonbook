@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../components/Dialog';
 import { useToast } from '../../components/Toast';
 import { prefs } from '../../lib/prefs';
 import { useSession } from '../account/session';
+import { useAiEnabled } from '../ai/aiGate';
 
 /** « Où sont mes données ? » : tout est sur l'appareil, export et suppression réelle (FR29). */
 export function DataPage() {
@@ -17,6 +18,7 @@ export function DataPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const session = useSession();
+  const aiEnabled = useAiEnabled();
   const [erasing, setErasing] = useState(false);
   const books = useLiveQuery(() => db.books.toArray(), []);
 
@@ -30,6 +32,7 @@ export function DataPage() {
       <h1 className="page-title">{t('data.title')}</h1>
       <p className="data__lead">{t('data.body')}</p>
       <p className="muted">{session ? t('data.withAccount') : t('data.noAccount')}</p>
+      {aiEnabled && <p className="muted">{t('ai.dataNotice')}</p>}
 
       {books && books.length > 0 && (
         <>
