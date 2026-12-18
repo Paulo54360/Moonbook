@@ -15,6 +15,12 @@ export interface MapEffects {
   shadow: number;
   /** Intensité du grain de papier, 0 = aucun. */
   grain: number;
+  /** Variations de teinte à l'intérieur des terres, 0 = aplat. */
+  texture: number;
+  /** Relief éclairé par le nord-ouest, 0 = plat. */
+  relief: number;
+  /** Opacité des traits d'eau parallèles aux côtes, 0 = aucun. */
+  rings: number;
 }
 
 export interface MapPalette {
@@ -39,7 +45,7 @@ const night: MapPalette = {
     trail: { color: '#cbbd9f', dash: '6 6', widthFactor: 0.6 },
     border: { color: '#f0a07c', dash: '14 6 3 6', widthFactor: 0.7 },
   },
-  effects: { smooth: 2.5, shoreColor: '#9fc0bb', shoreOpacity: 0.35, shoreWidth: 5, shadow: 0.45, grain: 0 },
+  effects: { smooth: 2.5, shoreColor: '#9fc0bb', shoreOpacity: 0.35, shoreWidth: 5, shadow: 0.45, grain: 0, texture: 0.5, relief: 0.5, rings: 0 },
 };
 
 /** Parchemin : mer bleu-vert, terres crème, encre brune. */
@@ -54,7 +60,7 @@ const parchment: MapPalette = {
     trail: { color: '#8d6f4a', dash: '6 6', widthFactor: 0.6 },
     border: { color: '#9c3b22', dash: '14 6 3 6', widthFactor: 0.7 },
   },
-  effects: { smooth: 2.5, shoreColor: '#f6efdc', shoreOpacity: 0.8, shoreWidth: 6, shadow: 0.3, grain: 0.12 },
+  effects: { smooth: 2.5, shoreColor: '#f6efdc', shoreOpacity: 0.8, shoreWidth: 6, shadow: 0.3, grain: 0.12, texture: 0.7, relief: 0.4, rings: 0.35 },
 };
 
 /** Carte ancienne : papier vieilli, côtes tracées à l'encre. */
@@ -69,7 +75,7 @@ const ancient: MapPalette = {
     trail: { color: '#7d5e3a', dash: '6 6', widthFactor: 0.6 },
     border: { color: '#8a2f1c', dash: '14 6 3 6', widthFactor: 0.7 },
   },
-  effects: { smooth: 2, shoreColor: '#3b2a18', shoreOpacity: 0.75, shoreWidth: 1.6, shadow: 0, grain: 0.22 },
+  effects: { smooth: 2, shoreColor: '#3b2a18', shoreOpacity: 0.75, shoreWidth: 1.6, shadow: 0, grain: 0.22, texture: 0.9, relief: 0.25, rings: 0.4 },
 };
 
 export const MAP_STYLES: Record<MapStyle, MapPalette> = { night, parchment, ancient };

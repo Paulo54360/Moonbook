@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { MapEffects } from './mapPalette';
 
 interface Props {
@@ -15,8 +16,20 @@ const SHORE_SPREAD = 1.25;
 const SHADOW_OFFSET = { x: 3, y: 4 };
 const SHADOW_BLUR = 4;
 const GRAIN_FREQUENCY = 0.35;
+const TEXTURE_FREQUENCY = 0.006;
+const RELIEF_BLUR = 3;
+const RELIEF_SCALE = 7;
+const RING_DISTANCES = [14];
+const RING_WIDTH = 1.4;
+/** Un flou d'écart-type σ coupé à 21 % d'opacité élargit la forme d'environ 0,8 σ. */
+const SPREAD_PER_DISTANCE = 1.25;
 
 /** Côtes arrondies, liseré le long du rivage et ombre portée : appliqués au terrain seulement. */
+function baseOf(effects: MapEffects): string {
+  if (effects.relief > 0) return 'shaded';
+  return effects.texture > 0 ? 'textured' : 'crisp';
+}
+
 export function TerrainFilter({ id, width, height, unit, effects }: Props) {
   const pad = 20 * unit;
   return (
@@ -32,10 +45,54 @@ export function TerrainFilter({ id, width, height, unit, effects }: Props) {
       <feFlood floodColor={effects.shoreColor} floodOpacity={effects.shoreOpacity} />
       <feComposite in2="grown" operator="in" result="shore" />
       <feGaussianBlur in="shore" stdDeviation={(effects.shoreWidth * unit) / SHORE_BLUR_RATIO} result="shoreSoft" />
-      {effects.shadow > 0 && <feDropShadow in="crisp" dx={SHADOW_OFFSET.x * unit} dy={SHADOW_OFFSET.y * unit} stdDeviation={SHADOW_BLUR * unit} floodColor="#000" floodOpacity={effects.shadow} result="lifted" />}
+      {effects.shadow > 0 && (
+        <>
+          <feGaussianBlur in="crisp" stdDeviation={SHADOW_BLUR * unit} result="shadowBlur" />
+          <feOffset in="shadowBlur" dx={SHADOW_OFFSET.x * unit} dy={SHADOW_OFFSET.y * unit} result="shadowShift" />
+          <feFlood floodColor="black" floodOpacity={effects.shadow} />
+          <feComposite in2="shadowShift" operator="in" result="shadowFill" />
+        </>
+      )}
+      {effects.texture > 0 && (
+        <>
+          <feTurbulence type="fractalNoise" baseFrequency={TEXTURE_FREQUENCY / unit} numOctaves={4} seed={3} result="mottle" />
+          <feColorMatrix in="mottle" type="matrix" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1`} result="mottleBase" />
+          <feColorMatrix in="mottle" type="matrix" values={`${effects.texture * 0.5} 0 0 0 ${1 - effects.texture * 0.28}  ${effects.texture * 0.5} 0 0 0 ${1 - effects.texture * 0.28}  ${effects.texture * 0.5} 0 0 0 ${1 - effects.texture * 0.28}  0 0 0 0 1`} result="mottleGray" />
+          <feComposite in="mottleGray" in2="crisp" operator="in" result="mottleLand" />
+          <feBlend in="crisp" in2="mottleLand" mode="multiply" result="textured" />
+        </>
+      )}
+      {effects.relief > 0 && (
+        <>
+          <feGaussianBlur in="crisp" stdDeviation={RELIEF_BLUR * unit} result="height" />
+          <feDiffuseLighting in="height" surfaceScale={RELIEF_SCALE * effects.relief} diffuseConstant={1.15} lightingColor="white" result="lit">
+            <feDistantLight azimuth={225} elevation={58} />
+          </feDiffuseLighting>
+          <feComposite in="lit" in2="crisp" operator="in" result="litLand" />
+          <feBlend in={effects.texture > 0 ? 'textured' : 'crisp'} in2="litLand" mode="multiply" result="shaded" />
+        </>
+      )}
+      {effects.rings > 0 &&
+        RING_DISTANCES.map((distance, index) => (
+          <Fragment key={distance}>
+            <feGaussianBlur in="SourceGraphic" stdDeviation={distance * unit * SPREAD_PER_DISTANCE} result={`outer${index}`} />
+            <feComponentTransfer in={`outer${index}`} result={`outerShape${index}`}>
+              <feFuncA type="linear" slope={12} intercept={-2.5} />
+            </feComponentTransfer>
+            <feGaussianBlur in="SourceGraphic" stdDeviation={(distance - RING_WIDTH) * unit * SPREAD_PER_DISTANCE} result={`inner${index}`} />
+            <feComponentTransfer in={`inner${index}`} result={`innerShape${index}`}>
+              <feFuncA type="linear" slope={12} intercept={-2.5} />
+            </feComponentTransfer>
+            <feComposite in={`outerShape${index}`} in2={`innerShape${index}`} operator="out" result={`ringShape${index}`} />
+            <feFlood floodColor={effects.shoreColor} floodOpacity={effects.rings / (index + 1)} />
+            <feComposite in2={`ringShape${index}`} operator="in" result={`ring${index}`} />
+          </Fragment>
+        ))}
       <feMerge>
+        {effects.rings > 0 && RING_DISTANCES.map((distance, index) => <feMergeNode key={distance} in={`ring${index}`} />)}
         <feMergeNode in="shoreSoft" />
-        <feMergeNode in={effects.shadow > 0 ? 'lifted' : 'crisp'} />
+        {effects.shadow > 0 && <feMergeNode in="shadowFill" />}
+        <feMergeNode in={baseOf(effects)} />
       </feMerge>
     </filter>
   );
