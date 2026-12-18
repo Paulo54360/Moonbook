@@ -49,4 +49,12 @@ describe('génération de carte', () => {
       expect(land).toBeLessThan(0.42);
     }
   });
+
+  it('nomme chaque ville et donne les mêmes noms pour la même graine', () => {
+    const labels = (seed: number) => generateMap(seed, 'continent').filter((item) => item.kind === 'label').map((item) => (item.kind === 'label' ? item.text : ''));
+    const names = labels(12);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((name) => /^[A-ZÀ-Ý][a-zà-ÿ]{3,}$/.test(name))).toBe(true);
+    expect(labels(12)).toEqual(names);
+  });
 });

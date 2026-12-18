@@ -8,7 +8,7 @@ import { findMentioned } from '../../lib/names';
 import { Button, IconButton } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/Dialog';
-import { breadcrumb, deleteMap, placePin, updateMap, updatePin } from './maps';
+import { breadcrumb, deleteMap, placePin, regenerate, updateMap, updatePin } from './maps';
 import { MapScene } from './MapScene';
 import { useBaseUrls, useMapData } from './useMapData';
 import { useViewport } from './useViewport';
@@ -212,20 +212,33 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
           )}
         </nav>
         <div className="map-view__actions">
-          <IconButton label={t('map.layers')} onClick={() => setPanel('layers')}>
-            <Icon name="layers" />
-          </IconButton>
+          {map.generated && (
+            <Button
+              variant="quiet"
+              onClick={() => {
+                const next = regenerate(map);
+                if (!next) return;
+                drawing.commit(() => next.items);
+                void updateMap(map.id, { generated: next.generated });
+              }}
+            >
+              <Icon name="history" size={18} /> {t('map.regenerate')}
+            </Button>
+          )}
+          <Button variant="quiet" onClick={() => setPanel('layers')}>
+            <Icon name="layers" size={18} /> {t('map.layers')}
+          </Button>
           {data.factions.length > 1 && (
             <IconButton label={t('map.relations')} onClick={() => setPanel('factions')}>
               <Icon name="web" />
             </IconButton>
           )}
           {map.kind !== 'real' && (
-            <IconButton label={t('map.exportImage')} onClick={() => setPanel('export')}>
-              <Icon name="export" />
-            </IconButton>
+            <Button variant="quiet" onClick={() => setPanel('export')}>
+              <Icon name="export" size={18} /> {t('map.exportShort')}
+            </Button>
           )}
-          <IconButton label={t('map.deleteMap')} onClick={() => setPanel('delete')}>
+          <IconButton className="map-view__danger" label={t('map.deleteMap')} onClick={() => setPanel('delete')}>
             <Icon name="trash" />
           </IconButton>
         </div>

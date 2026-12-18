@@ -105,17 +105,24 @@ export function MapToolbar(props: Props) {
   return (
     <div className="map-toolbar-wrap">
       <div className="map-toolbar" role="toolbar" aria-label={t('map.title')}>
-        <IconButton label={t('map.tools.pan')} aria-pressed={tool === 'pan'} onClick={() => onTool('pan')}>
+        <IconButton className="icon-btn--captioned" label={t('map.tools.pan')} aria-pressed={tool === 'pan'} onClick={() => onTool('pan')}>
           <Icon name="hand" />
+          <span>{t('map.toolShort.pan')}</span>
+        </IconButton>
+        <IconButton className="icon-btn--captioned" label={t('map.placePin')} aria-pressed={tool === 'place'} onClick={() => toggle('place')}>
+          <Icon name="pin" />
+          <span>{t('map.toolShort.place')}</span>
         </IconButton>
         {wide &&
           DRAW.map(({ tool: item, icon }) => (
-            <IconButton key={item} label={t(`map.tools.${item}`)} aria-pressed={tool === item} onClick={() => toggle(item)}>
+            <IconButton key={item} className="icon-btn--captioned" label={t(`map.tools.${item}`)} aria-pressed={tool === item} onClick={() => toggle(item)}>
               <Icon name={icon} />
+              <span>{t(`map.toolShort.${item}`)}</span>
             </IconButton>
           ))}
-        <IconButton label={t('map.fog')} aria-pressed={props.fogOpen} onClick={props.onFog}>
+        <IconButton className="icon-btn--captioned" label={t('map.fog')} aria-pressed={props.fogOpen} onClick={props.onFog}>
           <Icon name="eye" />
+          <span>{t('map.toolShort.fog')}</span>
         </IconButton>
         {wide && (
           <>

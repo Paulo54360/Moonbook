@@ -338,6 +338,9 @@ export const fr = {
     newMapName: 'Nouvelle carte',
     placePin: 'Poser un lieu',
     placing: 'Touche la carte pour poser le lieu',
+    regenerate: 'Régénérer',
+    exportShort: 'Exporter',
+    toolShort: { pan: 'Vue', select: 'Choisir', brush: 'Pinceau', sculpt: 'Relief', fill: 'Remplir', eraser: 'Gomme', stamp: 'Symboles', path: 'Chemins', label: 'Texte', region: 'Territoire', measure: 'Mesure', place: 'Lieu', fog: 'Brouillard' },
     hints: {
       brush: 'Trace les côtes et les terres. Un contour fermé se remplit tout seul.',
       sculpt: 'Repasse plusieurs fois au même endroit : plaine, puis montagne, puis neige.',

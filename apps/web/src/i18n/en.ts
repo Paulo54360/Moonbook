@@ -340,6 +340,9 @@ export const en: Dictionary = {
     newMapName: 'New map',
     placePin: 'Place a location',
     placing: 'Tap the map to place the location',
+    regenerate: 'Regenerate',
+    exportShort: 'Export',
+    toolShort: { pan: 'View', select: 'Select', brush: 'Brush', sculpt: 'Relief', fill: 'Fill', eraser: 'Eraser', stamp: 'Symbols', path: 'Paths', label: 'Text', region: 'Territory', measure: 'Measure', place: 'Place', fog: 'Fog' },
     hints: {
       brush: 'Draw coasts and land. A closed outline fills itself.',
       sculpt: 'Go over the same spot again and again: plain, then mountain, then snow.',

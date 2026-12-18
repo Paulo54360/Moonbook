@@ -223,6 +223,26 @@ function towns(grid: number[][], { sea, mountain }: Levels, seed: number): Stamp
   return picked;
 }
 
+const NAME_STARTS = ['Aur', 'Bel', 'Cal', 'Dor', 'El', 'Fal', 'Gal', 'Hel', 'Ir', 'Kor', 'Lor', 'Mar', 'Nor', 'Or', 'Pel', 'Ran', 'Sil', 'Tor', 'Val', 'Zan'];
+const NAME_MIDDLES = ['a', 'e', 'o', 'an', 'el', 'or', 'en', 'is'];
+const NAME_ENDS = ['ys', 'ia', 'on', 'ar', 'eth', 'ac', 'um', 'ora', 'ène', 'is'];
+const NAME_OFFSET = 50;
+const NAME_SIZE = 34;
+
+/** Nom inventé de ville : la même graine redonne les mêmes noms. */
+export function placeName(random: () => number): string {
+  const pick = (list: string[]) => list[Math.floor(random() * list.length)]!;
+  return `${pick(NAME_STARTS)}${random() < 0.5 ? pick(NAME_MIDDLES) : ''}${pick(NAME_ENDS)}`;
+}
+
+function townsWithNames(stamps: StampItem[], seed: number): DrawItem[] {
+  const random = seeded(seed + 211);
+  return stamps.flatMap((stamp) => [
+    stamp,
+    { kind: 'label' as const, id: newId(), text: placeName(random), points: [[stamp.x - 70, stamp.y + NAME_OFFSET], [stamp.x + 70, stamp.y + NAME_OFFSET]] as Point[], size: NAME_SIZE, font: 'display' as const },
+  ]);
+}
+
 /** Carte entière à partir d'un simple nombre : la même graine donne toujours la même carte. */
 export function generateMap(seed: number, shape: MapShape): DrawItem[] {
   const grid = heightGrid(seed, shape);
@@ -241,6 +261,6 @@ export function generateMap(seed: number, shape: MapShape): DrawItem[] {
     ...runsOf(grid, (col, row) => height(col, row) >= levels.snow, 'snow'),
     ...rivers(grid, levels, seed),
     ...reliefStamps(grid, levels, seed),
-    ...towns(grid, levels, seed),
+    ...townsWithNames(towns(grid, levels, seed), seed),
   ];
 }

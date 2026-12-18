@@ -9,8 +9,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { ListRow } from '../../components/ListRow';
 import { useToast } from '../../components/Toast';
 import { AssetError } from '../export/assets';
-import { MAP_SHAPES, generateMap } from './generateMap';
-import { createDrawnMap, createImageMap, rootMaps } from './maps';
+import { MAP_SHAPES } from './generateMap';
+import { createDrawnMap, createGeneratedMap, createImageMap, rootMaps } from './maps';
 import { createRealMap } from './realMap';
 import { MapView } from './MapView';
 
@@ -38,7 +38,7 @@ function MapCreateActions({ bookId }: { bookId: string }) {
       <div className="map-generate" role="group" aria-label={t('map.generate')}>
         <span>{t('map.generate')}</span>
         {MAP_SHAPES.map((shape) => (
-          <Button key={shape} onClick={async () => navigate((await createDrawnMap(bookId, t(`map.shapeNames.${shape}`), generateMap(Math.floor(Math.random() * 1e9), shape))).id)}>
+          <Button key={shape} onClick={async () => navigate((await createGeneratedMap(bookId, t(`map.shapeNames.${shape}`), shape)).id)}>
             {t(`map.shapes.${shape}`)}
           </Button>
         ))}

@@ -4,6 +4,7 @@ import { createSheet, deleteSheet } from '../../db/sheets';
 import { newId, now } from '../../lib/id';
 import { AssetError, imageSize, MAX_IMAGE_PIXELS, prepareImage, storeAsset } from '../export/assets';
 import type { DrawItem, Point, Region } from './drawingTypes';
+import { generateMap, type MapShape } from './generateMap';
 
 export const DEFAULT_LAYER_ORDER: MapGroup[] = ['terrain', 'stamps', 'routes', 'regions', 'labels', 'places'];
 export const DRAWN_SIZE = { width: 2400, height: 1600 };
@@ -56,8 +57,20 @@ export async function createImageMap(bookId: string, file: File, name: string): 
   }
 }
 
-export async function createDrawnMap(bookId: string, name: string, items: DrawItem[] = []): Promise<MapDoc> {
-  const map = { ...baseMap(bookId, name, 'drawn', DRAWN_SIZE.width, DRAWN_SIZE.height), legend: true, style: 'parchment' as const };
+/** Tire une nouvelle version de la carte générée : l'ancienne reste récupérable par « Annuler ». */
+export function regenerate(map: MapDoc): { items: DrawItem[]; generated: NonNullable<MapDoc['generated']> } | undefined {
+  if (!map.generated) return undefined;
+  const seed = Math.floor(Math.random() * 1e9);
+  return { items: generateMap(seed, map.generated.shape), generated: { shape: map.generated.shape, seed } };
+}
+
+export async function createGeneratedMap(bookId: string, name: string, shape: MapShape): Promise<MapDoc> {
+  const seed = Math.floor(Math.random() * 1e9);
+  return createDrawnMap(bookId, name, generateMap(seed, shape), { shape, seed });
+}
+
+export async function createDrawnMap(bookId: string, name: string, items: DrawItem[] = [], generated?: MapDoc['generated']): Promise<MapDoc> {
+  const map = { ...baseMap(bookId, name, 'drawn', DRAWN_SIZE.width, DRAWN_SIZE.height), legend: true, style: 'parchment' as const, ...(generated ? { generated } : {}) };
   await db.transaction('rw', db.maps, db.drawings, async () => {
     await db.maps.add(map);
     await db.drawings.add({ mapId: map.id, bookId, items, updatedAt: now() });

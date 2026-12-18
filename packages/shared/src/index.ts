@@ -127,6 +127,8 @@ export interface MapDoc extends Timestamps {
   scale?: MapScale;
   grid?: boolean;
   legend?: boolean;
+  /** Carte générée : forme et graine, pour pouvoir en tirer une nouvelle version. */
+  generated?: { shape: 'island' | 'continent' | 'archipelago'; seed: number };
   compass?: boolean;
   fogEnabled: boolean;
   fogStyle?: FogStyle;
