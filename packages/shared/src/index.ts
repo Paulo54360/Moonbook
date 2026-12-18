@@ -93,6 +93,13 @@ export interface Presence {
 
 export type FogStyle = 'cloud' | 'parchment' | 'night';
 export type MapStyle = 'night' | 'parchment' | 'ancient';
+export type DistanceUnit = 'km' | 'mi' | 'league';
+
+/** Échelle d'une carte : la largeur de la carte mesure `distance` `unit`. */
+export interface MapScale {
+  distance: number;
+  unit: DistanceUnit;
+}
 export type MapGroup = 'terrain' | 'stamps' | 'routes' | 'regions' | 'labels' | 'places';
 
 export interface MapTile {
@@ -117,6 +124,9 @@ export interface MapDoc extends Timestamps {
   layerOrder?: MapGroup[];
   /** Style de rendu d'une carte dessinée ; nuit par défaut. */
   style?: MapStyle;
+  scale?: MapScale;
+  grid?: boolean;
+  legend?: boolean;
   fogEnabled: boolean;
   fogStyle?: FogStyle;
   fogReveals: FogReveal[];

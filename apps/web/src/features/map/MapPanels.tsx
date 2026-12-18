@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { FactionRelation, FogStyle, MapDoc, MapGroup, MapStyle, Sheet } from '@moonbook/shared';
+import type { DistanceUnit, FactionRelation, FogStyle, MapDoc, MapGroup, MapStyle, Sheet } from '@moonbook/shared';
 import { Button, IconButton } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Dialog } from '../../components/Dialog';
@@ -12,6 +12,7 @@ import { relationOf, type SceneProps } from './MapScene';
 import { exportFits, exportMapPng, exportSize, MapExportError, RESOLUTIONS } from './exportMap';
 import type { FactionRelationRecord } from './drawingTypes';
 import { DEFAULT_MAP_STYLE, MAP_STYLES } from './mapPalette';
+import { DISTANCE_UNITS } from './mapScale';
 
 /** Calques : afficher, masquer, réordonner ; état conservé par carte (Story 4.5). */
 export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecrets }: { map: MapDoc; open: boolean; onOpenChange: (open: boolean) => void; showSecrets: boolean; onShowSecrets: (show: boolean) => void }) {
@@ -46,6 +47,7 @@ export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecret
           );
         })}
       </ul>
+      {map.kind !== 'real' && <Landmarks map={map} />}
       {map.kind === 'drawn' && (
         <div className="field">
           <span>{t('map.style')}</span>
@@ -63,6 +65,41 @@ export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecret
         <span>{t('map.withSecrets')}</span>
       </label>
     </Dialog>
+  );
+}
+
+function Landmarks({ map }: { map: MapDoc }) {
+  const { t } = useTranslation();
+  const unit = map.scale?.unit ?? 'km';
+  const setScale = (distance: number, nextUnit: DistanceUnit) => void updateMap(map.id, { scale: distance > 0 ? { distance, unit: nextUnit } : undefined });
+  return (
+    <div className="field">
+      <span>{t('map.guides')}</span>
+      <label className="toggle">
+        <input type="checkbox" checked={map.grid ?? false} onChange={(e) => void updateMap(map.id, { grid: e.target.checked })} />
+        <span>{t('map.grid')}</span>
+      </label>
+      <label className="toggle">
+        <input type="checkbox" checked={map.legend ?? false} onChange={(e) => void updateMap(map.id, { legend: e.target.checked })} />
+        <span>{t('map.legend')}</span>
+      </label>
+      <div className="row">
+        <label className="field">
+          <span>{t('map.scaleWidth')}</span>
+          <input className="input" type="number" min={0} step="any" inputMode="decimal" value={map.scale?.distance ?? ''} onChange={(e) => setScale(Number(e.target.value), unit)} />
+        </label>
+        <label className="field">
+          <span>{t('map.scaleUnit')}</span>
+          <select className="input" value={unit} onChange={(e) => setScale(map.scale?.distance ?? 0, e.target.value as DistanceUnit)}>
+            {DISTANCE_UNITS.map((u) => (
+              <option key={u} value={u}>
+                {t(`map.units.${u}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </div>
   );
 }
 

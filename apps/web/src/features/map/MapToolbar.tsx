@@ -14,6 +14,7 @@ const DRAW: { tool: Tool; icon: IconName }[] = [
   { tool: 'path', icon: 'path' },
   { tool: 'label', icon: 'label' },
   { tool: 'region', icon: 'region' },
+  { tool: 'measure', icon: 'ruler' },
 ];
 const TERRAINS: Terrain[] = ['sea', 'land', 'mountain', 'forest', 'desert', 'snow'];
 const PATHS: PathStyle[] = ['river', 'road', 'trail', 'border'];
@@ -117,7 +118,7 @@ export function MapToolbar(props: Props) {
           </>
         )}
       </div>
-      {tool !== 'pan' && tool !== 'select' && tool !== 'place' && <ToolOptions tool={tool} settings={props.settings} onSettings={props.onSettings} />}
+      {tool !== 'pan' && tool !== 'select' && tool !== 'measure' && tool !== 'place' && <ToolOptions tool={tool} settings={props.settings} onSettings={props.onSettings} />}
     </div>
   );
 }

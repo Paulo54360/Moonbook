@@ -1,0 +1,110 @@
+import { useTranslation } from 'react-i18next';
+import type { MapDoc } from '@moonbook/shared';
+import type { DrawItem, PathStyle, Terrain } from './drawingTypes';
+import { niceDistance, formatDistance, scaleBar } from './mapScale';
+import { usePalette } from './paletteContext';
+import { stampById } from './stamps';
+
+const GRID_CELLS = 20;
+const GRID_DIVISIONS = 10;
+const MARGIN = 24;
+const LEGEND_MAX_ROWS = 14;
+
+const unitOf = (map: Pick<MapDoc, 'width' | 'height'>) => Math.max(map.width, map.height) / 1000;
+
+/** Quadrillage : une maille ronde en distance réelle si l'échelle est réglée, sinon 20 mailles. */
+export function Grid({ map }: { map: MapDoc }) {
+  const { ink } = usePalette();
+  const unit = unitOf(map);
+  const step = map.scale ? (niceDistance(map.scale.distance / GRID_DIVISIONS) / map.scale.distance) * map.width : Math.max(map.width, map.height) / GRID_CELLS;
+  const verticals = Array.from({ length: Math.floor(map.width / step) }, (_, i) => `M${(i + 1) * step} 0V${map.height}`);
+  const horizontals = Array.from({ length: Math.floor(map.height / step) }, (_, i) => `M0 ${(i + 1) * step}H${map.width}`);
+  return <path d={[...verticals, ...horizontals].join('')} fill="none" stroke={ink} strokeOpacity={0.22} strokeWidth={unit} pointerEvents="none" data-grid />;
+}
+
+/** Barre d'échelle en bas à gauche, avec une longueur réelle ronde. */
+export function ScaleBar({ map }: { map: MapDoc }) {
+  const { t } = useTranslation();
+  const { ink, halo } = usePalette();
+  if (!map.scale) return null;
+  const unit = unitOf(map);
+  const bar = scaleBar(map.scale, map.width);
+  const x = MARGIN * unit;
+  const y = map.height - MARGIN * unit;
+  const tick = 6 * unit;
+  const labels = { km: t('map.units.km'), mi: t('map.units.mi'), league: t('map.units.league') };
+  return (
+    <g pointerEvents="none" data-scale-bar>
+      <path d={`M${x} ${y - tick}V${y}H${x + bar.width}V${y - tick}`} fill="none" stroke={halo} strokeWidth={4 * unit} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={`M${x} ${y - tick}V${y}H${x + bar.width}V${y - tick}`} fill="none" stroke={ink} strokeWidth={1.8 * unit} strokeLinecap="round" strokeLinejoin="round" />
+      <text x={x + bar.width / 2} y={y - tick - 3 * unit} textAnchor="middle" fontSize={13 * unit} fill={ink} stroke={halo} strokeWidth={3 * unit} paintOrder="stroke" fontFamily="Cormorant Garamond, serif" fontStyle="italic">
+        {formatDistance(bar.distance, map.scale.unit, labels)}
+      </text>
+    </g>
+  );
+}
+
+interface LegendRow {
+  key: string;
+  label: string;
+  swatch: { kind: 'terrain'; terrain: Terrain } | { kind: 'path'; style: PathStyle } | { kind: 'stamp'; path: string };
+}
+
+function legendRows(items: DrawItem[], t: (key: string) => string, lang: 'fr' | 'en'): LegendRow[] {
+  const terrains = [
+    ...new Set(
+      items.flatMap((i): Terrain[] => {
+        if (i.kind === 'fill') return [i.terrain];
+        return i.kind === 'brush' && i.terrain !== 'erase' ? [i.terrain] : [];
+      }),
+    ),
+  ];
+  const paths = [...new Set(items.flatMap((i) => (i.kind === 'path' ? [i.style] : [])))];
+  const stamps = [...new Set(items.flatMap((i) => (i.kind === 'stamp' ? [i.stamp] : [])))].flatMap((id) => {
+    const def = stampById(id);
+    return def ? [{ id, def }] : [];
+  });
+  return [
+    ...terrains.map((terrain): LegendRow => ({ key: `t-${terrain}`, label: t(`map.terrains.${terrain}`), swatch: { kind: 'terrain', terrain } })),
+    ...paths.map((style): LegendRow => ({ key: `p-${style}`, label: t(`map.pathStyles.${style}`), swatch: { kind: 'path', style } })),
+    ...stamps.map(({ id, def }): LegendRow => ({ key: `s-${id}`, label: def.label[lang], swatch: { kind: 'stamp', path: def.path } })),
+  ].slice(0, LEGEND_MAX_ROWS);
+}
+
+/** Légende établie d'après ce qui est dessiné : terrains, chemins et symboles utilisés. */
+export function Legend({ map, items }: { map: MapDoc; items: DrawItem[] }) {
+  const { t, i18n } = useTranslation();
+  const palette = usePalette();
+  const rows = legendRows(items, t, i18n.language.startsWith('en') ? 'en' : 'fr');
+  if (rows.length === 0) return null;
+  const unit = unitOf(map);
+  const rowHeight = 22 * unit;
+  const width = 170 * unit;
+  const height = rowHeight * rows.length + 16 * unit;
+  const x = map.width - MARGIN * unit - width;
+  const y = map.height - MARGIN * unit - height;
+  const icon = 16 * unit;
+  return (
+    <g transform={`translate(${x} ${y})`} pointerEvents="none" data-legend>
+      <rect width={width} height={height} rx={4 * unit} fill={palette.halo} fillOpacity={0.88} stroke={palette.ink} strokeOpacity={0.6} strokeWidth={unit} />
+      {rows.map((row, index) => {
+        const cy = 8 * unit + rowHeight * index + rowHeight / 2;
+        const swatch = row.swatch;
+        return (
+          <g key={row.key}>
+            {swatch.kind === 'terrain' && <rect x={10 * unit} y={cy - icon / 2} width={icon} height={icon} rx={3 * unit} fill={palette.terrain[swatch.terrain]} stroke={palette.ink} strokeOpacity={0.5} strokeWidth={unit * 0.8} />}
+            {swatch.kind === 'path' && <line x1={8 * unit} x2={8 * unit + icon * 1.4} y1={cy} y2={cy} stroke={palette.paths[swatch.style].color} strokeWidth={3 * unit} strokeDasharray={palette.paths[swatch.style].dash} strokeLinecap="round" />}
+            {swatch.kind === 'stamp' && (
+              <g transform={`translate(${10 * unit} ${cy - icon / 2}) scale(${icon / 40})`}>
+                <path d={swatch.path} fill={palette.terrain.land} stroke={palette.ink} strokeWidth={2} strokeLinejoin="round" />
+              </g>
+            )}
+            <text x={36 * unit} y={cy + 4.5 * unit} fontSize={13 * unit} fill={palette.ink} fontFamily="Cormorant Garamond, serif">
+              {row.label}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}

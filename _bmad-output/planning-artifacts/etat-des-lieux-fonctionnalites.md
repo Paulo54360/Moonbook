@@ -100,6 +100,15 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 - **Technique** : palettes par style dans `mapPalette.ts`, effets en filtres SVG (`MapEffects.tsx`) appliqués à la couche de terrain, palette fournie aux composants par un contexte React. 7 tests de contraste ajoutés.
 - **Limites connues** : les effets ne s'appliquent qu'aux cartes dessinées, pas aux cartes importées ni au monde réel ; le liseré suit le contour extérieur des terres (pas les baies faites à la gomme) ; les traits à opacité réduite ne sont pas arrondis ; l'export garde un avertissement de console sans effet sur le fichier.
 
+**Ajouté le 2026-12-18 (étape 3 « plus de contenu ») 🟡** :
+- **Échelle** : dans Calques > Repères, on règle la largeur de la carte (km, miles ou lieues). Une barre d'échelle à valeur ronde s'affiche en bas à gauche, y compris à l'export.
+- **Règle** : nouvel outil « Mesurer une distance » ; on pose des points, la distance totale s'affiche (demande l'échelle).
+- **Grille** : quadrillage optionnel, mailles rondes en distance réelle si l'échelle est réglée.
+- **Légende** : optionnelle, construite d'après ce qui est dessiné (terrains, chemins, symboles).
+- **Symboles** : 8 nouveaux (phare, moulin, campement, ferme, palmier, cactus, mine, navire), 28 au total.
+- **Corrigé** : les boutons +, − et Recentrer ne répondaient pas à la souris (la carte capturait le pointeur).
+- **Pas fait** : rose des vents ; l'export de la légende et de la grille n'a pas été regardé en grand format.
+
 **Exceptions** :
 - 🟡 **Carte du monde réel hors ligne** : le code existe (MapLibre + fichier de carte local), jamais testé avec un vrai fichier.
 - ⬜ **Carte animée / avancée du monde** : pas faite. Il faut d'abord définir ce que veut dire « temps réel » pour toi.

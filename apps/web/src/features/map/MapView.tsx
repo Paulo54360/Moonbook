@@ -19,6 +19,7 @@ import { ExportDialog, FactionsPanel, FogPanel, LayersPanel } from './MapPanels'
 import { MapToolbar } from './MapToolbar';
 import { MapSelection } from './MapSelection';
 import { hitItem, itemBounds, moveItem } from './selection';
+import { distanceOf, formatDistance } from './mapScale';
 import { LabelDialog, NameDialog, RegionDialog } from './MapDialogs';
 import { RealMapView } from './RealMapView';
 import { smoothPath } from './drawingOps';
@@ -34,6 +35,36 @@ function SelectionFrame({ item, scale }: { item: DrawItem; scale: number }) {
   const { x, y, width, height } = itemBounds(item);
   const pad = 4 / scale;
   return <rect x={x - pad} y={y - pad} width={width + pad * 2} height={height + pad * 2} fill="none" stroke={colors.accent} strokeWidth={2 / scale} strokeDasharray={`${6 / scale}`} pointerEvents="none" />;
+}
+
+function MeasureLine({ points, scale }: { points: Point[]; scale: number }) {
+  return (
+    <g pointerEvents="none">
+      <path d={`M${points.map((p) => p.join(' ')).join('L')}`} fill="none" stroke={colors.accent} strokeWidth={2.5 / scale} />
+      {points.map((p, i) => (
+        <circle key={i} cx={p[0]} cy={p[1]} r={4 / scale} fill={colors.accent} stroke="#fff" strokeWidth={1.5 / scale} />
+      ))}
+    </g>
+  );
+}
+
+function MeasureBar({ map, points, onClear, onUndo }: { map: MapDoc; points: Point[]; onClear: () => void; onUndo: () => void }) {
+  const { t } = useTranslation();
+  const distance = distanceOf(points, map);
+  const labels = { km: t('map.units.km'), mi: t('map.units.mi'), league: t('map.units.league') };
+  return (
+    <div className="map-options">
+      <p className="map-hint">
+        {!map.scale ? t('map.measureNoScale') : points.length < 2 ? t('map.measureHint') : t('map.measureResult', { distance: formatDistance(distance ?? 0, map.scale.unit, labels) })}
+      </p>
+      <Button variant="quiet" disabled={points.length === 0} onClick={onUndo}>
+        {t('map.measureUndo')}
+      </Button>
+      <Button variant="quiet" disabled={points.length === 0} onClick={onClear}>
+        {t('map.measureClear')}
+      </Button>
+    </div>
+  );
 }
 
 function useWideScreen(): boolean {
@@ -88,10 +119,11 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
   const [prompt, setPrompt] = useState<Prompt>();
   const [selectedIndex, setSelectedIndex] = useState<number>();
   const [dragDelta, setDragDelta] = useState<Point | null>(null);
+  const [measure, setMeasure] = useState<Point[]>([]);
   const drag = useRef<{ start: Point; delta: Point } | null>(null);
   const [panel, setPanel] = useState<'layers' | 'factions' | 'export' | 'delete' | 'fog'>();
   const [showSecrets, setShowSecrets] = useState(true);
-  const viewport = useViewport(container, map.width, map.height, tool === 'pan' || tool === 'select' || tool === 'place' || tool === 'move' || tool === 'stamp');
+  const viewport = useViewport(container, map.width, map.height, tool === 'pan' || tool === 'select' || tool === 'measure' || tool === 'place' || tool === 'move' || tool === 'stamp');
   const drawing = useDrawing(map.id, bookId, data?.items ?? NO_ITEMS);
   const shownItems = useMemo(() => {
     const items = data?.items ?? NO_ITEMS;
@@ -102,6 +134,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
   const resetTool = useCallback(() => setTool('pan'), []);
   useEffect(() => {
     if (tool !== 'select') setSelectedIndex(undefined);
+    if (tool !== 'measure') setMeasure([]);
   }, [tool]);
   const askName = useCallback(() => new Promise<string | undefined>((resolve) => setPrompt({ kind: 'name', resolve })), []);
 
@@ -118,6 +151,8 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
         const name = await askName();
         if (name) await placePin(map, name, point[0] / map.width, point[1] / map.height);
         setTool('pan');
+      } else if (active === 'measure') {
+        setMeasure((points) => [...points, point]);
       } else if (active === 'select') {
         setSelectedIndex(hitItem(data.items, point, HIT_TOLERANCE_PX / viewport.view.scale));
       } else if (active === 'stamp') {
@@ -216,6 +251,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
             fogOpen={panel === 'fog'}
             onFog={() => setPanel(panel === 'fog' ? undefined : 'fog')}
           />
+          {tool === 'measure' && <MeasureBar map={map} points={measure} onClear={() => setMeasure([])} onUndo={() => setMeasure((points) => points.slice(0, -1))} />}
           {tool === 'select' && (
             <MapSelection
               item={selectedItem}
@@ -252,7 +288,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
               }
               viewport.handlers.onPointerDown(e);
               downAt.current = [e.clientX, e.clientY];
-              if (e.button !== 0 || (e.target as Element).closest('.map-pin')) return;
+              if (e.button !== 0 || (e.target as Element).closest('.map-pin, .map-canvas__zoom')) return;
               (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
               tools.start(viewport.toMap(e.clientX, e.clientY));
             }}
@@ -278,7 +314,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
               }
               const wasMulti = viewport.multiTouch();
               viewport.handlers.onPointerUp(e);
-              if (wasMulti || (e.target as Element).closest('.map-pin')) return;
+              if (wasMulti || (e.target as Element).closest('.map-pin, .map-canvas__zoom')) return;
               if (tool === 'pan' && !moving) return;
               const dragged = Math.hypot(e.clientX - downAt.current[0], e.clientY - downAt.current[1]) > 6;
               if (dragged && !tools.freehand) return;
@@ -300,6 +336,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
                   overlay={
                     <>
                       {tools.draft && tools.draft.length > 1 ? <path d={smoothPath(tools.draft)} fill="none" stroke={colors.accent} strokeWidth={2 / viewport.view.scale} strokeDasharray={`${6 / viewport.view.scale}`} /> : null}
+                      {measure.length > 0 && <MeasureLine points={measure} scale={viewport.view.scale} />}
                       {selectedItem ? <SelectionFrame item={dragDelta ? moveItem(selectedItem, dragDelta[0], dragDelta[1]) : selectedItem} scale={viewport.view.scale} /> : null}
                     </>
                   }

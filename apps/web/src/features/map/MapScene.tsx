@@ -1,9 +1,11 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
 import { centroid, naturalPath, smoothPath } from './drawingOps';
 import { stampById } from './stamps';
-import { FOG_FILLS, REGION_COLORS, paletteOf, type MapPalette } from './mapPalette';
+import { FOG_FILLS, REGION_COLORS, paletteOf } from './mapPalette';
+import { PaletteContext, usePalette } from './paletteContext';
+import { Grid, Legend, ScaleBar } from './MapOverlays';
 import { GrainFilter, TerrainFilter } from './MapEffects';
 import { isRevealed } from './fog';
 import { DEFAULT_LAYER_ORDER } from './maps';
@@ -26,9 +28,6 @@ export interface SceneProps {
   overlay?: ReactNode;
   onPinSelect?: (pin: Pin) => void;
 }
-
-const PaletteContext = createContext<MapPalette>(paletteOf(undefined));
-const usePalette = () => useContext(PaletteContext);
 
 export const PIN_ICONS = ['city', 'fort', 'port', 'ruin', 'forest', 'mountain', 'temple', 'camp'] as const;
 const PIN_ICON_STAMP: Record<string, string> = { city: 'city', fort: 'castle', port: 'port', ruin: 'ruin', forest: 'pine', mountain: 'mountain', temple: 'temple', camp: 'house' };
@@ -240,8 +239,11 @@ export function MapScene(props: SceneProps) {
         {!props.transparent && props.baseUrls.imageUrl && !props.baseUrls.tiles.length && <image href={props.baseUrls.imageUrl} width={map.width} height={map.height} preserveAspectRatio="none" />}
         {!props.transparent && props.baseUrls.tiles.map((tile) => <image key={`${tile.x}-${tile.y}`} href={tile.url} x={tile.x} y={tile.y} width={tile.width} height={tile.height} preserveAspectRatio="none" />)}
         {order.filter((group) => !hidden.has(group)).map((group) => layers[group])}
+        {map.grid && <Grid map={map} />}
         {grainFilter && <rect width={map.width} height={map.height} filter={`url(#${grainFilter})`} opacity={palette.effects.grain} style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />}
         {fogActive && <rect width={map.width} height={map.height} fill={fog.color} opacity={fog.opacity * (props.fogOpacityFactor ?? 1)} mask={`url(#fog-${map.id})`} pointerEvents="none" />}
+        {map.scale && <ScaleBar map={map} />}
+        {map.legend && <Legend map={map} items={items} />}
         {props.overlay}
       </g>
     </PaletteContext.Provider>
