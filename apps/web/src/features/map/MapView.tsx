@@ -271,7 +271,6 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
             />
           )}
           {panel === 'fog' && <FogPanel map={map} tool={tool} onTool={setTool} />}
-          {(tool === 'place' || moving) && <p className="map-hint">{moving ? t('map.moving') : t('map.placing')}</p>}
           {!wide && <p className="map-hint muted">{t('map.drawOnDesktop')}</p>}
           <div
             ref={container}
@@ -343,6 +342,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
                 />
               </g>
             </svg>
+            {(tool === 'place' || moving) && <p className="map-canvas__hint">{moving ? t('map.moving') : t('map.placing')}</p>}
             <div className="map-canvas__zoom">
               <IconButton label={t('map.zoomIn')} onClick={() => viewport.zoomAt(1.4)}>
                 <Icon name="plus" />
