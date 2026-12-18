@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
 import { centroid, naturalPath, smoothPath } from './drawingOps';
@@ -37,7 +37,7 @@ export function factionColor(factions: Sheet[], factionId: string): string {
   return REGION_COLORS[(index >= 0 ? index : 0) % REGION_COLORS.length]!;
 }
 
-function Stamp({ item }: { item: StampItem }) {
+const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
   const palette = usePalette();
   const def = stampById(item.stamp);
   if (!def) return null;
@@ -46,14 +46,14 @@ function Stamp({ item }: { item: StampItem }) {
       <path d={def.path} fill={palette.terrain.land} stroke={palette.ink} strokeWidth={1.4 / Math.max(item.scale, 0.3)} strokeLinejoin="round" strokeLinecap="round" />
     </g>
   );
-}
+});
 
-function PathShape({ item }: { item: PathItem }) {
+const PathShape = memo(function PathShape({ item }: { item: PathItem }) {
   const style = usePalette().paths[item.style];
   return <path d={naturalPath(item.points, item.seed)} fill="none" stroke={style.color} strokeWidth={item.width * style.widthFactor} strokeDasharray={style.dash} strokeLinecap="round" data-path={item.id} />;
-}
+});
 
-function Label({ item }: { item: LabelItem }) {
+const Label = memo(function Label({ item }: { item: LabelItem }) {
   const palette = usePalette();
   const id = `label-${item.id}`;
   return (
@@ -66,7 +66,7 @@ function Label({ item }: { item: LabelItem }) {
       </text>
     </g>
   );
-}
+});
 
 type TerrainItem = Extract<DrawItem, { kind: 'brush' | 'fill' }>;
 
@@ -80,7 +80,7 @@ function TerrainPath({ stroke, mapId, index }: { stroke: TerrainItem; mapId: str
 }
 
 /** Avec `filterId`, les traits opaques reçoivent les effets ; les traits translucides restent au-dessus, intacts. */
-function Terrain({ items, mapId, filterId }: { items: DrawItem[]; mapId: string; filterId?: string }) {
+const Terrain = memo(function Terrain({ items, mapId, filterId }: { items: DrawItem[]; mapId: string; filterId?: string }) {
   const strokes = items.filter((i): i is TerrainItem => i.kind === 'brush' || i.kind === 'fill').map((stroke, index) => ({ stroke, index }));
   const solid = filterId ? strokes.filter(({ stroke }) => stroke.opacity === 1) : strokes;
   const faint = filterId ? strokes.filter(({ stroke }) => stroke.opacity !== 1) : [];
@@ -96,7 +96,42 @@ function Terrain({ items, mapId, filterId }: { items: DrawItem[]; mapId: string;
       ))}
     </g>
   );
-}
+});
+
+const StampLayer = memo(function StampLayer({ items }: { items: DrawItem[] }) {
+  const stamps = items.filter((i): i is StampItem => i.kind === 'stamp').sort((a, b) => Number(a.layer === 'front') - Number(b.layer === 'front'));
+  return (
+    <g>
+      {stamps.map((item) => (
+        <Stamp key={item.id} item={item} />
+      ))}
+    </g>
+  );
+});
+
+const RouteLayer = memo(function RouteLayer({ items }: { items: DrawItem[] }) {
+  return (
+    <g>
+      {items
+        .filter((i): i is PathItem => i.kind === 'path')
+        .map((item) => (
+          <PathShape key={item.id} item={item} />
+        ))}
+    </g>
+  );
+});
+
+const LabelLayer = memo(function LabelLayer({ items }: { items: DrawItem[] }) {
+  return (
+    <g>
+      {items
+        .filter((i): i is LabelItem => i.kind === 'label')
+        .map((item) => (
+          <Label key={item.id} item={item} />
+        ))}
+    </g>
+  );
+});
 
 function Pins({ pins, props }: { pins: Pin[]; props: SceneProps }) {
   const palette = usePalette();
@@ -184,35 +219,10 @@ export function MapScene(props: SceneProps) {
 
   const layers: Record<MapGroup, ReactNode> = {
     terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} />,
-    stamps: (
-      <g key="stamps">
-        {items
-          .filter((i): i is StampItem => i.kind === 'stamp')
-          .sort((a, b) => Number(a.layer === 'front') - Number(b.layer === 'front'))
-          .map((item) => (
-            <Stamp key={item.id} item={item} />
-          ))}
-      </g>
-    ),
-    routes: (
-      <g key="routes">
-        {items
-          .filter((i): i is PathItem => i.kind === 'path')
-          .map((item) => (
-            <PathShape key={item.id} item={item} />
-          ))}
-      </g>
-    ),
+    stamps: <StampLayer key="stamps" items={items} />,
+    routes: <RouteLayer key="routes" items={items} />,
     regions: <Regions key="regions" regions={props.regions} factions={props.factions} showLabels={showLabels} />,
-    labels: (
-      <g key="labels">
-        {items
-          .filter((i): i is LabelItem => i.kind === 'label')
-          .map((item) => (
-            <Label key={item.id} item={item} />
-          ))}
-      </g>
-    ),
+    labels: <LabelLayer key="labels" items={items} />,
     places: <Pins key="places" pins={visiblePins} props={{ ...props, showLabels }} />,
   };
 
