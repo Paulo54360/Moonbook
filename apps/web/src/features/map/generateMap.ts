@@ -326,7 +326,11 @@ function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number):
   const woods: [number, number][] = [];
   grid.forEach((cells, row) => cells.forEach((height, col) => height >= sea && height < mountain && moistureAt(col, row, seed) >= FOREST_MOISTURE && woods.push([col, row])));
   if (woods.length > 20) {
-    const [x, y] = center(woods.reduce((sum, p) => sum + p[0], 0) / woods.length, woods.reduce((sum, p) => sum + p[1], 0) / woods.length);
+    const meanCol = woods.reduce((sum, p) => sum + p[0], 0) / woods.length;
+    const meanRow = woods.reduce((sum, p) => sum + p[1], 0) / woods.length;
+    const clear = woods.filter(([col, row]) => grid[row]![col]! < (sea + mountain) / 2);
+    const [bestCol, bestRow] = (clear.length > 0 ? clear : woods).reduce((best, cell) => (Math.hypot(cell[0] - meanCol, cell[1] - meanRow) < Math.hypot(best[0] - meanCol, best[1] - meanRow) ? cell : best));
+    const [x, y] = center(bestCol, bestRow);
     const text = withArticle('Bois ', placeName(random));
     labels.push({ kind: 'label', id: newId(), text, points: labelLine(x, y, text, 34), size: 34, font: 'display' });
   }
