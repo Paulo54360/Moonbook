@@ -47,15 +47,17 @@ development_status:
   2-8-fiches-de-lieu-et-de-faction: done
   epic-2-retrospective: optional
 
-  epic-3: done
+  epic-3: in-progress
   3-1-liens-entre-personnages: done
   3-2-vue-toile-des-liens: done
   3-3-fiche-des-intrigues: done
   3-4-frise-d-intrigue: done
   3-5-proposition-d-étape: done
+  3-6-arbre-généalogique-et-schéma-relationnel: review
+  3-7-tableaux-d-images-par-fiche-assumption: review
   epic-3-retrospective: optional
 
-  epic-4: done
+  epic-4: in-progress
   4-1-carte-importée: done
   4-2-épingles-et-lieux: done
   4-3-fiche-de-lieu-depuis-l-épingle: done
@@ -68,6 +70,7 @@ development_status:
   4-10-territoires-et-relations-entre-factions: done
   4-11-export-de-la-carte-en-image: done
   4-12-carte-du-monde-réel-hors-ligne-assumption: done
+  4-13-carte-animée-et-avancée-du-monde-assumption: backlog
   epic-4-retrospective: optional
 
   epic-5: done
@@ -79,7 +82,7 @@ development_status:
   5-6-import-de-fiches: done
   epic-5-retrospective: optional
 
-  epic-6: done
+  epic-6: done # après le MVP (mobile retiré du MVP, 2026-12-17)
   6-1-application-ios-et-android: done
   6-2-ouverture-directe-en-note-rapide: done
   6-3-widget-note-rapide: done
@@ -113,6 +116,13 @@ development_status:
   9-4-gérer-changer-ou-arrêter-son-abonnement: done
   9-5-aucune-prise-d-otage-des-données: done
   9-6-conformité-confidentialité-et-pages-légales: done
-  9-7-publication-sur-l-app-store-et-google-play: review
+  9-7-publication-sur-l-app-store-et-google-play: review # reportée après le MVP (2026-12-17)
   9-8-lancement-du-site-et-de-l-application-web: done
   epic-9-retrospective: optional
+
+  epic-10: in-progress
+  10-1-réglage-d-activation-et-garde-fous: review
+  10-2-clé-api-personnelle-sur-l-appareil: review
+  10-3-générer-une-fiche-de-personnage: review
+  10-4-générer-une-carte: backlog
+  epic-10-retrospective: optional

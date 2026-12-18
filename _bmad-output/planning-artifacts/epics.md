@@ -15,6 +15,10 @@ inputDocuments:
 
 Découpage en epics et stories de Moonbook, à partir du PRD, de l'architecture et du contrat UX (DESIGN.md + EXPERIENCE.md). Priorités reprises du PRD : Must / Should / Could. L'addendum du PRD (hors périmètre PoC) n'est pas une source d'exigences.
 
+> **Mobile retiré du MVP (2026-12-17).** L'Epic 6 (apps iOS/Android, widget, dictée) et la story 9.7 (publication stores) passent après le MVP ; le code existant est conservé.
+
+> **Alignement du 2026-12-17 sur le PRD révisé (pitch de Paulo).** IA optionnelle avec clé personnelle (FR30 réécrit, FR44 : Epic 10), arbre généalogique (FR42 : story 3.6), carte animée (FR43 : story 4.13), priorités FR16/FR17/FR23/FR24 en Must, collaboration (Epic 8) après le MVP. Les stories déjà terminées ne sont pas modifiées ; les nouveautés sont des stories ou epics ajoutés.
+
 ## Inventaire des exigences
 
 ### Exigences fonctionnelles
@@ -30,36 +34,40 @@ FR8 (Should) : Rappel de Fiche en tapant un nom (bulle).
 FR9 (Should) : Mode concentration.
 FR10 (Must) : Note rapide (bouton dédié, clavier direct, sans titre ni catégorie, ≤ 5 s).
 FR11 (Must) : Boîte de réception et « Ranger dans… » (suggestion par noms de Fiches, sans IA).
-FR12 (Should) : Widget « note rapide » iOS/Android.
-FR13 (Could) : Dictée vocale.
+FR12 (Après MVP) : Widget « note rapide » iOS/Android.
+FR13 (Après MVP) : Dictée vocale.
 FR14 (Must) : Fiches de personnage (créer, modifier, supprimer ; citations dans Chapitres, Intrigues, Lieux).
 FR15 (Should) : Import de Fiches (JSON, CSV, texte, image).
-FR16 (Should) : Liens entre personnages (curseur ennemi ↔ allié ; vue « toile »).
-FR17 (Could) : Fiches de lieu et de faction.
+FR16 (Must) : Liens entre personnages (curseur ennemi ↔ allié ; vue « toile »).
+FR17 (Must) : Fiches de lieu et de faction (pays, clans ; membres, territoires, relations).
 FR18 (Should) : Carte importée.
 FR19 (Should) : Carte créée dans l'app (édition fine surtout navigateur).
 FR20 (Should) : Épingles et fiche de lieu (visuels, personnages présents, ce qu'ils font ; zoom doux).
 FR21 (Could) : Brouillard de carte.
 FR22 (Could) : Géopolitique (territoires, relations entre factions).
-FR23 (Should) : Fiche des Intrigues (ouverture en une ligne, statut, compteur).
-FR24 (Should) : Frise d'intrigue (4 étapes ; proposition de coche, jamais automatique).
+FR23 (Must) : Fiche des Intrigues (ouverture en une ligne, statut, compteur).
+FR24 (Must) : Frise d'intrigue (4 étapes ; proposition de coche, jamais automatique).
 FR25 (Should) : Import d'Assets (DOCX, ODT, RTF, TXT, Markdown, EPUB ; PNG, JPEG, WebP, SVG, HEIC ; TTF, OTF, WOFF2 ; JSON, CSV ; PDF en consultation).
 FR26 (Must) : Fonctionnement sans compte, stockage local.
 FR27 (Must) : Export et import d'Archive (format ouvert, assets inclus, aller-retour identique).
 FR28 (Must) : Export du texte en Markdown, DOCX, EPUB.
 FR29 (Must) : Écran « Où sont mes données ? ».
-FR30 (Must) : Aucune IA sur les textes.
+FR30 (Must) : IA totalement optionnelle (désactivée par défaut) ; rien n'est envoyé à une IA sans activation ; seulement le strict nécessaire.
 FR31 (Must) : Connexion OAuth 2.0 (Google, Apple).
 FR32 (Must) : Synchronisation automatique (reprise hors ligne, jamais de perte).
 FR33 (Must) : Suppression du compte (serveur effacé, local intact).
-FR34 (Should) : Inviter un Collaborateur (compte requis).
-FR35 (Should) : Édition partagée du Livre.
-FR36 (Should) : Droits (retirer un Collaborateur ; seul le propriétaire supprime).
-FR37 (Should) : Résolution de conflits (deux versions gardées, choix ou fusion).
+FR34 (Après MVP) : Inviter un Collaborateur (compte requis).
+FR35 (Après MVP) : Édition partagée du Livre.
+FR36 (Après MVP) : Droits (retirer un Collaborateur ; seul le propriétaire supprime).
+FR37 (Après MVP) : Résolution de conflits (deux versions gardées, choix ou fusion).
 FR38 (Must) : Essai de 14 jours, sans carte bancaire.
 FR39 (Must) : Paliers d'abonnement « Jeunes écrivains » et « Écrivains expérimentés » (limites à définir).
 FR40 (Must) : Aucune prise d'otage des données (lecture et export toujours possibles).
 FR41 (Must) : Français et anglais, choix dans les réglages, langue de l'appareil par défaut.
+FR42 (Must) : Arbre généalogique et schéma relationnel des personnages.
+FR43 (Should) : Carte animée et avancée du monde (définition à préciser).
+FR45 (Should) : Tableaux d'images (moodboards) par fiche de personnage et de lieu, épinglables sur la carte (issu du sondage, hypothèse).
+FR44 (Should) : Génération de cartes et de personnages par IA avec la clé API de l'auteur (clé sur l'appareil, aperçu avant envoi, brouillon).
 
 ### Exigences non fonctionnelles
 
@@ -77,7 +85,7 @@ NFR7 : Ton et esthétique sobres (le PRD disait « chalet clair » ; **remplacé
 - AD-3 : texte des chapitres en documents Yjs (Tiptap) ; fiches, lieux, intrigues, liens, notes en tables Dexie ; un champ vit dans un seul des deux mondes.
 - AD-4 : identifiants UUID générés côté client ; relations par identifiant.
 - AD-5 : étanchéité des Livres ; droits vérifiés au niveau du Livre.
-- AD-6 : aucune IA ; aucun texte dans journaux ou télémétrie.
+- AD-6 : l'IA est optionnelle, désactivée par défaut ; aucun appel à une IA sans activation explicite ; seul le strict nécessaire est envoyé, directement du poste de l'auteur avec sa clé (jamais stockée côté serveur) ; aucun texte dans journaux ou télémétrie. Détail : Epic 10.
 - AD-7 : backend conteneurisé sur Azure (Container Apps) : API TypeScript sans état, serveur Yjs (Hocuspocus), Postgres managé, stockage objet, en Terraform.
 - AD-8 : OAuth 2.0 / OIDC via Microsoft Entra External ID (Google, Apple) ; l'API valide les jetons ; repli Keycloak/Zitadel.
 - AD-9 : Archive documentée et réimportable, abonnement actif ou non.
@@ -143,7 +151,7 @@ FR26: Epic 1 - Fonctionnement sans compte
 FR27: Epic 5 - Export et import d'Archive
 FR28: Epic 5 - Export Markdown, DOCX, EPUB
 FR29: Epic 1 - Où sont mes données
-FR30: Epic 1 - Aucune IA sur les textes
+FR30: Epic 1 et Epic 10 - IA optionnelle, strict nécessaire
 FR31: Epic 7 - Connexion OAuth 2.0
 FR32: Epic 7 - Synchronisation automatique
 FR33: Epic 7 - Suppression du compte
@@ -155,6 +163,10 @@ FR38: Epic 9 - Essai de 14 jours
 FR39: Epic 9 - Paliers d'abonnement
 FR40: Epic 9 - Aucune prise d'otage des données
 FR41: Epic 1 - Français et anglais
+FR42: Epic 3 - Arbre généalogique et schéma relationnel
+FR43: Epic 4 - Carte animée et avancée du monde
+FR44: Epic 10 - Génération par IA avec sa propre clé
+FR45: Epic 3 - Tableaux d'images par fiche
 
 ## Liste des epics
 
@@ -168,17 +180,17 @@ L'auteur note une idée en 5 secondes, la range dans une fiche, crée ses person
 
 ### Epic 3: Relations et intrigues
 L'auteur relie ses personnages (ennemi ↔ allié) et suit ses intrigues avec leur frise.
-**FR couvertes :** FR16, FR23, FR24
+**FR couvertes :** FR16, FR23, FR24, FR42, FR45
 
 ### Epic 4: Ma carte vivante
 L'auteur importe ou dessine sa carte (fantasy ou réelle), pose des lieux, les relie à ses fiches et à d'autres cartes, et voit qui s'y trouve et ce qu'ils y font.
-**FR couvertes :** FR18, FR19, FR20, FR21, FR22
+**FR couvertes :** FR18, FR19, FR20, FR21, FR22, FR43
 
 ### Epic 5: Mon univers m'appartient
 L'auteur exporte et réimporte son livre (archive, formats courants) et importe ses propres fichiers et fiches.
 **FR couvertes :** FR15, FR25, FR27, FR28
 
-### Epic 6: Sur mon téléphone
+### Epic 6: Sur mon téléphone (après le MVP)
 L'auteur installe l'app iOS et Android, utilise le widget note rapide et la dictée.
 **FR couvertes :** FR12, FR13
 
@@ -186,7 +198,8 @@ L'auteur installe l'app iOS et Android, utilise le widget note rapide et la dict
 L'auteur se connecte (Google, Apple) et retrouve son livre sur tous ses appareils. Contient l'infra Azure, Terraform et CI/CD.
 **FR couvertes :** FR31, FR32, FR33
 
-### Epic 8: Écrire à plusieurs
+### Epic 8: Écrire à plusieurs (après le MVP)
+Stories déjà développées, à livrer après le MVP (désactivées ou masquées au lancement).
 L'auteur invite un collaborateur et écrit avec lui sans perdre de texte.
 **FR couvertes :** FR34, FR35, FR36, FR37
 
@@ -426,6 +439,8 @@ Afin que je puisse le relire ou le partager.
 En tant qu'auteur,
 Je veux savoir où sont mes données et être sûr qu'aucune IA ne lit mes textes,
 Afin que je garde la maîtrise de mes idées.
+
+> Évolution du 2026-12-17 : l'IA devient optionnelle (Epic 10). Les critères « aucun appel à une IA » ci-dessous valent tant que l'IA n'est pas activée ; la story 10.1 les adapte.
 
 **Critères d'acceptation :**
 
@@ -769,6 +784,56 @@ Afin que je pense à la faire avancer sans qu'elle bouge toute seule.
 **Quand** il s'exécute
 **Alors** il fonctionne localement, sans service externe ni IA (AD-6)
 
+### Story 3.6: Arbre généalogique et schéma relationnel
+
+En tant qu'auteur,
+Je veux relier mes personnages par filiation et voir leur arbre généalogique,
+Afin que je suive les lignées de mon univers sans dessiner à la main.
+
+**Critères d'acceptation :**
+
+**Étant donné** deux fiches de personnage
+**Quand** l'auteur ajoute un lien de filiation ou de parenté (parent, enfant, conjoint, fratrie)
+**Alors** le lien est enregistré et l'arbre généalogique de la famille se met à jour (FR42)
+
+**Étant donné** plusieurs générations
+**Quand** l'auteur ouvre la vue « arbre »
+**Alors** les personnages sont placés automatiquement par génération, sans dessin manuel
+**Et** toucher un personnage ouvre sa fiche
+
+**Étant donné** la vue « arbre » et la vue « toile » (story 3.2)
+**Quand** l'auteur modifie un lien dans l'une
+**Alors** l'autre est mise à jour, et le schéma relationnel garde les liens non familiaux
+
+**Étant donné** des liens de filiation incohérents (un personnage son propre ancêtre)
+**Quand** l'auteur essaie de les créer
+**Alors** l'app le refuse avec un message clair
+
+**Étant donné** l'accessibilité (UX-DR16)
+**Quand** un lecteur d'écran lit l'arbre
+**Alors** une liste textuelle des liens (« Elara, mère de Kael ») est disponible
+
+
+### Story 3.7: Tableaux d'images par fiche `[HYPOTHÈSE]`
+
+En tant qu'auteur,
+Je veux rattacher des images à mes personnages et à mes lieux,
+Afin de retrouver mon inspiration au même endroit que mon histoire.
+
+**Critères d'acceptation :**
+
+**Étant donné** une fiche de personnage ou de lieu
+**Quand** l'auteur y ajoute des images depuis son appareil
+**Alors** elles s'affichent en tableau sur la fiche (FR45)
+
+**Étant donné** un lieu épinglé sur la carte
+**Quand** l'auteur l'ouvre
+**Alors** son tableau d'images est visible
+
+**Étant donné** l'import de tableaux Pinterest (PRD §11, question 13)
+**Quand** il n'est pas réalisable
+**Alors** l'import d'images seul suffit pour ce critère
+
 ## Epic 4: Ma carte vivante
 
 L'auteur importe ou dessine sa carte (fantasy ou réelle), pose des lieux, les relie à ses fiches et à d'autres cartes, et voit qui s'y trouve et ce qu'ils y font.
@@ -1074,6 +1139,26 @@ Afin que mes personnages évoluent dans un cadre géographique exact.
 **Quand** il est affiché
 **Alors** la mention de la source des données (OpenStreetMap) est visible, selon sa licence
 
+### Story 4.13: Carte animée et avancée du monde `[HYPOTHÈSE]`
+
+En tant qu'auteur,
+Je veux voir ma carte évoluer dans le temps de mon histoire,
+Afin que je suive l'avancée de mon monde (déplacements, territoires, événements).
+
+**Critères d'acceptation :**
+
+**Étant donné** une carte avec des lieux et des factions
+**Quand** l'auteur avance ou recule dans le temps du monde
+**Alors** les éléments datés (déplacements, territoires, événements) apparaissent, changent ou disparaissent (FR43)
+
+**Étant donné** l'animation
+**Quand** elle se joue
+**Alors** elle est douce et peut être désactivée ou réduite (accessibilité, UX-DR16)
+
+**Étant donné** la définition de « temps réel » encore ouverte (PRD §11, question 9)
+**Quand** cette story est préparée
+**Alors** la définition (calendrier du monde ou frise temporelle) est tranchée avant tout développement
+
 ## Epic 5: Mon univers m'appartient
 
 L'auteur exporte et réimporte son livre (archive, formats courants) et importe ses propres fichiers et fiches.
@@ -1207,7 +1292,9 @@ Afin que je ne les recrée pas à la main.
 **Quand** l'import échoue
 **Alors** un message dit à quelle ligne et rien n'est créé
 
-## Epic 6: Sur mon téléphone
+## Epic 6: Sur mon téléphone (après le MVP)
+
+> Après le MVP (décision du 2026-12-17). Stories déjà terminées, non livrées au lancement.
 
 L'auteur installe l'app iOS et Android, utilise le widget note rapide et la dictée.
 
@@ -1504,7 +1591,9 @@ Afin que je corrige avant que les auteurs le remarquent.
 **Quand** la vérification de santé échoue
 **Alors** la CI annule et revient à la révision précédente
 
-## Epic 8: Écrire à plusieurs
+## Epic 8: Écrire à plusieurs (après le MVP)
+
+> Après le MVP (pitch du 2026-12-17). Les stories sont déjà terminées ; la décision porte sur le moment de les exposer aux utilisateurs.
 
 L'auteur invite un collaborateur et écrit avec lui sans perdre de texte.
 
@@ -1785,7 +1874,9 @@ Afin que je lui fasse confiance.
 **Quand** elle est inspectée
 **Alors** elle ne contient aucun texte d'auteur, et un consentement est demandé si elle n'est pas strictement nécessaire (NFR4)
 
-### Story 9.7: Publication sur l'App Store et Google Play
+### Story 9.7: Publication sur l'App Store et Google Play (après le MVP)
+
+> Reportée après le MVP : pas d'application mobile au lancement.
 
 En tant que propriétaire du produit,
 Je veux publier l'app sur les stores,
@@ -1829,3 +1920,99 @@ Afin que j'écrive sans rien installer.
 **Étant donné** une page d'accueil publique
 **Quand** un visiteur l'ouvre
 **Alors** elle présente le produit en une phrase, le design Art déco retenu, et mène à l'app ; aucun script de suivi tiers n'est chargé
+
+## Epic 10: IA optionnelle avec sa propre clé
+
+L'auteur qui le souhaite active l'IA avec sa clé API pour générer une carte ou des personnages. Elle est désactivée par défaut, n'envoie que le strict nécessaire et ne change rien pour ceux qui ne l'activent pas.
+**FR couvertes :** FR30, FR44
+
+### Story 10.1: Réglage d'activation et garde-fous
+
+En tant qu'auteur,
+Je veux décider si l'IA est active et savoir ce qui part,
+Afin que rien ne soit envoyé sans mon accord.
+
+**Critères d'acceptation :**
+
+**Étant donné** une installation neuve
+**Quand** l'auteur utilise l'app
+**Alors** l'IA est désactivée et aucune requête vers un fournisseur d'IA n'est émise (FR30)
+**Et** un test automatique le vérifie (adapte le test de la story 1.10)
+
+**Étant donné** l'écran « Où sont mes données ? » (FR29)
+**Quand** l'IA est activée
+**Alors** il précise que le contenu envoyé est soumis aux conditions du fournisseur choisi
+
+**Étant donné** les journaux et la télémétrie
+**Quand** l'IA est utilisée
+**Alors** ils ne contiennent ni texte d'auteur ni clé (NFR4)
+
+### Story 10.2: Clé API personnelle sur l'appareil
+
+En tant qu'auteur,
+Je veux saisir ma clé API et la garder sur mon appareil,
+Afin que Moonbook ne la voie jamais côté serveur.
+
+**Critères d'acceptation :**
+
+**Étant donné** la saisie d'une clé
+**Quand** l'auteur l'enregistre
+**Alors** elle est stockée de façon sécurisée sur l'appareil et jamais envoyée aux serveurs de Moonbook (AD-6)
+
+**Étant donné** une clé enregistrée
+**Quand** l'auteur la supprime
+**Alors** elle est effacée de l'appareil
+
+**Étant donné** la synchronisation (Epic 7)
+**Quand** les données se synchronisent
+**Alors** la clé n'en fait pas partie
+
+**Étant donné** le choix du fournisseur (décision du 2026-12-18)
+**Quand** l'auteur configure l'IA
+**Alors** il saisit l'adresse d'un service compatible et sa clé, sans fournisseur imposé (un modèle local est possible)
+**Et** l'app utilise un seul adaptateur au format « chat completions », compatible avec les services testés (Anthropic, OpenAI, OpenRouter, Mistral, Groq) et avec un modèle local
+**Et** si le service refuse l'appel direct depuis le navigateur (cas de Google à la pré-vérification), l'app l'explique clairement
+
+**Étant donné** un auteur sans clé
+**Quand** il ouvre le réglage de l'IA
+**Alors** un guide explique comment en obtenir une (grand fournisseur pour la qualité, modèle local pour zéro coût)
+
+### Story 10.3: Générer une fiche de personnage
+
+En tant qu'auteur,
+Je veux générer un brouillon de personnage à partir de ma demande,
+Afin que je gagne du temps sans céder le contrôle.
+
+**Critères d'acceptation :**
+
+**Étant donné** l'IA activée et une clé valide
+**Quand** l'auteur demande un personnage, en joignant au besoin des fiches qu'il choisit comme contexte
+**Alors** l'app montre exactement ce qui va partir (la demande et les fiches cochées, jamais les chapitres) et attend sa confirmation (FR44)
+
+**Étant donné** le résultat
+**Quand** il arrive
+**Alors** c'est un brouillon que l'auteur accepte, modifie ou rejette ; rien n'est enregistré sans accord
+
+**Étant donné** une erreur réseau ou de clé
+**Quand** l'envoi échoue
+**Alors** un message clair s'affiche et rien n'est perdu
+
+### Story 10.4: Générer une carte
+
+En tant qu'auteur,
+Je veux générer une carte à partir de ma description,
+Afin que je parte d'une base pour mon monde.
+
+**Critères d'acceptation :**
+
+**Étant donné** l'IA activée et une clé valide
+**Quand** l'auteur décrit son monde
+**Alors** l'app montre ce qui part, attend sa confirmation, puis propose des lieux, régions et relations comme brouillon, posés sur une carte vide ou importée (FR44, décision du 2026-12-18 : texte vers lieux, pas d'image)
+
+**Étant donné** la carte acceptée
+**Quand** l'auteur l'enregistre
+**Alors** elle devient une carte normale du livre (Epic 4) avec ses lieux et calques
+
+**Étant donné** un fournisseur qui ne renvoie pas de données exploitables
+**Quand** l'auteur demande une carte
+**Alors** l'app l'indique clairement et ne change rien à la carte
