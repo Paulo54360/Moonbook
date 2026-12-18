@@ -439,9 +439,11 @@ export function MapScene(props: SceneProps) {
         {map.grid && <Grid map={map} />}
         {grainFilter && <rect x={-SEA_EXTENT} y={-SEA_EXTENT} width={SEA_EXTENT * 2} height={SEA_EXTENT * 2} fill={`url(#${grainFilter})`} opacity={palette.effects.grain} pointerEvents="none" />}
         {fogActive && <rect width={map.width} height={map.height} fill={fog.color} opacity={fog.opacity * (props.fogOpacityFactor ?? 1)} mask={`url(#fog-${map.id})`} pointerEvents="none" />}
-        {map.compass && <Compass map={map} />}
         {map.scale && <ScaleBar map={map} />}
-        {map.legend && <Legend map={map} items={items} />}
+        <g transform={`translate(${area.x} ${area.y})`}>
+          {map.compass && <Compass map={{ ...map, width: area.width, height: area.height }} />}
+          {map.legend && <Legend map={{ ...map, width: area.width, height: area.height }} items={items} />}
+        </g>
         {props.overlay}
       </g>
     </PaletteContext.Provider>
