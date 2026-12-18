@@ -10,6 +10,8 @@ interface Props {
 }
 
 const SHORE_BLUR_RATIO = 3;
+/** Un flou d'écart-type σ coupé à 21 % d'opacité élargit la forme d'environ 0,8 σ : 1,25 σ pour la largeur voulue. */
+const SHORE_SPREAD = 1.25;
 const SHADOW_OFFSET = { x: 3, y: 4 };
 const SHADOW_BLUR = 4;
 const GRAIN_FREQUENCY = 0.35;
@@ -23,7 +25,10 @@ export function TerrainFilter({ id, width, height, unit, effects }: Props) {
       <feComponentTransfer in="soft" result="crisp">
         <feFuncA type="linear" slope={12} intercept={-5.5} />
       </feComponentTransfer>
-      <feMorphology in="crisp" operator="dilate" radius={effects.shoreWidth * unit} result="grown" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation={effects.shoreWidth * unit * SHORE_SPREAD} result="wide" />
+      <feComponentTransfer in="wide" result="grown">
+        <feFuncA type="linear" slope={12} intercept={-2.5} />
+      </feComponentTransfer>
       <feFlood floodColor={effects.shoreColor} floodOpacity={effects.shoreOpacity} />
       <feComposite in2="grown" operator="in" result="shore" />
       <feGaussianBlur in="shore" stdDeviation={(effects.shoreWidth * unit) / SHORE_BLUR_RATIO} result="shoreSoft" />
