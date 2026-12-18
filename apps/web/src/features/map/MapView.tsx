@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,8 @@ import { DRAW_TOOLS, useMapTools, type Tool, type ToolSettings } from './useMapT
 import { PinSheet } from './PinSheet';
 import { ExportDialog, FactionsPanel, FogPanel, LayersPanel } from './MapPanels';
 import { MapToolbar } from './MapToolbar';
+import { MapSelection } from './MapSelection';
+import { hitItem, itemBounds, moveItem } from './selection';
 import { LabelDialog, NameDialog, RegionDialog } from './MapDialogs';
 import { RealMapView } from './RealMapView';
 import { smoothPath } from './drawingOps';
@@ -25,6 +27,14 @@ import type { DrawItem, Point } from './drawingTypes';
 
 const WIDE_SCREEN = '(min-width: 900px)';
 const NO_ITEMS: DrawItem[] = [];
+const HIT_TOLERANCE_PX = 8;
+const DUPLICATE_OFFSET = 30;
+
+function SelectionFrame({ item, scale }: { item: DrawItem; scale: number }) {
+  const { x, y, width, height } = itemBounds(item);
+  const pad = 4 / scale;
+  return <rect x={x - pad} y={y - pad} width={width + pad * 2} height={height + pad * 2} fill="none" stroke={colors.accent} strokeWidth={2 / scale} strokeDasharray={`${6 / scale}`} pointerEvents="none" />;
+}
 
 function useWideScreen(): boolean {
   const [wide, setWide] = useState(() => window.matchMedia?.(WIDE_SCREEN).matches ?? true);
@@ -76,12 +86,23 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
   const [selected, setSelected] = useState<Pin>();
   const [moving, setMoving] = useState<Pin>();
   const [prompt, setPrompt] = useState<Prompt>();
+  const [selectedIndex, setSelectedIndex] = useState<number>();
+  const [dragDelta, setDragDelta] = useState<Point | null>(null);
+  const drag = useRef<{ start: Point; delta: Point } | null>(null);
   const [panel, setPanel] = useState<'layers' | 'factions' | 'export' | 'delete' | 'fog'>();
   const [showSecrets, setShowSecrets] = useState(true);
-  const viewport = useViewport(container, map.width, map.height, tool === 'pan' || tool === 'place' || tool === 'move' || tool === 'stamp');
+  const viewport = useViewport(container, map.width, map.height, tool === 'pan' || tool === 'select' || tool === 'place' || tool === 'move' || tool === 'stamp');
   const drawing = useDrawing(map.id, bookId, data?.items ?? NO_ITEMS);
+  const shownItems = useMemo(() => {
+    const items = data?.items ?? NO_ITEMS;
+    if (!dragDelta || selectedIndex === undefined) return items;
+    return items.map((item, i) => (i === selectedIndex ? moveItem(item, dragDelta[0], dragDelta[1]) : item));
+  }, [data?.items, dragDelta, selectedIndex]);
 
   const resetTool = useCallback(() => setTool('pan'), []);
+  useEffect(() => {
+    if (tool !== 'select') setSelectedIndex(undefined);
+  }, [tool]);
   const askName = useCallback(() => new Promise<string | undefined>((resolve) => setPrompt({ kind: 'name', resolve })), []);
 
   const onTap = useCallback(
@@ -97,12 +118,14 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
         const name = await askName();
         if (name) await placePin(map, name, point[0] / map.width, point[1] / map.height);
         setTool('pan');
+      } else if (active === 'select') {
+        setSelectedIndex(hitItem(data.items, point, HIT_TOLERANCE_PX / viewport.view.scale));
       } else if (active === 'stamp') {
         const scale = (settings.size / 40) * (Math.max(map.width, map.height) / 1000);
         drawing.commit((items) => [...items, { kind: 'stamp', id: crypto.randomUUID(), stamp: settings.stamp, x: point[0], y: point[1], scale, rotation: 0, layer: 'front' }]);
       }
     },
-    [data, map, moving, askName, settings, drawing],
+    [data, map, moving, askName, settings, drawing, viewport.view.scale],
   );
 
   const tools = useMapTools(map, moving ? 'move' : tool, settings, {
@@ -117,6 +140,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return;
       if ((event.target as HTMLElement).closest('input, textarea')) return;
       event.preventDefault();
+      setSelectedIndex(undefined);
       if (event.shiftKey) drawing.redo();
       else drawing.undo();
     }
@@ -125,13 +149,14 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
   }, [drawing]);
 
   if (!data || !allMaps) return null;
+  const selectedItem = selectedIndex === undefined ? undefined : data.items[selectedIndex];
   const placeNames = data.placeNames;
   const selectPin = (pin: Pin) => {
     setSelected(pin);
     viewport.focusOn([pin.x * map.width, pin.y * map.height]);
   };
   const livePin = selected && data.pins.find((p) => p.id === selected.id);
-  const scene = { map, items: data.items, regions: data.regions, factions: data.factions, pins: data.pins, placeNames, currentPinId, showSecrets };
+  const scene = { map, items: shownItems, regions: data.regions, factions: data.factions, pins: data.pins, placeNames, currentPinId, showSecrets };
 
   return (
     <div className="map-view">
@@ -180,11 +205,35 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
             onSettings={setSettings}
             canUndo={drawing.canUndo}
             canRedo={drawing.canRedo}
-            onUndo={drawing.undo}
-            onRedo={drawing.redo}
+            onUndo={() => {
+              setSelectedIndex(undefined);
+              drawing.undo();
+            }}
+            onRedo={() => {
+              setSelectedIndex(undefined);
+              drawing.redo();
+            }}
             fogOpen={panel === 'fog'}
             onFog={() => setPanel(panel === 'fog' ? undefined : 'fog')}
           />
+          {tool === 'select' && (
+            <MapSelection
+              item={selectedItem}
+              unit={Math.max(map.width, map.height) / 1000}
+              onChange={(next, merge) => selectedIndex !== undefined && drawing.commit((items) => items.map((item, i) => (i === selectedIndex ? next : item)), `${selectedIndex}-${merge}`)}
+              onDuplicate={() => {
+                if (selectedIndex === undefined) return;
+                const offset = DUPLICATE_OFFSET * (Math.max(map.width, map.height) / 1000);
+                drawing.commit((items) => [...items, { ...moveItem(items[selectedIndex]!, offset, offset), ...(items[selectedIndex]!.kind === 'stamp' ? { id: crypto.randomUUID() } : {}) }]);
+                setSelectedIndex(data.items.length);
+              }}
+              onDelete={() => {
+                if (selectedIndex === undefined) return;
+                drawing.commit((items) => items.filter((_, i) => i !== selectedIndex));
+                setSelectedIndex(undefined);
+              }}
+            />
+          )}
           {panel === 'fog' && <FogPanel map={map} tool={tool} onTool={setTool} />}
           {(tool === 'place' || moving) && <p className="map-hint">{moving ? t('map.moving') : t('map.placing')}</p>}
           {!wide && <p className="map-hint muted">{t('map.drawOnDesktop')}</p>}
@@ -193,6 +242,14 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
             className={`map-canvas map-canvas--${moving ? 'move' : tool}`}
             onWheel={viewport.handlers.onWheel}
             onPointerDown={(e) => {
+              if (tool === 'select' && selectedIndex !== undefined && e.button === 0) {
+                const start = viewport.toMap(e.clientX, e.clientY);
+                if (hitItem(data.items, start, HIT_TOLERANCE_PX / viewport.view.scale) === selectedIndex) {
+                  drag.current = { start, delta: [0, 0] };
+                  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                  return;
+                }
+              }
               viewport.handlers.onPointerDown(e);
               downAt.current = [e.clientX, e.clientY];
               if (e.button !== 0 || (e.target as Element).closest('.map-pin')) return;
@@ -200,11 +257,25 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
               tools.start(viewport.toMap(e.clientX, e.clientY));
             }}
             onPointerMove={(e) => {
+              if (drag.current) {
+                const point = viewport.toMap(e.clientX, e.clientY);
+                drag.current.delta = [point[0] - drag.current.start[0], point[1] - drag.current.start[1]];
+                setDragDelta(drag.current.delta);
+                return;
+              }
               const panned = viewport.handlers.onPointerMove(e);
               if (viewport.multiTouch()) return tools.cancel();
               if (!panned) tools.extend(viewport.toMap(e.clientX, e.clientY));
             }}
             onPointerUp={(e) => {
+              if (drag.current) {
+                const [dx, dy] = drag.current.delta;
+                drag.current = null;
+                setDragDelta(null);
+                const index = selectedIndex;
+                if ((dx !== 0 || dy !== 0) && index !== undefined) drawing.commit((items) => items.map((item, i) => (i === index ? moveItem(item, dx, dy) : item)));
+                return;
+              }
               const wasMulti = viewport.multiTouch();
               viewport.handlers.onPointerUp(e);
               if (wasMulti || (e.target as Element).closest('.map-pin')) return;
@@ -226,7 +297,12 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
                   selectedPinId={selected?.id}
                   fogOpacityFactor={DRAW_TOOLS.includes(tool) || tool.startsWith('fog') ? 0.55 : undefined}
                   onPinSelect={selectPin}
-                  overlay={tools.draft && tools.draft.length > 1 ? <path d={smoothPath(tools.draft)} fill="none" stroke={colors.accent} strokeWidth={2 / viewport.view.scale} strokeDasharray={`${6 / viewport.view.scale}`} /> : null}
+                  overlay={
+                    <>
+                      {tools.draft && tools.draft.length > 1 ? <path d={smoothPath(tools.draft)} fill="none" stroke={colors.accent} strokeWidth={2 / viewport.view.scale} strokeDasharray={`${6 / viewport.view.scale}`} /> : null}
+                      {selectedItem ? <SelectionFrame item={dragDelta ? moveItem(selectedItem, dragDelta[0], dragDelta[1]) : selectedItem} scale={viewport.view.scale} /> : null}
+                    </>
+                  }
                 />
               </g>
             </svg>

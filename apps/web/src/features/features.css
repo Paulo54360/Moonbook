@@ -839,6 +839,7 @@
 }
 .map-canvas--place,
 .map-canvas--move,
+.map-canvas--fill,
 .map-canvas--stamp,
 .map-canvas--brush,
 .map-canvas--eraser,

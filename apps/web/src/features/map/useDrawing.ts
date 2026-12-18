@@ -4,6 +4,8 @@ import { now } from '../../lib/id';
 import type { DrawItem } from './drawingTypes';
 import { History } from './drawingOps';
 
+const MERGE_WINDOW_MS = 1000;
+
 /** Dessin d'une carte : chaque geste est enregistré aussitôt et annulable (Story 4.6). */
 export function useDrawing(mapId: string, bookId: string, stored: DrawItem[]) {
   const history = useRef(new History(100));
@@ -23,9 +25,15 @@ export function useDrawing(mapId: string, bookId: string, stored: DrawItem[]) {
   );
 
   /** Les gestes partent toujours de l'état le plus récent, même avant la relecture de la base. */
+  const lastEdit = useRef<{ key: string; at: number } | undefined>(undefined);
+
+  /** `merge` regroupe les retouches successives d'un même réglage (curseur) en un seul pas d'annulation. */
   const commit = useCallback(
-    (change: (items: DrawItem[]) => DrawItem[]) => {
-      history.current.push(current.current);
+    (change: (items: DrawItem[]) => DrawItem[], merge?: string) => {
+      const at = Date.now();
+      const sameEdit = merge !== undefined && lastEdit.current?.key === merge && at - lastEdit.current.at < MERGE_WINDOW_MS;
+      if (!sameEdit) history.current.push(current.current);
+      lastEdit.current = merge === undefined ? undefined : { key: merge, at };
       void persist(change(current.current));
     },
     [persist],

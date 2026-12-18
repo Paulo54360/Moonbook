@@ -64,10 +64,11 @@ function Label({ item }: { item: LabelItem }) {
 }
 
 function Terrain({ items, mapId }: { items: DrawItem[]; mapId: string }) {
-  const strokes = items.filter((i) => i.kind === 'brush');
+  const strokes = items.filter((i) => i.kind === 'brush' || i.kind === 'fill');
   return (
     <g>
       {strokes.map((stroke, index) => {
+        if (stroke.kind === 'fill') return <path key={`${mapId}-${index}`} d={`${smoothPath(stroke.points)} Z`} fill={TERRAIN_COLORS[stroke.terrain]} fillOpacity={stroke.opacity} />;
         const d = smoothPath(stroke.points.length === 1 ? [stroke.points[0]!, [stroke.points[0]![0] + 0.1, stroke.points[0]![1]]] : stroke.points);
         const color = stroke.terrain === 'erase' ? TERRAIN_COLORS.sea : TERRAIN_COLORS[stroke.terrain];
         return <path key={`${mapId}-${index}`} d={d} fill="none" stroke={color} strokeOpacity={stroke.opacity} strokeWidth={stroke.size} strokeLinecap="round" strokeLinejoin="round" />;

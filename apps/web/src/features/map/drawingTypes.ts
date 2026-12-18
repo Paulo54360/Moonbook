@@ -41,7 +41,15 @@ export interface LabelItem {
   font: 'display' | 'deco';
 }
 
-export type DrawItem = BrushStroke | StampItem | PathItem | LabelItem;
+/** Zone fermée remplie d'un terrain (île, lac, plaine). */
+export interface FillItem {
+  kind: 'fill';
+  terrain: Terrain;
+  opacity: number;
+  points: Point[];
+}
+
+export type DrawItem = BrushStroke | StampItem | PathItem | LabelItem | FillItem;
 
 /** Dessin d'une carte, en coordonnées d'image (pixels de la carte). */
 export interface Drawing {

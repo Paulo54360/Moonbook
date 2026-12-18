@@ -5,9 +5,9 @@ import type { DrawItem, PathStyle, Point, Terrain } from './drawingTypes';
 import { polylineLength, scatterStamps } from './drawingOps';
 import { addFogReveals } from './maps';
 
-export type Tool = 'pan' | 'place' | 'move' | 'brush' | 'eraser' | 'stamp' | 'path' | 'label' | 'region' | 'fogReveal' | 'fogHide' | 'fogPolygon';
-export const DRAW_TOOLS: Tool[] = ['brush', 'eraser', 'stamp', 'path', 'label', 'region'];
-const FREEHAND: Tool[] = ['brush', 'eraser', 'path', 'label', 'region', 'fogReveal', 'fogHide', 'fogPolygon'];
+export type Tool = 'pan' | 'select' | 'place' | 'move' | 'brush' | 'fill' | 'eraser' | 'stamp' | 'path' | 'label' | 'region' | 'fogReveal' | 'fogHide' | 'fogPolygon';
+export const DRAW_TOOLS: Tool[] = ['select', 'brush', 'fill', 'eraser', 'stamp', 'path', 'label', 'region'];
+const FREEHAND: Tool[] = ['brush', 'fill', 'eraser', 'path', 'label', 'region', 'fogReveal', 'fogHide', 'fogPolygon'];
 const MIN_GAP = 4;
 
 export interface ToolSettings {
@@ -63,6 +63,9 @@ export function useMapTools(map: MapDoc, tool: Tool, settings: ToolSettings, cal
     switch (tool) {
       case 'brush':
         commit((items) => [...items, { kind: 'brush', terrain: settings.terrain, size, opacity: settings.opacity, points }, ...scatterStamps(settings.terrain, points, size, seed)]);
+        return;
+      case 'fill':
+        if (points.length > 2) commit((items) => [...items, { kind: 'fill', terrain: settings.terrain, opacity: settings.opacity, points }]);
         return;
       case 'eraser': {
         const touched = (p: Point) => points.some((e) => Math.hypot(e[0] - p[0], e[1] - p[1]) < size / 2);

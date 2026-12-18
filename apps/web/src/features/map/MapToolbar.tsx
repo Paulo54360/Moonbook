@@ -6,7 +6,9 @@ import type { Tool, ToolSettings } from './useMapTools';
 import { STAMPS } from './stamps';
 
 const DRAW: { tool: Tool; icon: IconName }[] = [
+  { tool: 'select', icon: 'select' },
   { tool: 'brush', icon: 'brush' },
+  { tool: 'fill', icon: 'fill' },
   { tool: 'eraser', icon: 'eraser' },
   { tool: 'stamp', icon: 'stamp' },
   { tool: 'path', icon: 'path' },
@@ -34,10 +36,11 @@ function ToolOptions({ tool, settings, onSettings }: Pick<Props, 'tool' | 'setti
   const { t, i18n } = useTranslation();
   const set = (changes: Partial<ToolSettings>) => onSettings({ ...settings, ...changes });
   const lang = i18n.language.startsWith('en') ? 'en' : 'fr';
+  const painting = tool === 'brush' || tool === 'fill';
   const sized = ['brush', 'eraser', 'stamp', 'path', 'fogReveal', 'fogHide'].includes(tool);
   return (
     <div className="map-options">
-      {tool === 'brush' && (
+      {painting && (
         <div className="choices" role="radiogroup" aria-label={t('map.tools.brush')}>
           {TERRAINS.map((terrain) => (
             <button key={terrain} type="button" role="radio" aria-checked={settings.terrain === terrain} className={`choice terrain-swatch terrain-swatch--${terrain}`} onClick={() => set({ terrain })}>
@@ -72,7 +75,7 @@ function ToolOptions({ tool, settings, onSettings }: Pick<Props, 'tool' | 'setti
           <input type="range" min={6} max={160} value={settings.size} onChange={(e) => set({ size: Number(e.target.value) })} />
         </label>
       )}
-      {tool === 'brush' && (
+      {painting && (
         <label className="map-options__range">
           <span>{t('map.tools.opacity')}</span>
           <input type="range" min={0.2} max={1} step={0.1} value={settings.opacity} onChange={(e) => set({ opacity: Number(e.target.value) })} />
@@ -114,7 +117,7 @@ export function MapToolbar(props: Props) {
           </>
         )}
       </div>
-      {tool !== 'pan' && tool !== 'place' && <ToolOptions tool={tool} settings={props.settings} onSettings={props.onSettings} />}
+      {tool !== 'pan' && tool !== 'select' && tool !== 'place' && <ToolOptions tool={tool} settings={props.settings} onSettings={props.onSettings} />}
     </div>
   );
 }
