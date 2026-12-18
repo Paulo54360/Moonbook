@@ -13,7 +13,12 @@ export function seeded(seed: number): () => number {
 
 /** Courbe lissée (Catmull-Rom) avec de légères irrégularités naturelles. */
 export function naturalPath(points: Point[], seed: number, roughness = 0.12): string {
-  if (points.length < 2) return '';
+  return smoothPath(naturalPoints(points, seed, roughness));
+}
+
+/** Tracé légèrement irrégulier, sous forme de points. */
+export function naturalPoints(points: Point[], seed: number, roughness = 0.12): Point[] {
+  if (points.length < 2) return points;
   const random = seeded(seed);
   const jittered: Point[] = [points[0]!];
   for (let i = 1; i < points.length; i += 1) {
@@ -30,7 +35,36 @@ export function naturalPath(points: Point[], seed: number, roughness = 0.12): st
       jittered.push([ax + (bx - ax) * t + nx * offset, ay + (by - ay) * t + ny * offset]);
     }
   }
-  return smoothPath(jittered);
+  return jittered;
+}
+
+/** Échantillonne la courbe lissée de `smoothPath` : `perSegment` points entre deux points d'origine. */
+export function smoothPoints(points: Point[], perSegment: number): Point[] {
+  if (points.length < 3) return points;
+  const sampled: Point[] = [points[0]!];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i - 1] ?? points[i]!;
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const p3 = points[i + 2] ?? p2;
+    for (let step = 1; step <= perSegment; step += 1) {
+      const t = step / perSegment;
+      const u = 1 - t;
+      const c1: Point = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2: Point = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      sampled.push([u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0], u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1]]);
+    }
+  }
+  return sampled;
+}
+
+/** Découpe un fleuve en tronçons qui se recouvrent d'un point ; `progress` va de 0 (source) à 1 (embouchure). */
+export function riverSegments(points: Point[], parts: number): { points: Point[]; progress: number }[] {
+  const size = Math.ceil((points.length - 1) / parts);
+  return Array.from({ length: parts }, (_, index) => ({
+    points: points.slice(index * size, Math.min(points.length, (index + 1) * size + 1)),
+    progress: (index + 0.5) / parts,
+  })).filter((segment) => segment.points.length >= 2);
 }
 
 export function smoothPath(points: Point[]): string {

@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
-import { centroid, naturalPath, smoothPath } from './drawingOps';
+import { centroid, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints } from './drawingOps';
 import { stampById } from './stamps';
 import { FOG_FILLS, REGION_COLORS, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
@@ -44,13 +44,53 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
   return (
     <g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation}) scale(${item.scale}) translate(-20 -20)`} data-stamp={item.id}>
       <path d={def.path} fill={palette.terrain.land} stroke={palette.ink} strokeWidth={1.4 / Math.max(item.scale, 0.3)} strokeLinejoin="round" strokeLinecap="round" />
+      {def.category === 'relief' && <path d={def.path} fill={`url(#${hatchId(palette.ink)})`} clipPath={`url(#${SHADE_CLIP_ID})`} />}
     </g>
   );
 });
 
+const SHADE_CLIP_ID = 'moonbook-stamp-shade';
+const hatchId = (ink: string) => `moonbook-hatch-${ink.replace('#', '')}`;
+
+/** Hachures du côté ombré des reliefs : une même définition sert tous les symboles de la scène. */
+function StampShading({ ink }: { ink: string }) {
+  return (
+    <>
+      <clipPath id={SHADE_CLIP_ID} clipPathUnits="userSpaceOnUse">
+        <rect x={20} y={0} width={20} height={40} />
+      </clipPath>
+      <pattern id={hatchId(ink)} width={3} height={3} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1={0} y1={0} x2={0} y2={3} stroke={ink} strokeWidth={1.1} strokeOpacity={0.7} />
+      </pattern>
+    </>
+  );
+}
+
+const RIVER_PARTS = 8;
+const RIVER_SAMPLES = 5;
+const RIVER_MIN_WIDTH = 0.4;
+const RIVER_GROWTH = 0.9;
+const RIVER_BANK = 1.6;
+
 const PathShape = memo(function PathShape({ item }: { item: PathItem }) {
-  const style = usePalette().paths[item.style];
-  return <path d={naturalPath(item.points, item.seed)} fill="none" stroke={style.color} strokeWidth={item.width * style.widthFactor} strokeDasharray={style.dash} strokeLinecap="round" data-path={item.id} />;
+  const { ink, paths } = usePalette();
+  const style = paths[item.style];
+  const width = item.width * style.widthFactor;
+  if (item.style === 'river' && item.points.length >= RIVER_PARTS) {
+    const course = smoothPoints(naturalPoints(item.points, item.seed, 0.06), RIVER_SAMPLES);
+    const segments = riverSegments(course, RIVER_PARTS).map((segment) => ({ d: `M${segment.points.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}`, width: width * (RIVER_MIN_WIDTH + RIVER_GROWTH * segment.progress) }));
+    return (
+      <g data-path={item.id} fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {segments.map((segment, index) => (
+          <path key={`bank-${index}`} d={segment.d} stroke={ink} strokeOpacity={0.4} strokeWidth={segment.width + RIVER_BANK} />
+        ))}
+        {segments.map((segment, index) => (
+          <path key={index} d={segment.d} stroke={style.color} strokeWidth={segment.width} />
+        ))}
+      </g>
+    );
+  }
+  return <path d={naturalPath(item.points, item.seed)} fill="none" stroke={style.color} strokeWidth={width} strokeDasharray={style.dash} strokeLinecap="round" data-path={item.id} />;
 });
 
 const Label = memo(function Label({ item }: { item: LabelItem }) {
@@ -229,6 +269,7 @@ export function MapScene(props: SceneProps) {
   return (
     <PaletteContext.Provider value={palette}>
       <defs>
+        <StampShading ink={palette.ink} />
         {terrainFilter && <TerrainFilter id={terrainFilter} width={map.width} height={map.height} unit={unit} effects={palette.effects} />}
         {grainFilter && <GrainFilter id={grainFilter} width={map.width} height={map.height} unit={unit} />}
         <mask id={`fog-${map.id}`}>
