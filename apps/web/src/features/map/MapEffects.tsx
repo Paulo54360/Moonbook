@@ -24,6 +24,42 @@ const RING_WIDTH = 1.4;
 /** Un flou d'écart-type σ coupé à 21 % d'opacité élargit la forme d'environ 0,8 σ. */
 const SPREAD_PER_DISTANCE = 1.25;
 
+const HEIGHT_BLUR = 11;
+const HEIGHT_RELIEF = 9;
+/** Paliers d'altitude : mer, plaine, montagne, neige (quatre quarts de l'échelle). */
+const HEIGHT_LEVELS = ['sea', 'land', 'mountain', 'snow'] as const;
+
+const channelOf = (hex: string, index: number) => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
+
+interface HeightProps {
+  id: string;
+  width: number;
+  height: number;
+  unit: number;
+  terrain: Record<(typeof HEIGHT_LEVELS)[number], string>;
+}
+
+/** Transforme des traits blancs (monter) et noirs (creuser) en terrain : flou, paliers de couleur, puis éclairage des pentes. */
+export function HeightFilter({ id, width, height, unit, terrain }: HeightProps) {
+  const table = (channel: number) => HEIGHT_LEVELS.map((level) => channelOf(terrain[level], channel).toFixed(3)).join(' ');
+  return (
+    <filter id={id} filterUnits="userSpaceOnUse" x={0} y={0} width={width} height={height} colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation={HEIGHT_BLUR * unit} />
+      <feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  1 0 0 0 0" result="gray" />
+      <feComponentTransfer in="gray" result="bands">
+        <feFuncR type="discrete" tableValues={table(0)} />
+        <feFuncG type="discrete" tableValues={table(1)} />
+        <feFuncB type="discrete" tableValues={table(2)} />
+        <feFuncA type="discrete" tableValues="0 1 1 1" />
+      </feComponentTransfer>
+      <feDiffuseLighting in="gray" surfaceScale={HEIGHT_RELIEF * unit} diffuseConstant={1.18} lightingColor="white" result="light">
+        <feDistantLight azimuth={225} elevation={58} />
+      </feDiffuseLighting>
+      <feComposite in="bands" in2="light" operator="arithmetic" k1={1} k2={0} k3={0} k4={0} />
+    </filter>
+  );
+}
+
 /** Côtes arrondies, liseré le long du rivage et ombre portée : appliqués au terrain seulement. */
 function baseOf(effects: MapEffects): string {
   if (effects.relief > 0) return 'shaded';

@@ -1,12 +1,12 @@
 import { memo, type ReactNode } from 'react';
 import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
-import type { DrawItem, FactionRelationRecord, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
+import type { DrawItem, FactionRelationRecord, HeightStroke, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
 import { centroid, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints, wobbledPoints } from './drawingOps';
 import { stampById } from './stamps';
 import { FOG_FILLS, REGION_COLORS, dashFor, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
 import { Compass, Grid, Legend, ScaleBar } from './MapOverlays';
-import { GrainFilter, TerrainFilter } from './MapEffects';
+import { GrainFilter, HeightFilter, TerrainFilter } from './MapEffects';
 import { isRevealed } from './fog';
 import { DEFAULT_LAYER_ORDER } from './maps';
 import { colors, darkColors } from '../../design/tokens';
@@ -142,6 +142,7 @@ const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, un
         {solid.map(({ stroke, index }) => (
           <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} />
         ))}
+        {filterId && <HeightLayer items={items} mapId={mapId} wobble={wobble} size={size} />}
       </g>
       {faint.map(({ stroke, index }) => (
         <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} />
@@ -150,6 +151,32 @@ const Terrain = memo(function Terrain({ items, mapId, filterId, wobble, size, un
     </g>
   );
 });
+
+const HEIGHT_RAISE_OPACITY = 0.4;
+const HEIGHT_LOWER_OPACITY = 0.5;
+
+/** Les coups d'altitude s'accumulent sur fond noir ; le filtre en tire le terrain. */
+function HeightLayer({ items, mapId, wobble, size }: { items: DrawItem[]; mapId: string; wobble: number; size: { width: number; height: number } }) {
+  const strokes = items.filter((i): i is HeightStroke => i.kind === 'height');
+  if (strokes.length === 0) return null;
+  return (
+    <g filter={`url(#height-fx-${mapId})`}>
+      <rect width={size.width} height={size.height} fill="black" />
+      {strokes.map((stroke, index) => (
+        <path
+          key={index}
+          d={smoothPath(wobbledPoints(stroke.points.length === 1 ? [stroke.points[0]!, [stroke.points[0]![0] + 0.1, stroke.points[0]![1]]] : stroke.points, wobble))}
+          fill="none"
+          stroke={stroke.mode === 'raise' ? 'white' : 'black'}
+          strokeOpacity={stroke.mode === 'raise' ? HEIGHT_RAISE_OPACITY : HEIGHT_LOWER_OPACITY}
+          strokeWidth={stroke.size}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </g>
+  );
+}
 
 /** Hachures du versant ombré des massifs : le massif moins sa copie décalée vers la lumière. */
 function SlopeShading({ strokes, mapId, wobble, size, unit }: { strokes: { stroke: TerrainItem; index: number }[]; mapId: string; wobble: number; size: { width: number; height: number }; unit: number }) {
@@ -317,6 +344,7 @@ export function MapScene(props: SceneProps) {
       <defs>
         <StampShading ink={palette.ink} />
         {terrainFilter && <TerrainFilter id={terrainFilter} width={map.width} height={map.height} unit={unit} effects={palette.effects} />}
+        {terrainFilter && <HeightFilter id={`height-fx-${map.id}`} width={map.width} height={map.height} unit={unit} terrain={palette.terrain} />}
         {grainFilter && <GrainFilter id={grainFilter} width={map.width} height={map.height} unit={unit} />}
         <mask id={`fog-${map.id}`}>
           <rect width={map.width} height={map.height} fill="white" />

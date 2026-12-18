@@ -49,7 +49,17 @@ export interface FillItem {
   points: Point[];
 }
 
-export type DrawItem = BrushStroke | StampItem | PathItem | LabelItem | FillItem;
+export type SculptMode = 'raise' | 'lower';
+
+/** Coup de pinceau d'altitude : l'altitude s'additionne, et le terrain (mer, plaine, montagne, neige) en découle. */
+export interface HeightStroke {
+  kind: 'height';
+  mode: SculptMode;
+  size: number;
+  points: Point[];
+}
+
+export type DrawItem = BrushStroke | StampItem | PathItem | LabelItem | FillItem | HeightStroke;
 
 /** Dessin d'une carte, en coordonnées d'image (pixels de la carte). */
 export interface Drawing {

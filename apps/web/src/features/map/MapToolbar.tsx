@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
-import type { PathStyle, Terrain } from './drawingTypes';
+import type { PathStyle, SculptMode, Terrain } from './drawingTypes';
 import type { Tool, ToolSettings } from './useMapTools';
 import { STAMPS } from './stamps';
 
 const DRAW: { tool: Tool; icon: IconName }[] = [
   { tool: 'select', icon: 'select' },
   { tool: 'brush', icon: 'brush' },
+  { tool: 'sculpt', icon: 'sculpt' },
   { tool: 'fill', icon: 'fill' },
   { tool: 'eraser', icon: 'eraser' },
   { tool: 'stamp', icon: 'stamp' },
@@ -18,6 +19,7 @@ const DRAW: { tool: Tool; icon: IconName }[] = [
 ];
 const TERRAINS: Terrain[] = ['sea', 'land', 'mountain', 'forest', 'desert', 'snow'];
 const PATHS: PathStyle[] = ['river', 'road', 'trail'];
+const SCULPT_MODES: SculptMode[] = ['raise', 'lower'];
 
 interface Props {
   tool: Tool;
@@ -38,7 +40,7 @@ function ToolOptions({ tool, settings, onSettings }: Pick<Props, 'tool' | 'setti
   const set = (changes: Partial<ToolSettings>) => onSettings({ ...settings, ...changes });
   const lang = i18n.language.startsWith('en') ? 'en' : 'fr';
   const painting = tool === 'brush' || tool === 'fill';
-  const sized = ['brush', 'eraser', 'stamp', 'path', 'fogReveal', 'fogHide'].includes(tool);
+  const sized = ['brush', 'sculpt', 'eraser', 'stamp', 'path', 'fogReveal', 'fogHide'].includes(tool);
   return (
     <div className="map-options">
       {painting && (
@@ -46,6 +48,15 @@ function ToolOptions({ tool, settings, onSettings }: Pick<Props, 'tool' | 'setti
           {TERRAINS.map((terrain) => (
             <button key={terrain} type="button" role="radio" aria-checked={settings.terrain === terrain} className={`choice terrain-swatch terrain-swatch--${terrain}`} onClick={() => set({ terrain })}>
               {t(`map.terrains.${terrain}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {tool === 'sculpt' && (
+        <div className="choices" role="radiogroup" aria-label={t('map.tools.sculpt')}>
+          {SCULPT_MODES.map((mode) => (
+            <button key={mode} type="button" role="radio" aria-checked={settings.sculpt === mode} className="choice" onClick={() => set({ sculpt: mode })}>
+              {t(`map.sculptModes.${mode}`)}
             </button>
           ))}
         </div>

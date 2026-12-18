@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { FogReveal, MapDoc } from '@moonbook/shared';
 import { newId } from '../../lib/id';
-import type { DrawItem, PathStyle, Point, Terrain } from './drawingTypes';
+import type { DrawItem, PathStyle, Point, SculptMode, Terrain } from './drawingTypes';
 import { polylineLength, scatterStamps } from './drawingOps';
 import { addFogReveals } from './maps';
 
-export type Tool = 'pan' | 'select' | 'measure' | 'place' | 'move' | 'brush' | 'fill' | 'eraser' | 'stamp' | 'path' | 'label' | 'region' | 'fogReveal' | 'fogHide' | 'fogPolygon';
-export const DRAW_TOOLS: Tool[] = ['select', 'brush', 'fill', 'eraser', 'stamp', 'path', 'label', 'region'];
-const FREEHAND: Tool[] = ['brush', 'fill', 'eraser', 'path', 'label', 'region', 'fogReveal', 'fogHide', 'fogPolygon'];
+export type Tool = 'pan' | 'select' | 'measure' | 'place' | 'move' | 'brush' | 'fill' | 'eraser' | 'stamp' | 'path' | 'sculpt' | 'label' | 'region' | 'fogReveal' | 'fogHide' | 'fogPolygon';
+export const DRAW_TOOLS: Tool[] = ['select', 'brush', 'sculpt', 'fill', 'eraser', 'stamp', 'path', 'label', 'region'];
+const FREEHAND: Tool[] = ['brush', 'sculpt', 'fill', 'eraser', 'path', 'label', 'region', 'fogReveal', 'fogHide', 'fogPolygon'];
 const MIN_GAP = 4;
 
 export interface ToolSettings {
@@ -16,6 +16,7 @@ export interface ToolSettings {
   opacity: number;
   stamp: string;
   pathStyle: PathStyle;
+  sculpt: SculptMode;
 }
 
 interface Callbacks {
@@ -63,6 +64,9 @@ export function useMapTools(map: MapDoc, tool: Tool, settings: ToolSettings, cal
     switch (tool) {
       case 'brush':
         commit((items) => [...items, { kind: 'brush', terrain: settings.terrain, size, opacity: settings.opacity, points }, ...scatterStamps(settings.terrain, points, size, seed)]);
+        return;
+      case 'sculpt':
+        commit((items) => [...items, { kind: 'height', mode: settings.sculpt, size, points }]);
         return;
       case 'fill':
         if (points.length > 2) commit((items) => [...items, { kind: 'fill', terrain: settings.terrain, opacity: settings.opacity, points }]);

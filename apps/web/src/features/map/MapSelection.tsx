@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button';
-import type { DrawItem, PathStyle, Terrain } from './drawingTypes';
+import type { DrawItem, PathStyle, SculptMode, Terrain } from './drawingTypes';
 
 const TERRAINS: Terrain[] = ['sea', 'land', 'mountain', 'forest', 'desert', 'snow'];
 const PATHS: PathStyle[] = ['river', 'road', 'trail'];
+const SCULPT_MODES: SculptMode[] = ['raise', 'lower'];
 const STAMP_BASE_SIZE = 40;
 
 interface Props {
@@ -67,6 +68,13 @@ function ItemOptions({ item, unit, onChange }: Pick<Props, 'unit' | 'onChange'> 
           <Choices label={t('map.tools.brush')} values={TERRAINS} current={item.terrain} text={(terrain) => t(`map.terrains.${terrain}`)} onPick={(terrain) => onChange({ ...item, terrain }, 'terrain')} />
           <Range label={t('map.tools.size')} min={6} max={160} value={Math.round(item.size / unit)} onChange={(size) => onChange({ ...item, size: size * unit }, 'size')} />
           <Range label={t('map.tools.opacity')} min={0.2} max={1} step={0.1} value={item.opacity} onChange={(opacity) => onChange({ ...item, opacity }, 'opacity')} />
+        </>
+      );
+    case 'height':
+      return (
+        <>
+          <Choices label={t('map.tools.sculpt')} values={SCULPT_MODES} current={item.mode} text={(mode) => t(`map.sculptModes.${mode}`)} onPick={(mode) => onChange({ ...item, mode }, 'mode')} />
+          <Range label={t('map.tools.size')} min={6} max={160} value={Math.round(item.size / unit)} onChange={(size) => onChange({ ...item, size: size * unit }, 'size')} />
         </>
       );
     case 'fill':

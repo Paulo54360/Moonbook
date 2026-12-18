@@ -113,7 +113,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
   const container = useRef<HTMLDivElement>(null);
   const downAt = useRef<Point>([0, 0]);
   const [tool, setTool] = useState<Tool>('pan');
-  const [settings, setSettings] = useState<ToolSettings>({ terrain: 'land', size: 40, opacity: 1, stamp: 'mountain', pathStyle: 'river' });
+  const [settings, setSettings] = useState<ToolSettings>({ terrain: 'land', size: 40, opacity: 1, stamp: 'mountain', pathStyle: 'river', sculpt: 'raise' });
   const [selected, setSelected] = useState<Pin>();
   const [moving, setMoving] = useState<Pin>();
   const [prompt, setPrompt] = useState<Prompt>();

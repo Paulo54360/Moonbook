@@ -33,6 +33,8 @@ function isHit(item: DrawItem, point: Point, tolerance: number): boolean {
       return distanceToPolyline(point, item.points) <= item.size / 2 + tolerance;
     case 'brush':
       return item.terrain !== 'erase' && distanceToPolyline(point, item.points) <= item.size / 2;
+    case 'height':
+      return distanceToPolyline(point, item.points) <= item.size / 2;
     case 'fill':
       return pointInPolygon(point, item.points);
   }
@@ -56,7 +58,7 @@ export function itemBounds(item: DrawItem): Bounds {
     const half = STAMP_HALF * item.scale;
     return { x: item.x - half, y: item.y - half, width: half * 2, height: half * 2 };
   }
-  const pad = item.kind === 'brush' ? item.size / 2 : item.kind === 'path' ? item.width / 2 : item.kind === 'label' ? item.size : 0;
+  const pad = item.kind === 'brush' || item.kind === 'height' ? item.size / 2 : item.kind === 'path' ? item.width / 2 : item.kind === 'label' ? item.size : 0;
   const xs = item.points.map((p) => p[0]);
   const ys = item.points.map((p) => p[1]);
   const x = Math.min(...xs) - pad;

@@ -31,6 +31,7 @@ const PATHS = {
   fill: 'M4 12l7-7 7 7-7 7zM19 15c1 2 2 3 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4z',
   copy: 'M9 9h11v11H9zM5 15V4h11',
   ruler: 'M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2',
+  sculpt: 'M3 19l6-10 4 6 3-4 5 8zM12 3v4M10 5l2-2 2 2',
   eraser: 'M8 20h12M5 16l9-11 6 5-9 11H8z',
   stamp: 'M12 3l8 16H4z',
   path: 'M4 18c4 0 4-12 8-12s4 12 8 12',
