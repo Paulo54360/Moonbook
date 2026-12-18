@@ -11,19 +11,19 @@ const ROWS = 53;
 const DENSITY = (CELL / 50) ** 2;
 const BRUSH = CELL * 1.5;
 const MOUNTAIN_LEVEL = 0.64;
-const SNOW_LEVEL = 0.74;
+const SNOW_LEVEL = 0.79;
 const FOREST_MOISTURE = 0.58;
 
 interface ShapeSettings {
-  seaLevel: number;
+  landShare: number;
   falloff: number;
   frequency: number;
 }
 
 const SHAPES: Record<MapShape, ShapeSettings> = {
-  island: { seaLevel: 0.42, falloff: 1.2, frequency: 3 },
-  continent: { seaLevel: 0.4, falloff: 0.95, frequency: 2.5 },
-  archipelago: { seaLevel: 0.46, falloff: 0.85, frequency: 5 },
+  island: { landShare: 0.2, falloff: 1.2, frequency: 3 },
+  continent: { landShare: 0.38, falloff: 0.95, frequency: 2.5 },
+  archipelago: { landShare: 0.2, falloff: 0.85, frequency: 5 },
 };
 
 function hash(x: number, y: number, seed: number): number {
@@ -49,13 +49,18 @@ function fractalNoise(x: number, y: number, seed: number, frequency: number): nu
   let weight = 0.5;
   let sum = 0;
   let scale = frequency;
-  for (let octave = 0; octave < 4; octave += 1) {
+  for (let octave = 0; octave < 5; octave += 1) {
     total += valueNoise(x * scale, y * scale, seed + octave * 101) * weight;
     sum += weight;
     weight /= 2;
     scale *= 2;
   }
   return total / sum;
+}
+
+/** Déforme les coordonnées avec un bruit lent : les contours deviennent sinueux au lieu de suivre la trame. */
+function warp(u: number, v: number, seed: number): [number, number] {
+  return [u + (valueNoise(u * 4, v * 4, seed + 901) - 0.5) * 0.16, v + (valueNoise(u * 4 + 17, v * 4 + 5, seed + 902) - 0.5) * 0.16];
 }
 
 /** Altitude de chaque case, abaissée vers les bords pour que la terre reste dans la carte. */
@@ -66,10 +71,17 @@ export function heightGrid(seed: number, shape: MapShape): number[][] {
       const u = col / (COLS - 1);
       const v = row / (ROWS - 1);
       const edge = Math.min(1, Math.hypot((u - 0.5) * 2, (v - 0.5) * 2));
-      const noise = fractalNoise(u, v * (ROWS / COLS), seed, frequency);
+      const [wu, wv] = warp(u, v * (ROWS / COLS), seed);
+      const noise = fractalNoise(wu, wv, seed, frequency);
       return Math.max(0, noise - Math.pow(edge, 2) * falloff * 0.5);
     }),
   );
+}
+
+/** Niveau de la mer qui laisse émergée la part voulue de la carte, quelle que soit la graine. */
+export function seaLevelFor(grid: number[][], landShare: number): number {
+  const heights = grid.flat().sort((a, b) => a - b);
+  return heights[Math.floor(heights.length * (1 - landShare))]!;
 }
 
 const center = (col: number, row: number): Point => [col * CELL + CELL / 2, row * CELL + CELL / 2];
@@ -95,7 +107,8 @@ function runsOf(grid: number[][], matches: (col: number, row: number) => boolean
 }
 
 function moistureAt(col: number, row: number, seed: number): number {
-  return fractalNoise(col / COLS, (row / COLS) * 1.0, seed + 7777, 4);
+  const [u, v] = warp(col / COLS, row / COLS, seed + 5);
+  return fractalNoise(u, v, seed + 7777, 8);
 }
 
 function stampAt(stamp: string, col: number, row: number, random: () => number, scale: number): StampItem {
@@ -119,19 +132,20 @@ function reliefStamps(grid: number[][], sea: number, seed: number): StampItem[] 
 }
 
 /** Descend de case en case vers la plus basse voisine, jusqu'à la mer. */
-function riverFrom(grid: number[][], sea: number, col: number, row: number): Point[] | undefined {
+function riverFrom(grid: number[][], sea: number, col: number, row: number, random: () => number): Point[] | undefined {
   const points: Point[] = [center(col, row)];
   const seen = new Set<string>([`${col},${row}`]);
   for (let step = 0; step < COLS * 2; step += 1) {
     const neighbours = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]
       .map(([dc, dr]) => [col + dc!, row + dr!] as const)
       .filter(([c, r]) => c >= 0 && r >= 0 && c < COLS && r < ROWS && !seen.has(`${c},${r}`));
-    const lowest = neighbours.reduce<readonly [number, number] | undefined>((best, cell) => (!best || grid[cell[1]]![cell[0]]! < grid[best[1]]![best[0]]! ? cell : best), undefined);
+    const score = (cell: readonly [number, number]) => grid[cell[1]]![cell[0]]! + random() * 0.012;
+    const lowest = neighbours.reduce<readonly [number, number] | undefined>((best, cell) => (!best || score(cell) < score(best) ? cell : best), undefined);
     if (!lowest) return undefined;
     [col, row] = lowest;
     seen.add(`${col},${row}`);
     points.push(center(col, row));
-    if (grid[row]![col]! < sea) return points.length > 6 ? points : undefined;
+    if (grid[row]![col]! < sea) return points.length > 8 ? points.filter((_, i) => i % 2 === 0 || i === points.length - 1) : undefined;
   }
   return undefined;
 }
@@ -143,7 +157,7 @@ function rivers(grid: number[][], sea: number, seed: number): PathItem[] {
   const result: PathItem[] = [];
   for (let attempt = 0; attempt < 12 && result.length < 3 && sources.length > 0; attempt += 1) {
     const [col, row] = sources[Math.floor(random() * sources.length)]!;
-    const points = riverFrom(grid, sea, col, row);
+    const points = riverFrom(grid, sea, col, row, random);
     if (points) result.push({ kind: 'path', id: newId(), style: 'river', width: 5, points, seed: Math.floor(random() * 1e6) });
   }
   return result;
@@ -171,8 +185,8 @@ function towns(grid: number[][], sea: number, seed: number): StampItem[] {
 
 /** Carte entière à partir d'un simple nombre : la même graine donne toujours la même carte. */
 export function generateMap(seed: number, shape: MapShape): DrawItem[] {
-  const sea = SHAPES[shape].seaLevel;
   const grid = heightGrid(seed, shape);
+  const sea = seaLevelFor(grid, SHAPES[shape].landShare);
   const isLand = (col: number, row: number) => grid[row]![col]! >= sea;
   return [
     ...runsOf(grid, isLand, 'land'),
