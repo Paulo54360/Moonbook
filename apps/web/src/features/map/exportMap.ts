@@ -7,11 +7,13 @@ import { contentArea, type Bounds } from './selection';
 import cormorantItalic from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2?url';
 import cormorant from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
 import poiret from '@fontsource/poiret-one/files/poiret-one-latin-400-normal.woff2?url';
+import uncial from '@fontsource/uncial-antiqua/files/uncial-antiqua-latin-400-normal.woff2?url';
 
 const EMBEDDED_FONTS = [
   { family: 'Cormorant Garamond', style: 'normal', url: cormorant },
   { family: 'Cormorant Garamond', style: 'italic', url: cormorantItalic },
   { family: 'Poiret One', style: 'normal', url: poiret },
+  { family: 'Uncial Antiqua', style: 'normal', url: uncial },
 ];
 
 /** Une image SVG ne charge pas les polices de la page : on les embarque pour un export fidèle à l'écran. */

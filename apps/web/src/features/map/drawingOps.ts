@@ -74,6 +74,12 @@ function polygonArea(points: Point[]): number {
   return Math.abs(twice) / 2;
 }
 
+/** Décalages (en unités de symbole) des symboles qui forment un massif ; même identifiant, même massif. */
+export function clusterOffsets(id: string, count: number): { dx: number; dy: number; scale: number }[] {
+  const random = seeded([...id].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7));
+  return Array.from({ length: count }, () => ({ dx: (random() - 0.5) * 56, dy: (random() - 0.5) * 36, scale: 0.55 + random() * 0.35 })).sort((a, b) => a.dy - b.dy);
+}
+
 const WOBBLE_STEP = 24;
 
 /** Champ de déformation lisse et déterministe : deux points voisins sont décalés presque pareil. */

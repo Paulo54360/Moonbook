@@ -1,4 +1,5 @@
 // Polices servies depuis l'application (aucun service de polices externe).
+import '@fontsource/uncial-antiqua/400.css';
 import '@fontsource/spectral/300.css';
 import '@fontsource/spectral/300-italic.css';
 import '@fontsource/spectral/400.css';

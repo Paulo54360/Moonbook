@@ -312,6 +312,9 @@ importers:
       '@fontsource/spectral':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/uncial-antiqua':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@hocuspocus/provider':
         specifier: 4.11.0
         version: 4.11.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
@@ -1368,6 +1371,9 @@ packages:
 
   '@fontsource/spectral@5.3.1':
     resolution: {integrity: sha512-WPB3I9NPvcM3JtgF7n06qC5G1xjC7DzeWHjVNSiTLZcgiO40ukGPupVPAerTYYTEM6/lPpKSD+8ate4TKsJHNw==}
+
+  '@fontsource/uncial-antiqua@5.3.1':
+    resolution: {integrity: sha512-qEB8rox0diVqAHkH3wjWx13CHdXQiRlsCHnY0N4pYwuo9SyWhtPNzsLH3nz2gvt/gc+t/m60ivWxQQaVAaJtbg==}
 
   '@grpc/grpc-js@1.14.7':
     resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
@@ -6362,6 +6368,8 @@ snapshots:
   '@fontsource/poiret-one@5.3.1': {}
 
   '@fontsource/spectral@5.3.1': {}
+
+  '@fontsource/uncial-antiqua@5.3.1': {}
 
   '@grpc/grpc-js@1.14.7':
     dependencies:

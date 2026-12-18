@@ -24,6 +24,8 @@ export interface MapEffects {
   relief: number;
   /** Opacité des traits d'eau parallèles aux côtes, 0 = aucun. */
   rings: number;
+  /** Nombre de symboles de relief dessinés pour chaque montagne posée : 1 = un seul. */
+  cluster: number;
   /** Opacité des taches de vieillissement (eau, rousseurs) sur toute la carte, 0 = aucune. */
   stains: number;
   /** Opacité des hachures d'encre qui bordent les côtes côté mer, 0 = aucune. */
@@ -31,6 +33,10 @@ export interface MapEffects {
 }
 
 export interface MapPalette {
+  /** Remplissage des symboles de relief quand ils sont groupés en massifs denses. */
+  glyph?: string;
+  /** Police des noms de lieux, à la place de l'italique par défaut. */
+  labelFont?: string;
   terrain: Record<Terrain, string>;
   /** Encre des traits et des textes ; le halo la sépare du fond, quelle que soit la terre dessous. */
   ink: string;
@@ -52,7 +58,7 @@ const night: MapPalette = {
     trail: { color: '#f2d27a', dash: '0.1 2.2', widthFactor: 1, cap: 'round' },
     border: { color: '#ff7f5c', dash: '5 2 1 2', widthFactor: 0.8, cap: 'butt' },
   },
-  effects: { smooth: 4, shoreColor: '#9fc0bb', shoreOpacity: 0.35, shoreWidth: 5, shadow: 0.45, grain: 0, texture: 0.5, relief: 0.5, rings: 0, wobble: 14, stains: 0, hatch: 0 },
+  effects: { smooth: 4, shoreColor: '#9fc0bb', shoreOpacity: 0.35, shoreWidth: 5, shadow: 0.45, grain: 0, texture: 0.5, relief: 0.5, rings: 0, wobble: 14, stains: 0, hatch: 0, cluster: 1 },
 };
 
 /** Parchemin : mer bleu-vert, terres crème, encre brune. */
@@ -67,7 +73,7 @@ const parchment: MapPalette = {
     trail: { color: '#7a5a35', dash: '0.1 2.2', widthFactor: 1, cap: 'round' },
     border: { color: '#a8321a', dash: '5 2 1 2', widthFactor: 0.8, cap: 'butt' },
   },
-  effects: { smooth: 4, shoreColor: '#f6efdc', shoreOpacity: 0.8, shoreWidth: 6, shadow: 0.3, grain: 0.12, texture: 0.7, relief: 0.4, rings: 0.35, wobble: 16, stains: 0, hatch: 0 },
+  effects: { smooth: 4, shoreColor: '#f6efdc', shoreOpacity: 0.8, shoreWidth: 6, shadow: 0.3, grain: 0.12, texture: 0.7, relief: 0.4, rings: 0.35, wobble: 16, stains: 0, hatch: 0, cluster: 1 },
 };
 
 /** Carte ancienne : papier vieilli, côtes tracées à l'encre. */
@@ -82,22 +88,24 @@ const ancient: MapPalette = {
     trail: { color: '#6e4f2c', dash: '0.1 2.2', widthFactor: 1, cap: 'round' },
     border: { color: '#8a2316', dash: '5 2 1 2', widthFactor: 0.8, cap: 'butt' },
   },
-  effects: { smooth: 3.5, shoreColor: '#3b2a18', shoreOpacity: 0.75, shoreWidth: 1.6, shadow: 0, grain: 0.22, texture: 0.9, relief: 0.25, rings: 0.4, wobble: 18, stains: 0, hatch: 0 },
+  effects: { smooth: 3.5, shoreColor: '#3b2a18', shoreOpacity: 0.75, shoreWidth: 1.6, shadow: 0, grain: 0.22, texture: 0.9, relief: 0.25, rings: 0.4, wobble: 18, stains: 0, hatch: 0, cluster: 1 },
 };
 
 /** Vieille toile : mer grise tachée, terres ambrées, encre brune et hachures le long des côtes. */
 const weathered: MapPalette = {
   terrain: { sea: '#a7a490', land: '#e2bc85', mountain: '#b88e60', forest: '#b4a35e', desert: '#ebc98f', snow: '#f4ead2' },
+  glyph: '#9c6f43',
+  labelFont: 'Uncial Antiqua, serif',
   ink: '#2e1d10',
   halo: '#ead6ac',
   pin: '#7a2a18',
   paths: {
-    river: { color: '#566b73', widthFactor: 1.1, cap: 'round' },
+    river: { color: '#34454d', widthFactor: 0.75, cap: 'round' },
     road: { color: '#4a2f18', widthFactor: 0.9, cap: 'round' },
     trail: { color: '#5a3b20', dash: '0.1 2.2', widthFactor: 1, cap: 'round' },
     border: { color: '#7a2a12', dash: '5 2 1 2', widthFactor: 0.8, cap: 'butt' },
   },
-  effects: { smooth: 3, shoreColor: '#2e1d10', shoreOpacity: 0.85, shoreWidth: 1.4, shadow: 0.25, grain: 0.18, texture: 0.9, relief: 0.3, rings: 0, wobble: 12, stains: 0.6, hatch: 0.6 },
+  effects: { smooth: 3, shoreColor: '#2e1d10', shoreOpacity: 0.85, shoreWidth: 1.4, shadow: 0.25, grain: 0.18, texture: 0.9, relief: 0.3, rings: 0, wobble: 12, stains: 0.6, hatch: 0.75, cluster: 5 },
 };
 
 export const MAP_STYLES: Record<MapStyle, MapPalette> = { night, parchment, ancient, weathered };

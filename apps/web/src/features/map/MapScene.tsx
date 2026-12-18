@@ -1,7 +1,7 @@
 import { memo, useMemo, type ReactNode } from 'react';
 import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, HeightStroke, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
-import { centroid, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints, wobbledPoints } from './drawingOps';
+import { centroid, clusterOffsets, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints, wobbledPoints } from './drawingOps';
 import { stampById } from './stamps';
 import { FOG_FILLS, REGION_COLORS, dashFor, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
@@ -42,6 +42,7 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
   const palette = usePalette();
   const def = stampById(item.stamp);
   if (!def) return null;
+  if (palette.effects.cluster > 1 && def.category === 'relief') return <RangeGlyphs item={item} path={def.path} count={palette.effects.cluster} hatched={def.id !== 'hill'} />;
   return (
     <g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation}) scale(${item.scale}) translate(-20 -20)`} data-stamp={item.id}>
       <path d={def.path} fill={palette.terrain.land} stroke={palette.ink} strokeWidth={1.4 / Math.max(item.scale, 0.3)} strokeLinejoin="round" strokeLinecap="round" />
@@ -49,6 +50,22 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
     </g>
   );
 });
+
+/** Un massif : plusieurs symboles serrés, bruns, d'encre fine, à la façon des cartes gravées. */
+function RangeGlyphs({ item, path, count, hatched }: { item: StampItem; path: string; count: number; hatched: boolean }) {
+  const palette = usePalette();
+  const offsets = useMemo(() => clusterOffsets(item.id, count), [item.id, count]);
+  return (
+    <g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation}) scale(${item.scale})`} data-stamp={item.id}>
+      {offsets.map((o, i) => (
+        <g key={i} transform={`translate(${o.dx} ${o.dy}) scale(${o.scale}) translate(-20 -20)`}>
+          <path d={path} fill={palette.glyph ?? palette.terrain.land} stroke={palette.ink} strokeWidth={1.2 / o.scale} strokeLinejoin="round" strokeLinecap="round" />
+          {hatched && <path d={path} fill={`url(#${hatchId(palette.ink)})`} clipPath={`url(#${SHADE_CLIP_ID})`} />}
+        </g>
+      ))}
+    </g>
+  );
+}
 
 const SHADE_CLIP_ID = 'moonbook-stamp-shade';
 const hatchId = (ink: string) => `moonbook-hatch-${ink.replace('#', '')}`;
@@ -115,7 +132,7 @@ const Label = memo(function Label({ item }: { item: LabelItem }) {
   return (
     <g data-label={item.id}>
       <path id={id} d={smoothPath(item.points)} fill="none" stroke="none" />
-      <text fill={palette.ink} stroke={palette.halo} strokeWidth={item.size * 0.18} strokeLinejoin="round" paintOrder="stroke" fontSize={item.size} fontFamily={item.font === 'deco' ? 'Poiret One, sans-serif' : 'Cormorant Garamond, serif'} fontStyle={item.font === 'display' ? 'italic' : undefined} letterSpacing={item.font === 'deco' ? item.size * 0.2 : undefined}>
+      <text fill={palette.ink} stroke={palette.halo} strokeWidth={item.size * 0.18} strokeLinejoin="round" paintOrder="stroke" fontSize={item.size} fontFamily={item.font === 'deco' ? 'Poiret One, sans-serif' : (palette.labelFont ?? 'Cormorant Garamond, serif')} fontStyle={item.font === 'display' && !palette.labelFont ? 'italic' : undefined} letterSpacing={item.font === 'deco' || item.size >= 50 ? item.size * 0.2 : undefined}>
         <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">
           {item.text}
         </textPath>
@@ -183,9 +200,9 @@ function HeightLayer({ items, mapId, wobble, size }: { items: DrawItem[]; mapId:
   );
 }
 
-const COAST_BAND = 18;
+const COAST_BAND = 22;
 const COAST_FADE = 5;
-const COAST_SPACING = 4;
+const COAST_SPACING = 3;
 
 /** Hachures d'encre côté mer : le terrain épaissi moins le terrain lui-même, adouci, rempli de traits fins. */
 function CoastHatch({ strokes, mapId, wobble, size, unit, opacity }: { strokes: { stroke: TerrainItem; index: number }[]; mapId: string; wobble: number; size: Bounds; unit: number; opacity: number }) {
@@ -205,16 +222,14 @@ function CoastHatch({ strokes, mapId, wobble, size, unit, opacity }: { strokes: 
         </pattern>
         <mask id={maskId} maskUnits="userSpaceOnUse" x={size.x} y={size.y} width={size.width} height={size.height}>
           <g filter={`url(#${fadeId})`}>
-            {strokes.map(({ stroke, index }) =>
-              stroke.terrain === 'sea' || stroke.terrain === 'erase' ? (
-                <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="black" />
-              ) : (
-                <g key={index}>
-                  <TerrainPath stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="white" grow={band * 2} />
-                  <TerrainPath stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="black" />
-                </g>
-              ),
-            )}
+            {strokes
+              .filter(({ stroke }) => stroke.terrain !== 'sea' && stroke.terrain !== 'erase')
+              .map(({ stroke, index }) => (
+                <TerrainPath key={`band-${index}`} stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="white" grow={band * 2} />
+              ))}
+            {strokes.map(({ stroke, index }) => (
+              <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} paint="black" />
+            ))}
           </g>
         </mask>
       </defs>

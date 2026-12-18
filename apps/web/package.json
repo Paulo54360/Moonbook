@@ -29,6 +29,7 @@
     "@fontsource/literata": "^5.3.1",
     "@fontsource/poiret-one": "^5.3.1",
     "@fontsource/spectral": "^5.3.1",
+    "@fontsource/uncial-antiqua": "^5.3.1",
     "@hocuspocus/provider": "4.11.0",
     "@moonbook/shared": "workspace:*",
     "@protomaps/basemaps": "^5.7.2",

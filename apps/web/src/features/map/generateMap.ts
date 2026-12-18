@@ -1,6 +1,6 @@
 import { newId } from '../../lib/id';
 import { seeded } from './drawingOps';
-import type { DrawItem, PathItem, Point, StampItem, Terrain } from './drawingTypes';
+import type { DrawItem, LabelItem, PathItem, Point, StampItem, Terrain } from './drawingTypes';
 
 export type MapShape = 'island' | 'continent' | 'archipelago';
 export const MAP_SHAPES: MapShape[] = ['island', 'continent', 'archipelago'];
@@ -12,7 +12,8 @@ const ROWS = 106;
 const SEA_MARGIN = 6;
 const RAMP_CELLS = 14;
 const DENSITY = (CELL / 50) ** 2;
-const TOWN_SPACING = 300;
+const TOWN_SPACING = 230;
+const MAX_TOWNS = 8;
 const RIVER_SAMPLING = 4;
 const BRUSH = CELL * 1.5;
 const MOUNTAIN_SHARE = 0.14;
@@ -214,7 +215,7 @@ function towns(grid: number[][], { sea, mountain }: Levels, seed: number): Stamp
     }),
   );
   const picked: StampItem[] = [];
-  for (let attempt = 0; attempt < 40 && picked.length < 4 && coast.length > 0; attempt += 1) {
+  for (let attempt = 0; attempt < 40 && picked.length < MAX_TOWNS && coast.length > 0; attempt += 1) {
     const [col, row] = coast[Math.floor(random() * coast.length)]!;
     const spot = center(col, row);
     if (picked.some((s) => Math.hypot(s.x - spot[0], s.y - spot[1]) < TOWN_SPACING)) continue;
@@ -243,6 +244,51 @@ function townsWithNames(stamps: StampItem[], seed: number): DrawItem[] {
   ]);
 }
 
+const SEA_NAME_SIZE = 64;
+const RANGE_NAME_SIZE = 44;
+const SEA_SEARCH_RADIUS = 30;
+const SEA_CANDIDATES = 160;
+
+const withArticle = (prefix: string, name: string) => `${prefix}${/^[AEIOUÈ]/i.test(name) ? 'd’' : 'de '}${name}`;
+
+function landDistance(grid: number[][], sea: number, col: number, row: number): number {
+  for (let ring = 1; ring <= SEA_SEARCH_RADIUS; ring += 1) {
+    for (let dr = -ring; dr <= ring; dr += 1) {
+      for (let dc = -ring; dc <= ring; dc += 1) {
+        if (Math.max(Math.abs(dr), Math.abs(dc)) === ring && (grid[row + dr]?.[col + dc] ?? 0) >= sea) return ring;
+      }
+    }
+  }
+  return SEA_SEARCH_RADIUS;
+}
+
+/** Noms des grands ensembles : la mer la plus ouverte et le massif de montagnes. */
+function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number): LabelItem[] {
+  const random = seeded(seed + 307);
+  const labels: LabelItem[] = [];
+  const peaks: [number, number][] = [];
+  grid.forEach((cells, row) => cells.forEach((height, col) => height >= mountain && peaks.push([col, row])));
+  if (peaks.length > 12) {
+    const col = peaks.reduce((sum, p) => sum + p[0], 0) / peaks.length;
+    const bottom = Math.max(...peaks.map((p) => p[1]));
+    const [x, y] = center(col, bottom + 2);
+    labels.push({ kind: 'label', id: newId(), text: withArticle('Monts ', placeName(random)), points: [[x - 140, y], [x + 140, y]], size: RANGE_NAME_SIZE, font: 'display' });
+  }
+  let best: { col: number; row: number; distance: number } | undefined;
+  for (let i = 0; i < SEA_CANDIDATES; i += 1) {
+    const col = 20 + Math.floor(random() * (COLS - 80));
+    const row = 8 + Math.floor(random() * (ROWS - 16));
+    if (grid[row]![col]! >= sea) continue;
+    const distance = landDistance(grid, sea, col, row);
+    if (!best || distance > best.distance) best = { col, row, distance };
+  }
+  if (best) {
+    const [x, y] = center(best.col, best.row);
+    labels.push({ kind: 'label', id: newId(), text: withArticle('Mer ', placeName(random)), points: [[x - 260, y], [x + 260, y]], size: SEA_NAME_SIZE, font: 'display' });
+  }
+  return labels;
+}
+
 /** Carte entière à partir d'un simple nombre : la même graine donne toujours la même carte. */
 export function generateMap(seed: number, shape: MapShape): DrawItem[] {
   const grid = heightGrid(seed, shape);
@@ -262,5 +308,6 @@ export function generateMap(seed: number, shape: MapShape): DrawItem[] {
     ...rivers(grid, levels, seed),
     ...reliefStamps(grid, levels, seed),
     ...townsWithNames(towns(grid, levels, seed), seed),
+    ...regionNames(grid, levels, seed),
   ];
 }
