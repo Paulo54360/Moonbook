@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import type { MapDoc, MapGroup, Pin, Sheet } from '@moonbook/shared';
 import type { DrawItem, FactionRelationRecord, LabelItem, PathItem, Region, StampItem } from './drawingTypes';
-import { centroid, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints } from './drawingOps';
+import { centroid, naturalPath, naturalPoints, riverSegments, smoothPath, smoothPoints, wobbledPoints } from './drawingOps';
 import { stampById } from './stamps';
 import { FOG_FILLS, REGION_COLORS, paletteOf } from './mapPalette';
 import { PaletteContext, usePalette } from './paletteContext';
@@ -66,6 +66,8 @@ function StampShading({ ink }: { ink: string }) {
   );
 }
 
+/** Part de l'irrégularité de palette appliquée aux tracés (le reste vient du lissage du filtre). */
+const WOBBLE_SHARE = 0.3;
 const RIVER_PARTS = 8;
 const RIVER_SAMPLES = 5;
 const RIVER_MIN_WIDTH = 0.4;
@@ -110,17 +112,17 @@ const Label = memo(function Label({ item }: { item: LabelItem }) {
 
 type TerrainItem = Extract<DrawItem, { kind: 'brush' | 'fill' }>;
 
-function TerrainPath({ stroke, mapId, index }: { stroke: TerrainItem; mapId: string; index: number }) {
+function TerrainPath({ stroke, mapId, index, wobble }: { stroke: TerrainItem; mapId: string; index: number; wobble: number }) {
   const { terrain } = usePalette();
   const key = `${mapId}-${index}`;
-  if (stroke.kind === 'fill') return <path key={key} d={`${smoothPath(stroke.points)} Z`} fill={terrain[stroke.terrain]} fillOpacity={stroke.opacity} />;
-  const d = smoothPath(stroke.points.length === 1 ? [stroke.points[0]!, [stroke.points[0]![0] + 0.1, stroke.points[0]![1]]] : stroke.points);
+  if (stroke.kind === 'fill') return <path key={key} d={`${smoothPath(wobbledPoints(stroke.points, wobble))} Z`} fill={terrain[stroke.terrain]} fillOpacity={stroke.opacity} />;
+  const d = smoothPath(wobbledPoints(stroke.points.length === 1 ? [stroke.points[0]!, [stroke.points[0]![0] + 0.1, stroke.points[0]![1]]] : stroke.points, wobble));
   const color = stroke.terrain === 'erase' ? terrain.sea : terrain[stroke.terrain];
   return <path key={key} d={d} fill="none" stroke={color} strokeOpacity={stroke.opacity} strokeWidth={stroke.size} strokeLinecap="round" strokeLinejoin="round" />;
 }
 
 /** Avec `filterId`, les traits opaques reçoivent les effets ; les traits translucides restent au-dessus, intacts. */
-const Terrain = memo(function Terrain({ items, mapId, filterId }: { items: DrawItem[]; mapId: string; filterId?: string }) {
+const Terrain = memo(function Terrain({ items, mapId, filterId, wobble }: { items: DrawItem[]; mapId: string; filterId?: string; wobble: number }) {
   const strokes = items.filter((i): i is TerrainItem => i.kind === 'brush' || i.kind === 'fill').map((stroke, index) => ({ stroke, index }));
   const solid = filterId ? strokes.filter(({ stroke }) => stroke.opacity === 1) : strokes;
   const faint = filterId ? strokes.filter(({ stroke }) => stroke.opacity !== 1) : [];
@@ -128,11 +130,11 @@ const Terrain = memo(function Terrain({ items, mapId, filterId }: { items: DrawI
     <g>
       <g filter={filterId ? `url(#${filterId})` : undefined}>
         {solid.map(({ stroke, index }) => (
-          <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} />
+          <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} />
         ))}
       </g>
       {faint.map(({ stroke, index }) => (
-        <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} />
+        <TerrainPath key={index} stroke={stroke} mapId={mapId} index={index} wobble={wobble} />
       ))}
     </g>
   );
@@ -258,7 +260,7 @@ export function MapScene(props: SceneProps) {
   const order = map.layerOrder ?? DEFAULT_LAYER_ORDER;
 
   const layers: Record<MapGroup, ReactNode> = {
-    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} />,
+    terrain: <Terrain key="terrain" items={items} mapId={map.id} filterId={terrainFilter} wobble={styled ? palette.effects.wobble * unit * WOBBLE_SHARE : 0} />,
     stamps: <StampLayer key="stamps" items={items} />,
     routes: <RouteLayer key="routes" items={items} />,
     regions: <Regions key="regions" regions={props.regions} factions={props.factions} showLabels={showLabels} />,

@@ -29,9 +29,15 @@ describe('génération de carte', () => {
     }
   });
 
-  it('les fleuves finissent dans la mer', () => {
-    const rivers = generateMap(5, 'continent').filter((i) => i.kind === 'path');
-    for (const river of rivers) expect(river.points.length).toBeGreaterThan(6);
+  it('les fleuves ne repassent pas sur eux-mêmes', () => {
+    for (const seed of [5, 9, 21, 33]) {
+      for (const river of generateMap(seed, 'archipelago').filter((i) => i.kind === 'path')) {
+        const pts = river.points;
+        expect(pts.length).toBeGreaterThan(4);
+        const closest = Math.min(...pts.flatMap((a, i) => pts.slice(i + 6).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))));
+        expect(closest).toBeGreaterThan(15);
+      }
+    }
   });
 
   it('garde une part de terre stable quelle que soit la graine', () => {

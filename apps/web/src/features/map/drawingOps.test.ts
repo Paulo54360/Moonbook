@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from './drawingTypes';
-import { riverSegments, smoothPoints } from './drawingOps';
+import { riverSegments, smoothPoints, wobbledPoints } from './drawingOps';
 
 const line = (count: number): Point[] => Array.from({ length: count }, (_, i) => [i * 10, 0]);
 
@@ -28,5 +28,24 @@ describe('courbe échantillonnée', () => {
     expect(sampled[0]).toEqual([0, 0]);
     expect(sampled[4]![0]).toBeCloseTo(10);
     expect(sampled.at(-1)![0]).toBeCloseTo(30);
+  });
+});
+
+describe('contour irrégulier', () => {
+  const stroke: Point[] = [[0, 0], [300, 0]];
+
+  it('ne change rien sans amplitude', () => {
+    expect(wobbledPoints(stroke, 0)).toBe(stroke);
+  });
+
+  it('est déterministe et reste dans l’amplitude', () => {
+    const first = wobbledPoints(stroke, 10);
+    expect(wobbledPoints(stroke, 10)).toEqual(first);
+    expect(first.length).toBeGreaterThan(stroke.length);
+    first.forEach(([x, y], i) => {
+      const ideal = (i / (first.length - 1)) * 300;
+      expect(Math.abs(x - ideal)).toBeLessThanOrEqual(10.01);
+      expect(Math.abs(y)).toBeLessThanOrEqual(10.01);
+    });
   });
 });

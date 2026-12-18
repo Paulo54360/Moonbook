@@ -58,6 +58,28 @@ export function smoothPoints(points: Point[], perSegment: number): Point[] {
   return sampled;
 }
 
+const WOBBLE_STEP = 24;
+
+/** Champ de déformation lisse et déterministe : deux points voisins sont décalés presque pareil. */
+function wobbleAt([x, y]: Point, amplitude: number): Point {
+  const dx = Math.sin(x * 0.013 + y * 0.021) + Math.sin(x * 0.007 - y * 0.019 + 1.7);
+  const dy = Math.sin(x * 0.017 - y * 0.011 + 0.6) + Math.sin(x * 0.009 + y * 0.023 + 2.9);
+  return [x + (dx * amplitude) / 2, y + (dy * amplitude) / 2];
+}
+
+/** Rend un contour irrégulier : le tracé est échantillonné puis déformé par le champ, une fois pour toutes. */
+export function wobbledPoints(points: Point[], amplitude: number): Point[] {
+  if (amplitude <= 0) return points;
+  const dense: Point[] = [points[0]!];
+  for (let i = 1; i < points.length; i += 1) {
+    const [ax, ay] = points[i - 1]!;
+    const [bx, by] = points[i]!;
+    const steps = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / WOBBLE_STEP));
+    for (let s = 1; s <= steps; s += 1) dense.push([ax + ((bx - ax) * s) / steps, ay + ((by - ay) * s) / steps]);
+  }
+  return dense.map((point) => wobbleAt(point, amplitude));
+}
+
 /** Découpe un fleuve en tronçons qui se recouvrent d'un point ; `progress` va de 0 (source) à 1 (embouchure). */
 export function riverSegments(points: Point[], parts: number): { points: Point[]; progress: number }[] {
   const size = Math.ceil((points.length - 1) / parts);

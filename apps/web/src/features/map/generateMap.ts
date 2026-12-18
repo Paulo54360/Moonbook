@@ -19,6 +19,7 @@ const MOUNTAIN_SHARE = 0.14;
 const SNOW_SHARE = 0.04;
 const RIVER_MOMENTUM = 0.006;
 const MAX_RIVER_DETOUR = 2;
+const SELF_CROSS_GAP = 14;
 const FOREST_MOISTURE = 0.58;
 
 interface ShapeSettings {
@@ -156,7 +157,12 @@ function reliefStamps(grid: number[][], { sea, mountain }: Levels, seed: number)
 function isDirect(points: Point[]): boolean {
   const [first, last] = [points[0]!, points[points.length - 1]!];
   const straight = Math.hypot(last[0] - first[0], last[1] - first[1]);
-  return points.length > 16 && points.length * CELL < straight * MAX_RIVER_DETOUR;
+  return points.length > 16 && points.length * CELL < straight * MAX_RIVER_DETOUR && !crossesItself(points);
+}
+
+/** Vrai si le fleuve repasse tout près d'un point déjà tracé bien plus tôt. */
+function crossesItself(points: Point[]): boolean {
+  return points.some((a, i) => points.slice(i + SELF_CROSS_GAP).some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < CELL * 2.5));
 }
 
 /** Descend de case en case vers la plus basse voisine, jusqu'à la mer. */
