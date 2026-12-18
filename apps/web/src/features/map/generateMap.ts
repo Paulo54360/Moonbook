@@ -346,6 +346,82 @@ function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number):
   return labels;
 }
 
+const LAKE_SPACING = 22;
+const LAKE_MIN_SEA_DISTANCE = 5;
+const ISLET_SPACING = 14;
+const ISLET_MIN_DISTANCE = 5;
+const ISLET_MAX_DISTANCE = 14;
+const LAKE_NAME_SIZE = 30;
+
+function seaDistance(grid: number[][], sea: number, col: number, row: number, limit: number): number {
+  for (let ring = 1; ring <= limit; ring += 1) {
+    for (let dr = -ring; dr <= ring; dr += 1) {
+      for (let dc = -ring; dc <= ring; dc += 1) {
+        if (Math.max(Math.abs(dr), Math.abs(dc)) === ring && (grid[row + dr]?.[col + dc] ?? 0) < sea) return ring;
+      }
+    }
+  }
+  return limit;
+}
+
+/** Applique une bosse (îlot) ou un creux (lac) elliptique et irrégulier autour d'une case. */
+function shapeBlob(grid: number[][], col: number, row: number, radius: number, random: () => number, apply: (height: number, closeness: number) => number): void {
+  const aspect = 0.6 + random() * 0.8;
+  const angle = random() * Math.PI;
+  const phase = random() * Math.PI * 2;
+  const reach = Math.ceil(radius * 1.6);
+  for (let dr = -reach; dr <= reach; dr += 1) {
+    for (let dc = -reach; dc <= reach; dc += 1) {
+      const u = dc * Math.cos(angle) + dr * Math.sin(angle);
+      const v = (-dc * Math.sin(angle) + dr * Math.cos(angle)) / aspect;
+      const theta = Math.atan2(v, u);
+      const limit = radius * (0.8 + 0.25 * Math.sin(3 * theta + phase) + 0.1 * Math.sin(5 * theta));
+      const closeness = 1 - Math.hypot(u, v) / limit;
+      const cell = grid[row + dr];
+      if (closeness > 0 && cell && cell[col + dc] !== undefined) cell[col + dc] = apply(cell[col + dc]!, closeness);
+    }
+  }
+}
+
+/** Des lacs à l'intérieur des terres et des îlots au large : sans eux, la terre n'est qu'une seule masse. Renvoie le centre des lacs. */
+function addWaterFeatures(grid: number[][], { sea, mountain }: Levels, seed: number, shape: MapShape): Point[] {
+  const random = seeded(seed + 509);
+  const lakes: Point[] = [];
+  const lakeCount = shape === 'archipelago' ? 1 : 2 + Math.floor(random() * 2);
+  for (let attempt = 0; attempt < 200 && lakes.length < lakeCount; attempt += 1) {
+    const col = 12 + Math.floor(random() * (COLS - 24));
+    const row = 10 + Math.floor(random() * (ROWS - 20));
+    const height = grid[row]![col]!;
+    if (height < sea + 0.06 || height >= mountain) continue;
+    if (seaDistance(grid, sea, col, row, LAKE_MIN_SEA_DISTANCE + 2) < LAKE_MIN_SEA_DISTANCE) continue;
+    const spot = center(col, row);
+    if (lakes.some(([x, y]) => Math.hypot(x - spot[0], y - spot[1]) < LAKE_SPACING * CELL)) continue;
+    shapeBlob(grid, col, row, 2.5 + random() * 2, random, (value, closeness) => Math.min(value, sea - 0.01 - closeness * 0.05));
+    lakes.push(spot);
+  }
+  const islets: Point[] = [];
+  const isletCount = shape === 'archipelago' ? 2 : 4 + Math.floor(random() * 3);
+  for (let attempt = 0; attempt < 300 && islets.length < isletCount; attempt += 1) {
+    const col = SEA_MARGIN + 3 + Math.floor(random() * (COLS - 2 * (SEA_MARGIN + 3)));
+    const row = SEA_MARGIN + 3 + Math.floor(random() * (ROWS - 2 * (SEA_MARGIN + 3)));
+    if (grid[row]![col]! >= sea) continue;
+    const away = landDistance(grid, sea, col, row);
+    if (away < ISLET_MIN_DISTANCE || away > ISLET_MAX_DISTANCE) continue;
+    if (islets.some(([ic, ir]) => Math.hypot(ic - col, ir - row) < ISLET_SPACING)) continue;
+    shapeBlob(grid, col, row, 1.6 + random() * 2.6, random, (value, closeness) => Math.max(value, sea + 0.04 + closeness * 0.1));
+    islets.push([col, row]);
+  }
+  return lakes;
+}
+
+function lakeNames(lakes: Point[], seed: number): LabelItem[] {
+  const random = seeded(seed + 613);
+  return lakes.slice(0, 1).map(([x, y]) => {
+    const text = withArticle('Lac ', placeName(random));
+    return { kind: 'label' as const, id: newId(), text, points: labelLine(x, y, text, LAKE_NAME_SIZE), size: LAKE_NAME_SIZE, font: 'display' as const };
+  });
+}
+
 /** Carte entière à partir d'un simple nombre : la même graine donne toujours la même carte. */
 export function generateMap(seed: number, shape: MapShape): DrawItem[] {
   const grid = heightGrid(seed, shape);
@@ -355,6 +431,7 @@ export function generateMap(seed: number, shape: MapShape): DrawItem[] {
     mountain: seaLevelFor(grid, landShare * MOUNTAIN_SHARE),
     snow: seaLevelFor(grid, landShare * SNOW_SHARE),
   };
+  const lakes = addWaterFeatures(grid, levels, seed, shape);
   const townStamps = towns(grid, levels, seed);
   const isLand = (col: number, row: number) => grid[row]![col]! >= levels.sea;
   const height = (col: number, row: number) => grid[row]![col]!;
@@ -368,5 +445,6 @@ export function generateMap(seed: number, shape: MapShape): DrawItem[] {
     ...townsWithNames(townStamps, seed),
     ...hamlets(grid, levels, seed, townStamps),
     ...regionNames(grid, levels, seed),
+    ...lakeNames(lakes, seed),
   ];
 }
