@@ -58,6 +58,22 @@ export function smoothPoints(points: Point[], perSegment: number): Point[] {
   return sampled;
 }
 
+/** Un tracé qui revient près de son départ enferme une zone : le pinceau la remplit alors. */
+export function isClosedLoop(points: Point[], brushSize: number): boolean {
+  if (points.length < 8) return false;
+  const [first, last] = [points[0]!, points[points.length - 1]!];
+  const closeEnough = Math.hypot(first[0] - last[0], first[1] - last[1]) <= Math.max(brushSize * 1.5, 30);
+  return closeEnough && polygonArea(points) > brushSize * brushSize * 4;
+}
+
+function polygonArea(points: Point[]): number {
+  const twice = points.reduce((sum, [x, y], i) => {
+    const [nx, ny] = points[(i + 1) % points.length]!;
+    return sum + (x * ny - nx * y);
+  }, 0);
+  return Math.abs(twice) / 2;
+}
+
 const WOBBLE_STEP = 24;
 
 /** Champ de déformation lisse et déterministe : deux points voisins sont décalés presque pareil. */

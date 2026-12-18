@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from './drawingTypes';
-import { riverSegments, smoothPoints, wobbledPoints } from './drawingOps';
+import { isClosedLoop, riverSegments, smoothPoints, wobbledPoints } from './drawingOps';
 
 const line = (count: number): Point[] => Array.from({ length: count }, (_, i) => [i * 10, 0]);
 
@@ -47,5 +47,23 @@ describe('contour irrégulier', () => {
       expect(Math.abs(x - ideal)).toBeLessThanOrEqual(10.01);
       expect(Math.abs(y)).toBeLessThanOrEqual(10.01);
     });
+  });
+});
+
+describe('contour fermé au pinceau', () => {
+  const circle: Point[] = Array.from({ length: 24 }, (_, i) => [200 + 150 * Math.cos((i / 24) * Math.PI * 2), 200 + 150 * Math.sin((i / 24) * Math.PI * 2)]);
+
+  it('reconnaît un tour complet', () => {
+    expect(isClosedLoop([...circle, circle[0]!], 40)).toBe(true);
+  });
+
+  it('ignore un trait ouvert ou trop court', () => {
+    expect(isClosedLoop(circle.slice(0, 12), 40)).toBe(false);
+    expect(isClosedLoop(circle.slice(0, 5), 40)).toBe(false);
+  });
+
+  it('ignore une boucle minuscule', () => {
+    const tiny = circle.map(([x, y]): Point => [x / 20, y / 20]);
+    expect(isClosedLoop([...tiny, tiny[0]!], 40)).toBe(false);
   });
 });

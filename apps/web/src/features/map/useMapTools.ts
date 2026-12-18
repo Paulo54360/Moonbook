@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FogReveal, MapDoc } from '@moonbook/shared';
 import { newId } from '../../lib/id';
 import type { DrawItem, PathStyle, Point, SculptMode, Terrain } from './drawingTypes';
-import { polylineLength, scatterStamps } from './drawingOps';
+import { isClosedLoop, polylineLength, scatterStamps } from './drawingOps';
 import { addFogReveals } from './maps';
 
 export type Tool = 'pan' | 'select' | 'measure' | 'place' | 'move' | 'brush' | 'fill' | 'eraser' | 'stamp' | 'path' | 'sculpt' | 'label' | 'region' | 'fogReveal' | 'fogHide' | 'fogPolygon';
@@ -63,7 +63,12 @@ export function useMapTools(map: MapDoc, tool: Tool, settings: ToolSettings, cal
     const seed = Math.floor(Math.random() * 1e9);
     switch (tool) {
       case 'brush':
-        commit((items) => [...items, { kind: 'brush', terrain: settings.terrain, size, opacity: settings.opacity, points }, ...scatterStamps(settings.terrain, points, size, seed)]);
+        commit((items) => [
+          ...items,
+          ...(isClosedLoop(points, size) ? [{ kind: 'fill' as const, terrain: settings.terrain, opacity: settings.opacity, points }] : []),
+          { kind: 'brush', terrain: settings.terrain, size, opacity: settings.opacity, points },
+          ...scatterStamps(settings.terrain, points, size, seed),
+        ]);
         return;
       case 'sculpt':
         commit((items) => [...items, { kind: 'height', mode: settings.sculpt, size, points }]);

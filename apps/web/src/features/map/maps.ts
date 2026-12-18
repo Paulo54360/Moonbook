@@ -57,7 +57,7 @@ export async function createImageMap(bookId: string, file: File, name: string): 
 }
 
 export async function createDrawnMap(bookId: string, name: string, items: DrawItem[] = []): Promise<MapDoc> {
-  const map = { ...baseMap(bookId, name, 'drawn', DRAWN_SIZE.width, DRAWN_SIZE.height), legend: true };
+  const map = { ...baseMap(bookId, name, 'drawn', DRAWN_SIZE.width, DRAWN_SIZE.height), legend: true, style: 'parchment' as const };
   await db.transaction('rw', db.maps, db.drawings, async () => {
     await db.maps.add(map);
     await db.drawings.add({ mapId: map.id, bookId, items, updatedAt: now() });

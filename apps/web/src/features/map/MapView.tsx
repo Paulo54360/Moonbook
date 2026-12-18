@@ -99,6 +99,8 @@ export function MapView({ bookId, mapId }: { bookId: string; mapId: string }) {
   return <MapEditor key={map.id} map={map} bookId={map.bookId} />;
 }
 
+const TOOL_HINTS: Tool[] = ['brush', 'sculpt', 'fill', 'eraser', 'stamp', 'path', 'label', 'region'];
+
 type Prompt = { kind: 'name'; resolve: (name: string | undefined) => void } | { kind: 'label'; points: Point[] } | { kind: 'region'; points: Point[] };
 
 function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
@@ -163,6 +165,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
     [data, map, moving, askName, settings, drawing, viewport.view.scale],
   );
 
+  const hint = moving ? t('map.moving') : tool === 'place' ? t('map.placing') : TOOL_HINTS.includes(tool) ? t(`map.hints.${tool}`) : undefined;
   const tools = useMapTools(map, moving ? 'move' : tool, settings, {
     commit: drawing.commit,
     onTap: (active, point) => void onTap(active, point),
@@ -344,7 +347,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
                 />
               </g>
             </svg>
-            {(tool === 'place' || moving) && <p className="map-canvas__hint">{moving ? t('map.moving') : t('map.placing')}</p>}
+            {hint && <p className="map-canvas__hint">{hint}</p>}
             <div className="map-canvas__zoom">
               <IconButton label={t('map.zoomIn')} onClick={() => viewport.zoomAt(1.4)}>
                 <Icon name="plus" />
