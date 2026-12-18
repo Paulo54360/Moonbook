@@ -931,6 +931,12 @@
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-soft);
 }
+@media (max-width: 899px) {
+  /* Le bouton rond des notes rapides occupe le coin bas-droit. */
+  .map-canvas__zoom {
+    bottom: calc(var(--space-4) + 64px);
+  }
+}
 .map-pin {
   cursor: pointer;
 }

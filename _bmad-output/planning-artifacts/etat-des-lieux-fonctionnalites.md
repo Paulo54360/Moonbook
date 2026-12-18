@@ -138,6 +138,7 @@ Ce qui gênait, tout traité le 2026-12-18 :
 9. ✅ **Fleuves parallèles** : un fleuve qui en longe un autre est écarté (embouchure exceptée).
 11. ✅ **Rose des vents, échelle et grille** suivent la zone dessinée sur la carte infinie (la grille couvre tout le dessin).
 12. ✅ Vérifiés en recette : thème sombre de l'app avec les styles de carte, écran de 760 px, téléphone de 390 px (carte bien cadrée, légende masquée).
+13. ✅ Sur écran étroit, le zoom remonte au-dessus du bouton rond des notes. **Reste** : un relief sculpté à la main n'a pas les hachures de côte (elles suivent les traits de terrain, pas le relief).
 10. ✅ **Style par défaut** : les cartes générées sont en Vieille toile ; les cartes dessinées à la main restent en Parchemin.
 
 **Exceptions** :
