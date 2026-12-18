@@ -27,6 +27,8 @@ export interface SceneProps {
   transparent?: boolean;
   fogOpacityFactor?: number;
   overlay?: ReactNode;
+  /** Fenêtre visible, en pixels écran : la légende reste alors dans son coin, où que l'on soit sur la carte. */
+  screenView?: { x: number; y: number; scale: number; width: number; height: number };
   onPinSelect?: (pin: Pin) => void;
 }
 
@@ -50,6 +52,17 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
     </g>
   );
 });
+
+function ScreenLegend({ map, items, view }: { map: MapDoc; items: DrawItem[]; view: NonNullable<SceneProps['screenView']> }) {
+  const frame = { ...map, width: view.width - SCREEN_LEGEND_INSET, height: view.height };
+  return (
+    <g transform={`translate(${-view.x / view.scale} ${-view.y / view.scale}) scale(${1 / view.scale})`}>
+      <Legend map={frame} items={items} />
+    </g>
+  );
+}
+
+const SCREEN_LEGEND_INSET = 70;
 
 /** Un massif : plusieurs symboles serrés, bruns, d'encre fine, à la façon des cartes gravées. */
 function RangeGlyphs({ item, count, hatched }: { item: StampItem; count: number; hatched: boolean }) {
@@ -442,8 +455,9 @@ export function MapScene(props: SceneProps) {
         {map.scale && <ScaleBar map={map} />}
         <g transform={`translate(${area.x} ${area.y})`}>
           {map.compass && <Compass map={{ ...map, width: area.width, height: area.height }} />}
-          {map.legend && <Legend map={{ ...map, width: area.width, height: area.height }} items={items} />}
+          {map.legend && !props.screenView && <Legend map={{ ...map, width: area.width, height: area.height }} items={items} />}
         </g>
+        {map.legend && props.screenView && <ScreenLegend map={map} items={items} view={props.screenView} />}
         {props.overlay}
       </g>
     </PaletteContext.Provider>

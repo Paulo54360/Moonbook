@@ -31,6 +31,13 @@ const NO_ITEMS: DrawItem[] = [];
 const HIT_TOLERANCE_PX = 8;
 const DUPLICATE_OFFSET = 30;
 
+const DEFAULT_SCREEN = { width: 1000, height: 600 };
+
+function screenSize(element: HTMLElement | null): { width: number; height: number } {
+  const rect = element?.getBoundingClientRect();
+  return rect && rect.width > 0 ? { width: rect.width, height: rect.height } : DEFAULT_SCREEN;
+}
+
 function SelectionFrame({ item, scale }: { item: DrawItem; scale: number }) {
   const { x, y, width, height } = itemBounds(item);
   const pad = 4 / scale;
@@ -347,6 +354,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
               <g className={viewport.view.animate ? 'map-canvas__layer map-canvas__layer--animate' : 'map-canvas__layer'} transform={`translate(${viewport.view.x} ${viewport.view.y}) scale(${viewport.view.scale})`}>
                 <MapScene
                   {...scene}
+                  screenView={{ ...viewport.view, ...screenSize(container.current) }}
                   baseUrls={baseUrls}
                   selectedPinId={selected?.id}
                   fogOpacityFactor={DRAW_TOOLS.includes(tool) || tool.startsWith('fog') ? 0.55 : undefined}
