@@ -426,6 +426,10 @@
   transform: translate(-50%, -50%);
   width: min(500px, calc(100vw - 32px));
 }
+.dialog-overlay--light {
+  opacity: 0.12;
+}
+.dialog--side,
 .dialog--sheet {
   left: 0;
   right: 0;
@@ -440,6 +444,16 @@
     left: 50%;
     transform: translateX(-50%);
     width: 580px;
+  }
+  .dialog--side {
+    left: auto;
+    right: var(--space-4);
+    top: 190px;
+    bottom: var(--space-4);
+    width: 380px;
+    border-radius: var(--radius-md);
+    border-bottom: 1px solid var(--color-line-strong);
+    max-height: none;
   }
 }
 .dialog__title {

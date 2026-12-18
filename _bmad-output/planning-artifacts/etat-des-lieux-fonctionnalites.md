@@ -128,14 +128,16 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 Ce qui marche : état vide clair (générer en un clic), carte générée belle dès l'arrivée, outils lisibles, pose d'un lieu avec fiche, panneau « Présents ici », territoire vers fiche.
 Ce qui gênait, tout traité le 2026-12-18 :
 1. ✅ **Les noms générés ne sont pas des fiches** → chaque ville générée est maintenant un lieu avec sa fiche (visible dans Fiches > Lieux). « Régénérer » remplace les lieux : une fiche où tu as écrit est gardée, seulement détachée de la carte. Les hameaux restent du décor (pas de fiche, pour ne pas remplir la liste).
-2. ✅ **Mobile** : le titre passe sur sa propre ligne, la légende fixe disparaît sous 600 px (elle reste dans l'export, et dans Calques).
+2. ✅ **Mobile** : le titre passe sur sa propre ligne, la légende fixe disparaît sous 900 px (elle reste dans l'export, et dans Calques).
 3. ✅ **Noms qui se recouvrent** : le générateur réserve la place de chaque nom ; il le décale ou le retire s'il en gêne un autre (test ajouté).
 4. ✅ **Lieu peu visible** : l'épingle est une pastille avec l'icône du lieu, plus un losange.
 5. ✅ **Fenêtre Calques** : le style est en haut, les noms sont collés à leur case, « Largeur de la carte » donne un exemple.
 6. ✅ **Options du Brouillard** : elles flottent sous la barre, la carte ne bouge plus.
-7. 🟡 **Panneau d'un lieu** : inchangé (la partie « Modifier » était déjà repliée) ; reste une fenêtre assez haute.
+7. ✅ **Panneau d'un lieu** : il s'ouvre en volet à droite sur écran large, la carte reste visible derrière ; la présence se saisit en colonne.
 8. ✅ **Pose d'un lieu** : on peut choisir une fiche de lieu existante au lieu d'en créer une.
 9. ✅ **Fleuves parallèles** : un fleuve qui en longe un autre est écarté (embouchure exceptée).
+11. ✅ **Rose des vents, échelle et grille** suivent la zone dessinée sur la carte infinie (la grille couvre tout le dessin).
+12. ✅ Vérifiés en recette : thème sombre de l'app avec les styles de carte, écran de 760 px, téléphone de 390 px (carte bien cadrée, légende masquée).
 10. ✅ **Style par défaut** : les cartes générées sont en Vieille toile ; les cartes dessinées à la main restent en Parchemin.
 
 **Exceptions** :

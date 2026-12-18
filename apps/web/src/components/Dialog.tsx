@@ -10,14 +10,15 @@ interface DialogProps {
   description?: string;
   children?: ReactNode;
   footer?: ReactNode;
-  variant?: 'center' | 'sheet';
+  /** `side` : à droite de l'écran large, pour garder ce qui est derrière visible. */
+  variant?: 'center' | 'sheet' | 'side';
 }
 
 export function Dialog({ open, onOpenChange, title, description, children, footer, variant = 'center' }: DialogProps) {
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="dialog-overlay" />
+        <RadixDialog.Overlay className={variant === 'side' ? 'dialog-overlay dialog-overlay--light' : 'dialog-overlay'} />
         <RadixDialog.Content className={`dialog dialog--${variant}`} aria-describedby={description ? undefined : undefined}>
           <RadixDialog.Title className="dialog__title">{title}</RadixDialog.Title>
           {description ? <RadixDialog.Description className="dialog__description">{description}</RadixDialog.Description> : <RadixDialog.Description className="visually-hidden">{title}</RadixDialog.Description>}

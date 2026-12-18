@@ -965,11 +965,6 @@
   gap: var(--space-2);
   margin: var(--space-3) 0;
 }
-@media (min-width: 600px) {
-  .pin-sheet__presence {
-    grid-template-columns: 1fr 1fr auto;
-  }
-}
 .pin-sheet__more summary {
   cursor: pointer;
   min-height: var(--tap);

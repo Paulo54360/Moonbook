@@ -14,12 +14,13 @@ const LEGEND_MAX_ROWS = 14;
 const unitOf = (map: Pick<MapDoc, 'width' | 'height'>) => Math.max(map.width, map.height) / 1000;
 
 /** Quadrillage : une maille ronde en distance réelle si l'échelle est réglée, sinon 20 mailles. */
-export function Grid({ map }: { map: MapDoc }) {
+export function Grid({ map, area }: { map: MapDoc; area: { x: number; y: number; width: number; height: number } }) {
   const { ink } = usePalette();
   const unit = unitOf(map);
   const step = map.scale ? (niceDistance(map.scale.distance / GRID_DIVISIONS) / map.scale.distance) * map.width : Math.max(map.width, map.height) / GRID_CELLS;
-  const verticals = Array.from({ length: Math.floor(map.width / step) }, (_, i) => `M${(i + 1) * step} 0V${map.height}`);
-  const horizontals = Array.from({ length: Math.floor(map.height / step) }, (_, i) => `M0 ${(i + 1) * step}H${map.width}`);
+  const lines = (from: number, length: number) => Array.from({ length: Math.floor(length / step) + 1 }, (_, i) => (Math.floor(from / step) + 1 + i) * step).filter((at) => at < from + length);
+  const verticals = lines(area.x, area.width).map((x) => `M${x} ${area.y}V${area.y + area.height}`);
+  const horizontals = lines(area.y, area.height).map((y) => `M${area.x} ${y}H${area.x + area.width}`);
   return <path d={[...verticals, ...horizontals].join('')} fill="none" stroke={ink} strokeOpacity={0.22} strokeWidth={unit} pointerEvents="none" data-grid />;
 }
 

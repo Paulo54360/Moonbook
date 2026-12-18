@@ -65,7 +65,7 @@ function ScreenLegend({ map, items, view }: { map: MapDoc; items: DrawItem[]; vi
 
 const SCREEN_LEGEND_INSET = 70;
 /** Sous cette largeur d'écran la légende prendrait trop de place : elle reste dans l'export. */
-const SCREEN_LEGEND_MIN_WIDTH = 600;
+const SCREEN_LEGEND_MIN_WIDTH = 900;
 /** Taille de la légende fixe à l'écran : discrète, quelle que soit la taille de la fenêtre. */
 const SCREEN_LEGEND_UNIT = 0.7;
 
@@ -454,10 +454,14 @@ export function MapScene(props: SceneProps) {
         {!props.transparent && props.baseUrls.imageUrl && !props.baseUrls.tiles.length && <image href={props.baseUrls.imageUrl} width={map.width} height={map.height} preserveAspectRatio="none" />}
         {!props.transparent && props.baseUrls.tiles.map((tile) => <image key={`${tile.x}-${tile.y}`} href={tile.url} x={tile.x} y={tile.y} width={tile.width} height={tile.height} preserveAspectRatio="none" />)}
         {order.filter((group) => !hidden.has(group)).map((group) => layers[group])}
-        {map.grid && <Grid map={map} />}
+        {map.grid && <Grid map={map} area={area} />}
         {grainFilter && <rect x={-SEA_EXTENT} y={-SEA_EXTENT} width={SEA_EXTENT * 2} height={SEA_EXTENT * 2} fill={`url(#${grainFilter})`} opacity={palette.effects.grain} pointerEvents="none" />}
         {fogActive && <rect width={map.width} height={map.height} fill={fog.color} opacity={fog.opacity * (props.fogOpacityFactor ?? 1)} mask={`url(#fog-${map.id})`} pointerEvents="none" />}
-        {map.scale && <ScaleBar map={map} />}
+        {map.scale && (
+          <g transform={`translate(${area.x} ${area.y + area.height - map.height})`}>
+            <ScaleBar map={map} />
+          </g>
+        )}
         <g transform={`translate(${area.x} ${area.y})`}>
           {map.compass && <Compass map={{ ...map, width: area.width, height: area.height }} />}
           {map.legend && !props.screenView && <Legend map={{ ...map, width: area.width, height: area.height }} items={items} />}

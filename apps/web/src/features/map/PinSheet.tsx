@@ -32,7 +32,7 @@ export function PinSheet({ pin, place, characters, maps, onClose, onMove }: PinS
   const otherMaps = maps.filter((m) => m.id !== pin.mapId);
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title={place?.name ?? ''} variant="sheet">
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={place?.name ?? ''} variant="side">
       {place?.description ? <p className="pin-sheet__desc">{place.description}</p> : null}
       {place && <MoodboardGallery sheet={place} />}
 
