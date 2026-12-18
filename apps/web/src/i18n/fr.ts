@@ -402,6 +402,8 @@ export const fr = {
       finish: 'Terminer le tracé',
     },
     selection: { hint: 'Touche un élément pour le sélectionner, puis glisse-le pour le déplacer.', duplicate: 'Dupliquer', remove: 'Supprimer' },
+    style: 'Style de la carte',
+    styles: { night: 'Nuit', parchment: 'Parchemin', ancient: 'Carte ancienne' },
     terrains: { sea: 'Mer', land: 'Terre', mountain: 'Montagne', forest: 'Forêt', desert: 'Désert', snow: 'Neige' },
     pathStyles: { river: 'Fleuve', road: 'Route', trail: 'Sentier', border: 'Frontière' },
     stampCategories: { relief: 'Relief', vegetation: 'Végétation', buildings: 'Bâtiments', marks: 'Marques' },

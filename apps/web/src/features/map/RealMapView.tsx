@@ -11,7 +11,7 @@ import { Button } from '../../components/Button';
 import { useToast } from '../../components/Toast';
 import { attachRegion } from './realMap';
 import { placePin, updatePin } from './maps';
-import { TERRAIN_COLORS } from './mapPalette';
+import { paletteOf } from './mapPalette';
 import { colors } from '../../design/tokens';
 
 const protocol = new Protocol();
@@ -25,7 +25,7 @@ function ensureProtocol() {
 
 /** Style sans police ni service externe : les noms viennent des lieux de l'auteur. */
 function styleFor(key: string): maplibregl.StyleSpecification {
-  const flavor = { ...namedFlavor('dark'), background: colors['surface-base'], earth: TERRAIN_COLORS.land, water: TERRAIN_COLORS.sea };
+  const flavor = { ...namedFlavor('dark'), background: colors['surface-base'], earth: paletteOf(undefined).terrain.land, water: paletteOf(undefined).terrain.sea };
   return {
     version: 8,
     sources: { protomaps: { type: 'vector', url: `pmtiles://${key}`, attribution: '© OpenStreetMap' } },

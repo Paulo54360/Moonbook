@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { FactionRelation, FogStyle, MapDoc, MapGroup, Sheet } from '@moonbook/shared';
+import type { FactionRelation, FogStyle, MapDoc, MapGroup, MapStyle, Sheet } from '@moonbook/shared';
 import { Button, IconButton } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Dialog } from '../../components/Dialog';
@@ -11,6 +11,7 @@ import { DEFAULT_LAYER_ORDER, setFactionRelation, updateMap } from './maps';
 import { relationOf, type SceneProps } from './MapScene';
 import { exportFits, exportMapPng, exportSize, MapExportError, RESOLUTIONS } from './exportMap';
 import type { FactionRelationRecord } from './drawingTypes';
+import { DEFAULT_MAP_STYLE, MAP_STYLES } from './mapPalette';
 
 /** Calques : afficher, masquer, réordonner ; état conservé par carte (Story 4.5). */
 export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecrets }: { map: MapDoc; open: boolean; onOpenChange: (open: boolean) => void; showSecrets: boolean; onShowSecrets: (show: boolean) => void }) {
@@ -45,6 +46,18 @@ export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecret
           );
         })}
       </ul>
+      {map.kind === 'drawn' && (
+        <div className="field">
+          <span>{t('map.style')}</span>
+          <div className="choices" role="radiogroup" aria-label={t('map.style')}>
+            {MAP_STYLE_NAMES.map((style) => (
+              <button key={style} type="button" role="radio" aria-checked={(map.style ?? DEFAULT_MAP_STYLE) === style} className="choice" onClick={() => void updateMap(map.id, { style })}>
+                {t(`map.styles.${style}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <label className="toggle">
         <input type="checkbox" checked={showSecrets} onChange={(e) => onShowSecrets(e.target.checked)} />
         <span>{t('map.withSecrets')}</span>
@@ -53,6 +66,7 @@ export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecret
   );
 }
 
+const MAP_STYLE_NAMES = Object.keys(MAP_STYLES) as MapStyle[];
 const FOG_STYLES: FogStyle[] = ['cloud', 'parchment', 'night'];
 
 export function FogPanel({ map, tool, onTool }: { map: MapDoc; tool: string; onTool: (tool: 'fogReveal' | 'fogHide' | 'fogPolygon' | 'pan') => void }) {

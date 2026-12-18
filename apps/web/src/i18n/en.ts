@@ -404,6 +404,8 @@ export const en: Dictionary = {
       finish: 'Finish the line',
     },
     selection: { hint: 'Tap an item to select it, then drag it to move it.', duplicate: 'Duplicate', remove: 'Delete' },
+    style: 'Map style',
+    styles: { night: 'Night', parchment: 'Parchment', ancient: 'Ancient map' },
     terrains: { sea: 'Sea', land: 'Land', mountain: 'Mountain', forest: 'Forest', desert: 'Desert', snow: 'Snow' },
     pathStyles: { river: 'River', road: 'Road', trail: 'Trail', border: 'Border' },
     stampCategories: { relief: 'Relief', vegetation: 'Vegetation', buildings: 'Buildings', marks: 'Marks' },

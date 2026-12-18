@@ -94,6 +94,12 @@ Mis à jour le 2026-12-18. On développe à partir de ce document. L'IA vient à
 - **Technique** : sélection par indice dans la liste du dessin (`selection.ts`), nouveau type d'élément « zone » (`fill`) rendu dans la couche de terrain, fusion des retouches dans l'historique (`useDrawing`). 6 tests ajoutés.
 - **Limites connues** : le cadre de sélection d'un tampon est un peu plus large que le dessin ; le remplissage arrondit les angles ; la sélection n'est pas disponible sur téléphone (comme le dessin).
 
+**Ajouté le 2026-12-18 (étape 2 « plus beau ») 🟡** :
+- **Trois styles** au choix pour une carte dessinée (panneau Calques) : Nuit (par défaut), Parchemin (mer bleu-vert, terres crème, encre brune), Carte ancienne (papier vieilli, côtes à l'encre).
+- **Rendu** : côtes arrondies, liseré le long du rivage, ombre portée du relief et grain de papier selon le style. Le style est enregistré avec la carte, il suit la synchronisation et il est repris par l'export en image.
+- **Technique** : palettes par style dans `mapPalette.ts`, effets en filtres SVG (`MapEffects.tsx`) appliqués à la couche de terrain, palette fournie aux composants par un contexte React. 7 tests de contraste ajoutés.
+- **Limites connues** : les effets ne s'appliquent qu'aux cartes dessinées, pas aux cartes importées ni au monde réel ; le liseré suit le contour extérieur des terres (pas les baies faites à la gomme) ; les traits à opacité réduite ne sont pas arrondis ; l'export garde un avertissement de console sans effet sur le fichier.
+
 **Exceptions** :
 - 🟡 **Carte du monde réel hors ligne** : le code existe (MapLibre + fichier de carte local), jamais testé avec un vrai fichier.
 - ⬜ **Carte animée / avancée du monde** : pas faite. Il faut d'abord définir ce que veut dire « temps réel » pour toi.

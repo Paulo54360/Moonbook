@@ -92,6 +92,7 @@ export interface Presence {
 }
 
 export type FogStyle = 'cloud' | 'parchment' | 'night';
+export type MapStyle = 'night' | 'parchment' | 'ancient';
 export type MapGroup = 'terrain' | 'stamps' | 'routes' | 'regions' | 'labels' | 'places';
 
 export interface MapTile {
@@ -114,6 +115,8 @@ export interface MapDoc extends Timestamps {
   height: number;
   hiddenGroups: MapGroup[];
   layerOrder?: MapGroup[];
+  /** Style de rendu d'une carte dessinée ; nuit par défaut. */
+  style?: MapStyle;
   fogEnabled: boolean;
   fogStyle?: FogStyle;
   fogReveals: FogReveal[];
