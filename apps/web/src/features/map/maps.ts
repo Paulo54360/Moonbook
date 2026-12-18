@@ -1,10 +1,10 @@
-import type { FactionRelation, FogReveal, MapDoc, MapGroup, MapTile, Pin, Presence } from '@moonbook/shared';
+import type { FactionRelation, FogReveal, MapDoc, MapGroup, MapTile, Pin, Presence, Sheet } from '@moonbook/shared';
 import { db } from '../../db/db';
 import { createSheet, deleteSheet } from '../../db/sheets';
 import { newId, now } from '../../lib/id';
 import { AssetError, imageSize, MAX_IMAGE_PIXELS, prepareImage, storeAsset } from '../export/assets';
 import type { DrawItem, Point, Region } from './drawingTypes';
-import { generateMap, type MapShape } from './generateMap';
+import { generateWorld, type GeneratedPlace, type MapShape } from './generateMap';
 
 export const DEFAULT_LAYER_ORDER: MapGroup[] = ['terrain', 'stamps', 'routes', 'regions', 'labels', 'places'];
 export const DRAWN_SIZE = { width: 2400, height: 1600 };
@@ -57,20 +57,46 @@ export async function createImageMap(bookId: string, file: File, name: string): 
   }
 }
 
-/** Tire une nouvelle version de la carte générée : l'ancienne reste récupérable par « Annuler ». */
-export function regenerate(map: MapDoc): { items: DrawItem[]; generated: NonNullable<MapDoc['generated']> } | undefined {
+const isUntouched = (sheet: Sheet, pin: Pin) =>
+  !sheet.role && !sheet.description && sheet.fields.length === 0 && !sheet.imageAssetId && !sheet.imageAssetIds?.length && pin.presences.length === 0 && !pin.childMapId;
+
+/** Les lieux d'une génération précédente s'en vont ; une fiche où l'on a écrit est gardée, seulement détachée de la carte. */
+async function removeGeneratedPlaces(map: MapDoc): Promise<void> {
+  const pins = await db.pins.where('mapId').equals(map.id).filter((pin) => Boolean(pin.generated)).toArray();
+  for (const pin of pins) {
+    const sheet = await db.sheets.get(pin.sheetId);
+    if (sheet && isUntouched(sheet, pin)) await deleteSheet(sheet.id);
+    else await db.pins.delete(pin.id);
+  }
+}
+
+async function addGeneratedPlaces(map: MapDoc, places: GeneratedPlace[]): Promise<void> {
+  for (const place of places) {
+    const pin = await placePin(map, place.name, place.x / map.width, place.y / map.height);
+    await db.pins.update(pin.id, { icon: place.icon, generated: true });
+  }
+}
+
+/** Tire une nouvelle carte de la même forme, avec de nouveaux lieux. Seul le dessin se retrouve par « Annuler ». */
+export async function regenerate(map: MapDoc): Promise<{ items: DrawItem[]; generated: NonNullable<MapDoc['generated']> } | undefined> {
   if (!map.generated) return undefined;
   const seed = Math.floor(Math.random() * 1e9);
-  return { items: generateMap(seed, map.generated.shape), generated: { shape: map.generated.shape, seed } };
+  const world = generateWorld(seed, map.generated.shape);
+  await removeGeneratedPlaces(map);
+  await addGeneratedPlaces(map, world.places);
+  return { items: world.items, generated: { shape: map.generated.shape, seed } };
 }
 
 export async function createGeneratedMap(bookId: string, name: string, shape: MapShape): Promise<MapDoc> {
   const seed = Math.floor(Math.random() * 1e9);
-  return createDrawnMap(bookId, name, generateMap(seed, shape), { shape, seed });
+  const world = generateWorld(seed, shape);
+  const map = await createDrawnMap(bookId, name, world.items, { shape, seed });
+  await addGeneratedPlaces(map, world.places);
+  return map;
 }
 
 export async function createDrawnMap(bookId: string, name: string, items: DrawItem[] = [], generated?: MapDoc['generated']): Promise<MapDoc> {
-  const map = { ...baseMap(bookId, name, 'drawn', DRAWN_SIZE.width, DRAWN_SIZE.height), legend: true, style: 'parchment' as const, ...(generated ? { generated } : {}) };
+  const map = { ...baseMap(bookId, name, 'drawn', DRAWN_SIZE.width, DRAWN_SIZE.height), legend: true, style: generated ? ('weathered' as const) : ('parchment' as const), ...(generated ? { generated } : {}) };
   await db.transaction('rw', db.maps, db.drawings, async () => {
     await db.maps.add(map);
     await db.drawings.add({ mapId: map.id, bookId, items, updatedAt: now() });
@@ -146,8 +172,8 @@ export async function wouldLoop(hostMapId: string, childMapId: string): Promise<
   return false;
 }
 
-export async function placePin(map: MapDoc, name: string, x: number, y: number): Promise<Pin> {
-  const sheet = await createSheet(map.bookId, 'place', name);
+export async function placePin(map: MapDoc, name: string, x: number, y: number, existingSheetId?: string): Promise<Pin> {
+  const sheet = existingSheetId ? { id: existingSheetId } : await createSheet(map.bookId, 'place', name);
   const time = now();
   const pin: Pin = {
     id: newId(),

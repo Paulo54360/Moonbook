@@ -20,7 +20,7 @@ import { MapToolbar } from './MapToolbar';
 import { MapSelection } from './MapSelection';
 import { contentArea, hitItem, itemBounds, moveItem } from './selection';
 import { distanceOf, formatDistance } from './mapScale';
-import { LabelDialog, NameDialog, RegionDialog } from './MapDialogs';
+import { LabelDialog, NameDialog, RegionDialog, type PlaceChoice } from './MapDialogs';
 import { RealMapView } from './RealMapView';
 import { smoothPath } from './drawingOps';
 import { colors } from '../../design/tokens';
@@ -108,7 +108,7 @@ export function MapView({ bookId, mapId }: { bookId: string; mapId: string }) {
 
 const TOOL_HINTS: Tool[] = ['brush', 'sculpt', 'fill', 'eraser', 'stamp', 'path', 'label', 'region'];
 
-type Prompt = { kind: 'name'; resolve: (name: string | undefined) => void } | { kind: 'label'; points: Point[] } | { kind: 'region'; points: Point[] };
+type Prompt = { kind: 'name'; resolve: (choice: PlaceChoice | undefined) => void } | { kind: 'label'; points: Point[] } | { kind: 'region'; points: Point[] };
 
 function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
   const { t } = useTranslation();
@@ -146,7 +146,7 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
     if (tool !== 'select') setSelectedIndex(undefined);
     if (tool !== 'measure') setMeasure([]);
   }, [tool]);
-  const askName = useCallback(() => new Promise<string | undefined>((resolve) => setPrompt({ kind: 'name', resolve })), []);
+  const askName = useCallback(() => new Promise<PlaceChoice | undefined>((resolve) => setPrompt({ kind: 'name', resolve })), []);
 
   const onTap = useCallback(
     async (active: Tool, point: Point) => {
@@ -158,8 +158,8 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
         setMoving(undefined);
         setTool('pan');
       } else if (active === 'place') {
-        const name = await askName();
-        if (name) await placePin(map, name, point[0] / map.width, point[1] / map.height);
+        const choice = await askName();
+        if (choice) await placePin(map, choice.name, point[0] / map.width, point[1] / map.height, choice.sheetId);
         setTool('pan');
       } else if (active === 'measure') {
         setMeasure((points) => [...points, point]);
@@ -223,8 +223,8 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
           {map.generated && (
             <Button
               variant="quiet"
-              onClick={() => {
-                const next = regenerate(map);
+              onClick={async () => {
+                const next = await regenerate(map);
                 if (!next) return;
                 drawing.commit(() => next.items);
                 void updateMap(map.id, { generated: next.generated });
@@ -294,7 +294,11 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
               }}
             />
           )}
-          {panel === 'fog' && <FogPanel map={map} tool={tool} onTool={setTool} />}
+          {panel === 'fog' && (
+            <div className="map-float">
+              <FogPanel map={map} tool={tool} onTool={setTool} />
+            </div>
+          )}
           {!wide && <p className="map-hint muted">{t('map.drawOnDesktop')}</p>}
           <div
             ref={container}
@@ -424,8 +428,9 @@ function MapEditor({ map, bookId }: { map: MapDoc; bookId: string }) {
 
       {prompt?.kind === 'name' && (
         <NameDialog
-          onDone={(name) => {
-            prompt.resolve(name);
+          places={data.sheets.filter((s) => s.kind === 'place' && !data.pins.some((p) => p.sheetId === s.id))}
+          onDone={(choice) => {
+            prompt.resolve(choice);
             setPrompt(undefined);
           }}
         />

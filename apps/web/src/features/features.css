@@ -840,6 +840,29 @@
   align-items: center;
   gap: var(--space-3);
 }
+.map-float {
+  position: relative;
+  height: 0;
+  z-index: 3;
+}
+.map-float > .map-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.08);
+}
+.toggle.list-row__body {
+  justify-content: flex-start;
+}
+@media (max-width: 700px) {
+  .map-view__header {
+    flex-wrap: wrap;
+  }
+  .map-crumbs {
+    flex-basis: 100%;
+  }
+}
 .map-hint {
   text-align: center;
   font: italic 16px var(--font-display);

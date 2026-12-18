@@ -191,6 +191,14 @@ function riverFrom(grid: number[][], sea: number, col: number, row: number, rand
   return undefined;
 }
 
+const RIVER_MIN_GAP = 70;
+
+/** Deux fleuves ne se frôlent pas avant l'embouchure : on écarte celui qui longe un autre. */
+function runsBesideAnother(points: Point[], others: PathItem[]): boolean {
+  const upstream = points.slice(0, Math.ceil(points.length * 0.7));
+  return others.some((other) => upstream.some(([x, y]) => other.points.some(([ox, oy]) => Math.hypot(x - ox, y - oy) < RIVER_MIN_GAP)));
+}
+
 function rivers(grid: number[][], { sea, mountain }: Levels, seed: number): PathItem[] {
   const random = seeded(seed + 53);
   const sources: [number, number][] = [];
@@ -199,7 +207,7 @@ function rivers(grid: number[][], { sea, mountain }: Levels, seed: number): Path
   for (let attempt = 0; attempt < 30 && result.length < 3 && sources.length > 0; attempt += 1) {
     const [col, row] = sources[Math.floor(random() * sources.length)]!;
     const points = riverFrom(grid, sea, col, row, random);
-    if (points) result.push({ kind: 'path', id: newId(), style: 'river', width: 5, points, seed: Math.floor(random() * 1e6) });
+    if (points && !runsBesideAnother(points, result)) result.push({ kind: 'path', id: newId(), style: 'river', width: 5, points, seed: Math.floor(random() * 1e6) });
   }
   return result;
 }
@@ -236,11 +244,23 @@ export function placeName(random: () => number): string {
   return `${pick(NAME_STARTS)}${random() < 0.5 ? pick(NAME_MIDDLES) : ''}${pick(NAME_ENDS)}`;
 }
 
-function townsWithNames(stamps: StampItem[], seed: number): DrawItem[] {
+export interface GeneratedPlace {
+  name: string;
+  x: number;
+  y: number;
+  icon: 'city' | 'port' | 'camp';
+}
+
+const PLACE_ICONS: GeneratedPlace['icon'][] = ['city', 'port'];
+
+/** Les villes deviennent des lieux avec leur fiche : leur nom est réservé tout de suite, pour que rien ne le recouvre. */
+function namedTowns(stamps: StampItem[], seed: number, board: LabelBoard): GeneratedPlace[] {
   const random = seeded(seed + 211);
-  return stamps.flatMap((stamp) => {
-    const text = placeName(random);
-    return [stamp, { kind: 'label' as const, id: newId(), text, points: labelLine(stamp.x, stamp.y + NAME_OFFSET, text, NAME_SIZE), size: NAME_SIZE, font: 'display' as const }];
+  return stamps.map((stamp, index) => {
+    const name = placeName(random);
+    const half = (name.length * PIN_LABEL_SIZE * 0.5) / 2;
+    board.reserve({ x0: stamp.x - half, y0: stamp.y - PIN_LABEL_SIZE, x1: stamp.x + half, y1: stamp.y + PIN_LABEL_OFFSET + 10 });
+    return { name, x: stamp.x, y: stamp.y, icon: PLACE_ICONS[index] ?? 'camp' };
   });
 }
 
@@ -248,16 +268,42 @@ const HAMLET_SPACING = 165;
 const MAX_HAMLETS = 36;
 const HAMLET_ATTEMPTS = 900;
 const HAMLET_NAME_SIZE = 19;
+const HAMLET_SHIFTS: Point[] = [[0, 0], [0, -1.2], [0, 1.2]];
 /** Largeur d'une lettre, en parts de la taille du texte : assez pour que le nom tienne entier sur son tracé. */
 const CHAR_WIDTH = 0.9;
 const LABEL_MARGIN = 20;
 
-function labelLine(cx: number, cy: number, text: string, size: number): Point[] {
-  const spaced = size >= 50 ? 0.2 : 0;
-  const half = (text.length * size * (CHAR_WIDTH + spaced)) / 2;
-  const middle = Math.min(Math.max(cx, half + LABEL_MARGIN), COLS * CELL - half - LABEL_MARGIN);
-  return [[middle - half, cy], [middle + half, cy]];
+interface Box { x0: number; y0: number; x1: number; y1: number }
+
+const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+
+/** Emplacements déjà pris par des noms : un nouveau nom se décale ou se retire plutôt que d'en recouvrir un autre. */
+class LabelBoard {
+  private readonly taken: Box[] = [];
+
+  reserve(box: Box): void {
+    this.taken.push(box);
+  }
+
+  place(cx: number, cy: number, text: string, size: number, shifts: Point[] = DEFAULT_SHIFTS): Point[] | undefined {
+    const spaced = size >= 50 ? 0.2 : 0;
+    const half = (text.length * size * (CHAR_WIDTH + spaced)) / 2;
+    const middle = Math.min(Math.max(cx, half + LABEL_MARGIN), COLS * CELL - half - LABEL_MARGIN);
+    for (const [dx, dy] of shifts) {
+      const x = Math.min(Math.max(middle + dx * size, half + LABEL_MARGIN), COLS * CELL - half - LABEL_MARGIN);
+      const y = cy + dy * size;
+      const box = { x0: x - half, y0: y - size, x1: x + half, y1: y + size * 0.35 };
+      if (this.taken.some((other) => overlaps(box, other))) continue;
+      this.taken.push(box);
+      return [[x - half, y], [x + half, y]];
+    }
+    return undefined;
+  }
 }
+
+const DEFAULT_SHIFTS: Point[] = [[0, 0], [0, -1.6], [0, 1.6], [0, -3], [0, 3], [4, 0], [-4, 0]];
+const PIN_LABEL_SIZE = 40;
+const PIN_LABEL_OFFSET = 58;
 
 /** Un nom de hameau qui dit où il se trouve : un port près de la mer, un mont près des cimes. */
 function hamletName(random: () => number, nearSea: boolean, high: boolean): string {
@@ -269,7 +315,7 @@ function hamletName(random: () => number, nearSea: boolean, high: boolean): stri
 }
 
 /** Des dizaines de petits lieux, chacun un point à l'encre et son nom : ce qui donne de la vie à la carte. */
-function hamlets(grid: number[][], { sea, mountain, snow }: Levels, seed: number, towns: StampItem[]): DrawItem[] {
+function hamlets(grid: number[][], { sea, mountain, snow }: Levels, seed: number, towns: StampItem[], board: LabelBoard): DrawItem[] {
   const random = seeded(seed + 401);
   const spots: Point[] = towns.map((town) => [town.x, town.y]);
   const items: DrawItem[] = [];
@@ -280,13 +326,15 @@ function hamlets(grid: number[][], { sea, mountain, snow }: Levels, seed: number
     if (height < sea + 0.03 || height >= snow) continue;
     const [x, y] = center(col, row);
     if (spots.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < HAMLET_SPACING)) continue;
-    spots.push([x, y]);
     const nearSea = [[3, 0], [-3, 0], [0, 3], [0, -3]].some(([dc, dr]) => (grid[row + dr!]?.[col + dc!] ?? 0) < sea);
     const text = hamletName(random, nearSea, height >= (sea + mountain) / 2);
     const width = text.length * HAMLET_NAME_SIZE * CHAR_WIDTH;
+    const points = board.place(x + 10 + width / 2, y + 7, text, HAMLET_NAME_SIZE, HAMLET_SHIFTS);
+    if (!points) continue;
+    spots.push([x, y]);
     items.push(
       { kind: 'stamp', id: newId(), stamp: 'dot', x, y, scale: 0.7, rotation: 0, layer: 'front' },
-      { kind: 'label', id: newId(), text, points: labelLine(x + 10 + width / 2, y + 7, text, HAMLET_NAME_SIZE), size: HAMLET_NAME_SIZE, font: 'display' },
+      { kind: 'label', id: newId(), text, points, size: HAMLET_NAME_SIZE, font: 'display' },
     );
   }
   return items;
@@ -311,7 +359,7 @@ function landDistance(grid: number[][], sea: number, col: number, row: number): 
 }
 
 /** Noms des grands ensembles : la mer la plus ouverte et le massif de montagnes. */
-function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number): LabelItem[] {
+function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number, board: LabelBoard): LabelItem[] {
   const random = seeded(seed + 307);
   const labels: LabelItem[] = [];
   const peaks: [number, number][] = [];
@@ -321,7 +369,8 @@ function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number):
     const bottom = Math.max(...peaks.map((p) => p[1]));
     const [x, y] = center(col, bottom + 2);
     const text = withArticle('Monts ', placeName(random));
-    labels.push({ kind: 'label', id: newId(), text, points: labelLine(x, y, text, RANGE_NAME_SIZE), size: RANGE_NAME_SIZE, font: 'display' });
+    const points = board.place(x, y, text, RANGE_NAME_SIZE);
+    if (points) labels.push({ kind: 'label', id: newId(), text, points, size: RANGE_NAME_SIZE, font: 'display' });
   }
   const woods: [number, number][] = [];
   grid.forEach((cells, row) => cells.forEach((height, col) => height >= sea && height < mountain && moistureAt(col, row, seed) >= FOREST_MOISTURE && woods.push([col, row])));
@@ -332,7 +381,8 @@ function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number):
     const [bestCol, bestRow] = (clear.length > 0 ? clear : woods).reduce((best, cell) => (Math.hypot(cell[0] - meanCol, cell[1] - meanRow) < Math.hypot(best[0] - meanCol, best[1] - meanRow) ? cell : best));
     const [x, y] = center(bestCol, bestRow);
     const text = withArticle('Bois ', placeName(random));
-    labels.push({ kind: 'label', id: newId(), text, points: labelLine(x, y, text, 34), size: 34, font: 'display' });
+    const points = board.place(x, y, text, 34);
+    if (points) labels.push({ kind: 'label', id: newId(), text, points, size: 34, font: 'display' });
   }
   let best: { col: number; row: number; distance: number } | undefined;
   for (let i = 0; i < SEA_CANDIDATES; i += 1) {
@@ -345,7 +395,8 @@ function regionNames(grid: number[][], { sea, mountain }: Levels, seed: number):
   if (best) {
     const [x, y] = center(best.col, best.row);
     const text = withArticle('Mer ', placeName(random));
-    labels.push({ kind: 'label', id: newId(), text, points: labelLine(x, y, text, SEA_NAME_SIZE), size: SEA_NAME_SIZE, font: 'display' });
+    const points = board.place(x, y, text, SEA_NAME_SIZE);
+    if (points) labels.push({ kind: 'label', id: newId(), text, points, size: SEA_NAME_SIZE, font: 'display' });
   }
   return labels;
 }
@@ -418,16 +469,22 @@ function addWaterFeatures(grid: number[][], { sea, mountain }: Levels, seed: num
   return lakes;
 }
 
-function lakeNames(lakes: Point[], seed: number): LabelItem[] {
+function lakeNames(lakes: Point[], seed: number, board: LabelBoard): LabelItem[] {
   const random = seeded(seed + 613);
-  return lakes.slice(0, 1).map(([x, y]) => {
+  return lakes.slice(0, 1).flatMap(([x, y]) => {
     const text = withArticle('Lac ', placeName(random));
-    return { kind: 'label' as const, id: newId(), text, points: labelLine(x, y, text, LAKE_NAME_SIZE), size: LAKE_NAME_SIZE, font: 'display' as const };
+    const points = board.place(x, y, text, LAKE_NAME_SIZE);
+    return points ? [{ kind: 'label' as const, id: newId(), text, points, size: LAKE_NAME_SIZE, font: 'display' as const }] : [];
   });
 }
 
+export interface GeneratedWorld {
+  items: DrawItem[];
+  places: GeneratedPlace[];
+}
+
 /** Carte entière à partir d'un simple nombre : la même graine donne toujours la même carte. */
-export function generateMap(seed: number, shape: MapShape): DrawItem[] {
+export function generateWorld(seed: number, shape: MapShape): GeneratedWorld {
   const grid = heightGrid(seed, shape);
   const { landShare } = SHAPES[shape];
   const levels: Levels = {
@@ -437,18 +494,33 @@ export function generateMap(seed: number, shape: MapShape): DrawItem[] {
   };
   const lakes = addWaterFeatures(grid, levels, seed, shape);
   const townStamps = towns(grid, levels, seed);
+  const board = new LabelBoard();
+  const places = namedTowns(townStamps, seed, board);
   const isLand = (col: number, row: number) => grid[row]![col]! >= levels.sea;
   const height = (col: number, row: number) => grid[row]![col]!;
-  return [
+  const items = [
     ...runsOf(grid, isLand, 'land'),
     ...runsOf(grid, (col, row) => isLand(col, row) && moistureAt(col, row, seed) >= FOREST_MOISTURE && height(col, row) < levels.mountain, 'forest'),
     ...runsOf(grid, (col, row) => height(col, row) >= levels.mountain, 'mountain'),
     ...runsOf(grid, (col, row) => height(col, row) >= levels.snow, 'snow'),
     ...rivers(grid, levels, seed),
     ...reliefStamps(grid, levels, seed),
-    ...townsWithNames(townStamps, seed),
-    ...hamlets(grid, levels, seed, townStamps),
-    ...regionNames(grid, levels, seed),
-    ...lakeNames(lakes, seed),
+    ...regionNames(grid, levels, seed, board),
+    ...lakeNames(lakes, seed, board),
+    ...hamlets(grid, levels, seed, townStamps, board),
+  ];
+  return { items, places };
+}
+
+/** La carte seule, villes comprises sous forme de symboles et de noms (sans fiches). */
+export function generateMap(seed: number, shape: MapShape): DrawItem[] {
+  const { items, places } = generateWorld(seed, shape);
+  const random = seeded(seed + 7);
+  return [
+    ...items,
+    ...places.flatMap((place): DrawItem[] => [
+      { ...stampAt(place.icon === 'camp' ? 'house' : place.icon, 0, 0, random, 1.3), x: place.x, y: place.y, layer: 'front' },
+      { kind: 'label', id: newId(), text: place.name, points: [[place.x - 80, place.y + NAME_OFFSET], [place.x + 80, place.y + NAME_OFFSET]], size: NAME_SIZE, font: 'display' },
+    ]),
   ];
 }

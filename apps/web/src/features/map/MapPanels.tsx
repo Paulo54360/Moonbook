@@ -28,6 +28,18 @@ export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecret
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={t('map.layers')} variant="sheet">
+      {map.kind === 'drawn' && (
+        <div className="field">
+          <span>{t('map.style')}</span>
+          <div className="choices" role="radiogroup" aria-label={t('map.style')}>
+            {MAP_STYLE_NAMES.map((style) => (
+              <button key={style} type="button" role="radio" aria-checked={(map.style ?? DEFAULT_MAP_STYLE) === style} className="choice" onClick={() => void updateMap(map.id, { style })}>
+                {t(`map.styles.${style}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <ul className="list">
         {[...order].reverse().map((group) => {
           const index = order.indexOf(group);
@@ -48,18 +60,6 @@ export function LayersPanel({ map, open, onOpenChange, showSecrets, onShowSecret
         })}
       </ul>
       {map.kind !== 'real' && <Landmarks map={map} />}
-      {map.kind === 'drawn' && (
-        <div className="field">
-          <span>{t('map.style')}</span>
-          <div className="choices" role="radiogroup" aria-label={t('map.style')}>
-            {MAP_STYLE_NAMES.map((style) => (
-              <button key={style} type="button" role="radio" aria-checked={(map.style ?? DEFAULT_MAP_STYLE) === style} className="choice" onClick={() => void updateMap(map.id, { style })}>
-                {t(`map.styles.${style}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       <label className="toggle">
         <input type="checkbox" checked={showSecrets} onChange={(e) => onShowSecrets(e.target.checked)} />
         <span>{t('map.withSecrets')}</span>
@@ -90,7 +90,7 @@ function Landmarks({ map }: { map: MapDoc }) {
       <div className="row">
         <label className="field">
           <span>{t('map.scaleWidth')}</span>
-          <input className="input" type="number" min={0} step="any" inputMode="decimal" value={map.scale?.distance ?? ''} onChange={(e) => setScale(Number(e.target.value), unit)} />
+          <input placeholder="500" className="input" type="number" min={0} step="any" inputMode="decimal" value={map.scale?.distance ?? ''} onChange={(e) => setScale(Number(e.target.value), unit)} />
         </label>
         <label className="field">
           <span>{t('map.scaleUnit')}</span>

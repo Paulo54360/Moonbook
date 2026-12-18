@@ -354,6 +354,8 @@ export const en: Dictionary = {
       region: 'Outline a country or a village: a sheet is created for it.',
     },
     placeName: 'Location name',
+    placeExisting: 'Or a place you already wrote',
+    placeExistingNone: 'Pick a place sheet',
     places: 'Locations on the map',
     present: 'Present here',
     addPresence: 'Add a character present',

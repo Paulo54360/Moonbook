@@ -352,6 +352,8 @@ export const fr = {
       region: 'Entoure un pays ou un village : une fiche est créée pour lui.',
     },
     placeName: 'Nom du lieu',
+    placeExisting: 'Ou un lieu déjà écrit',
+    placeExistingNone: 'Choisir une fiche de lieu',
     places: 'Lieux de la carte',
     present: 'Présents ici',
     addPresence: 'Ajouter un personnage présent',

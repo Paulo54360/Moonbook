@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAP_SHAPES, generateMap, heightGrid, seaLevelFor } from './generateMap';
+import { MAP_SHAPES, generateMap, generateWorld, heightGrid, seaLevelFor } from './generateMap';
 
 const count = (items: ReturnType<typeof generateMap>, kind: string) => items.filter((i) => i.kind === kind).length;
 
@@ -66,6 +66,24 @@ describe('génération de carte', () => {
     for (const [i, a] of dots.entries()) {
       for (const b of dots.slice(i + 1)) {
         if (a.kind === 'stamp' && b.kind === 'stamp') expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(100);
+      }
+    }
+  });
+
+  it('donne un lieu à chaque ville, sans symbole ni nom de ville dans le dessin', () => {
+    const { items, places } = generateWorld(12, 'continent');
+    expect(places.length).toBeGreaterThan(0);
+    expect(items.filter((item) => item.kind === 'label' && places.some((place) => place.name === item.text))).toHaveLength(0);
+    expect(new Set(places.map((place) => place.name)).size).toBe(places.length);
+  });
+
+  it('ne superpose aucun nom à un autre', () => {
+    const labels = generateWorld(21, 'continent').items.flatMap((item) => (item.kind === 'label' ? [item] : []));
+    const box = (l: (typeof labels)[number]) => ({ x0: Math.min(l.points[0]![0], l.points[1]![0]), x1: Math.max(l.points[0]![0], l.points[1]![0]), y0: l.points[0]![1] - l.size, y1: l.points[0]![1] });
+    for (const [i, a] of labels.entries()) {
+      for (const b of labels.slice(i + 1)) {
+        const [p, q] = [box(a), box(b)];
+        expect(p.x0 < q.x1 && p.x1 > q.x0 && p.y0 < q.y1 && p.y1 > q.y0).toBe(false);
       }
     }
   });

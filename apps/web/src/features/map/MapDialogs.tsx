@@ -9,7 +9,13 @@ import type { DrawItem, Point } from './drawingTypes';
 import { fitLabel, polylineLength } from './drawingOps';
 import { addRegion } from './maps';
 
-export function NameDialog({ onDone }: { onDone: (name: string | undefined) => void }) {
+export interface PlaceChoice {
+  name: string;
+  /** Fiche de lieu déjà écrite, à poser sur la carte au lieu d'en créer une. */
+  sheetId?: string;
+}
+
+export function NameDialog({ places, onDone }: { places: Sheet[]; onDone: (choice: PlaceChoice | undefined) => void }) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   return (
@@ -18,16 +24,29 @@ export function NameDialog({ onDone }: { onDone: (name: string | undefined) => v
       onOpenChange={(open) => !open && onDone(undefined)}
       title={t('map.placePin')}
       footer={
-        <Button disabled={!name.trim()} onClick={() => onDone(name.trim())}>
+        <Button disabled={!name.trim()} onClick={() => onDone({ name: name.trim() })}>
           {t('common.add')}
         </Button>
       }
     >
-      <form onSubmit={(e) => (e.preventDefault(), name.trim() && onDone(name.trim()))}>
+      <form onSubmit={(e) => (e.preventDefault(), name.trim() && onDone({ name: name.trim() }))}>
         <label className="field">
           <span>{t('map.placeName')}</span>
           <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
         </label>
+        {places.length > 0 && (
+          <label className="field">
+            <span>{t('map.placeExisting')}</span>
+            <select className="input" value="" onChange={(e) => onDone({ name: places.find((p) => p.id === e.target.value)?.name ?? '', sheetId: e.target.value })}>
+              <option value="">{t('map.placeExistingNone')}</option>
+              {places.map((place) => (
+                <option key={place.id} value={place.id}>
+                  {place.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </form>
     </Dialog>
   );

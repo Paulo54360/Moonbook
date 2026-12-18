@@ -54,6 +54,7 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
 });
 
 function ScreenLegend({ map, items, view }: { map: MapDoc; items: DrawItem[]; view: NonNullable<SceneProps['screenView']> }) {
+  if (view.width < SCREEN_LEGEND_MIN_WIDTH) return null;
   const frame = { ...map, width: view.width - SCREEN_LEGEND_INSET, height: view.height };
   return (
     <g transform={`translate(${-view.x / view.scale} ${-view.y / view.scale}) scale(${1 / view.scale})`}>
@@ -63,6 +64,8 @@ function ScreenLegend({ map, items, view }: { map: MapDoc; items: DrawItem[]; vi
 }
 
 const SCREEN_LEGEND_INSET = 70;
+/** Sous cette largeur d'écran la légende prendrait trop de place : elle reste dans l'export. */
+const SCREEN_LEGEND_MIN_WIDTH = 600;
 /** Taille de la légende fixe à l'écran : discrète, quelle que soit la taille de la fenêtre. */
 const SCREEN_LEGEND_UNIT = 0.7;
 
@@ -353,14 +356,14 @@ function Pins({ pins, props }: { pins: Pin[]; props: SceneProps }) {
             onKeyDown={props.onPinSelect ? (e) => e.key === 'Enter' && props.onPinSelect!(pin) : undefined}
           >
             {current && <circle cx={x} cy={y} r={s * 1.6} fill={colors['accent-wash']} />}
-            <rect x={x - s / 2} y={y - s / 2} width={s} height={s} transform={`rotate(45 ${x} ${y})`} fill={current || selected ? darkColors.accent : palette.pin} stroke={palette.halo} strokeWidth={s / 8} />
+            <circle cx={x} cy={y} r={s * 0.85} fill={current || selected ? darkColors.accent : palette.pin} stroke={palette.halo} strokeWidth={s / 6} />
             {icon && (
-              <g transform={`translate(${x + s * 0.9} ${y - s * 1.9}) scale(${s / 28})`}>
-                <path d={icon.path} fill="none" stroke={palette.ink} strokeWidth={2} />
+              <g transform={`translate(${x - s * 0.55} ${y - s * 0.55}) scale(${(s * 1.1) / 40})`}>
+                <path d={icon.path} fill="none" stroke={palette.halo} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
               </g>
             )}
             {props.showLabels !== false && (
-              <text x={x} y={y + s * 2.2} textAnchor="middle" fontSize={s * 1.5} fill={palette.ink} fontFamily="Cormorant Garamond, serif" fontStyle="italic" stroke={palette.halo} strokeWidth={s * 0.25} paintOrder="stroke">
+              <text x={x} y={y + s * 2.2} textAnchor="middle" fontSize={s * 1.5} fill={palette.ink} fontFamily={palette.labelFont ?? 'Cormorant Garamond, serif'} fontStyle={palette.labelFont ? undefined : 'italic'} stroke={palette.halo} strokeWidth={s * 0.25} paintOrder="stroke">
                 {name}
                 {pin.secret ? ' ·' : ''}
               </text>

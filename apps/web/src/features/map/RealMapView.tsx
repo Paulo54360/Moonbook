@@ -11,6 +11,7 @@ import { Button } from '../../components/Button';
 import { useToast } from '../../components/Toast';
 import { attachRegion } from './realMap';
 import { placePin, updatePin } from './maps';
+import type { PlaceChoice } from './MapDialogs';
 import { paletteOf } from './mapPalette';
 import { colors } from '../../design/tokens';
 
@@ -40,7 +41,7 @@ interface Props {
   placing: boolean;
   onPlaced: () => void;
   onSelect: (pin: Pin) => void;
-  askName: () => Promise<string | undefined>;
+  askName: () => Promise<PlaceChoice | undefined>;
 }
 
 export function RealMapView({ map, pins, placeNames, placing, onPlaced, onSelect, askName }: Props) {
@@ -75,9 +76,9 @@ export function RealMapView({ map, pins, placeNames, placing, onPlaced, onSelect
     created.on('click', async (event: maplibregl.MapMouseEvent) => {
       const current = latest.current;
       if (!current.placing) return;
-      const name = await current.askName();
-      if (!name) return;
-      const pin = await placePin(current.map, name, 0, 0);
+      const choice = await current.askName();
+      if (!choice) return;
+      const pin = await placePin(current.map, choice.name, 0, 0, choice.sheetId);
       await updatePin(pin.id, { lat: event.lngLat.lat, lng: event.lngLat.lng });
       current.onPlaced();
     });

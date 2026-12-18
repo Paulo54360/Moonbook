@@ -154,6 +154,8 @@ export interface Pin extends Timestamps {
   category: string;
   secret: boolean;
   childMapId?: Id;
+  /** Posé par la génération de la carte : une nouvelle génération le remplace. */
+  generated?: boolean;
   presences: Presence[];
   lat?: number;
   lng?: number;
