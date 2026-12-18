@@ -42,7 +42,7 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
   const palette = usePalette();
   const def = stampById(item.stamp);
   if (!def) return null;
-  if (palette.effects.cluster > 1 && def.category === 'relief') return <RangeGlyphs item={item} path={def.path} count={palette.effects.cluster} hatched={def.id !== 'hill'} />;
+  if (palette.effects.cluster > 1 && def.category === 'relief') return <RangeGlyphs item={item} count={palette.effects.cluster} hatched={def.id !== 'hill'} />;
   return (
     <g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation}) scale(${item.scale}) translate(-20 -20)`} data-stamp={item.id}>
       <path d={def.path} fill={def.id === 'dot' ? palette.ink : palette.terrain.land} stroke={palette.ink} strokeWidth={1.4 / Math.max(item.scale, 0.3)} strokeLinejoin="round" strokeLinecap="round" />
@@ -52,20 +52,27 @@ const Stamp = memo(function Stamp({ item }: { item: StampItem }) {
 });
 
 /** Un massif : plusieurs symboles serrés, bruns, d'encre fine, à la façon des cartes gravées. */
-function RangeGlyphs({ item, path, count, hatched }: { item: StampItem; path: string; count: number; hatched: boolean }) {
+function RangeGlyphs({ item, count, hatched }: { item: StampItem; count: number; hatched: boolean }) {
   const palette = usePalette();
   const offsets = useMemo(() => clusterOffsets(item.id, count), [item.id, count]);
   return (
     <g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation}) scale(${item.scale})`} data-stamp={item.id}>
       {offsets.map((o, i) => (
         <g key={i} transform={`translate(${o.dx} ${o.dy}) scale(${o.scale}) translate(-20 -20)`}>
-          <path d={path} fill={palette.glyph ?? palette.terrain.land} stroke={palette.ink} strokeWidth={1.2 / o.scale} strokeLinejoin="round" strokeLinecap="round" />
-          {hatched && <path d={path} fill={`url(#${hatchId(palette.ink)})`} clipPath={`url(#${SHADE_CLIP_ID})`} />}
+          <path d={RANGE_SHAPES[i % RANGE_SHAPES.length]!} fill={palette.glyph ?? palette.terrain.land} stroke={palette.ink} strokeWidth={1.2 / o.scale} strokeLinejoin="round" strokeLinecap="round" />
+          {hatched && <path d={RANGE_SHAPES[i % RANGE_SHAPES.length]!} fill={`url(#${hatchId(palette.ink)})`} clipPath={`url(#${SHADE_CLIP_ID})`} />}
         </g>
       ))}
     </g>
   );
 }
+
+/** Silhouettes en « M » façon gravure : deux ou trois sommets et un trait d'arête côté ombre. */
+const RANGE_SHAPES = [
+  'M2 34L9 19l4 4L20 7l7 15 4-5 7 17zM20 7l2 27M27 22l-1 12',
+  'M3 34L12 14l5 8 6-14 6 14 6-3 2 15zM23 8l1 26M12 14l1 20',
+  'M2 34L10 22l4 3 8-16 8 17 3-4 5 12zM22 9l3 25M14 25l1 9',
+];
 
 const SHADE_CLIP_ID = 'moonbook-stamp-shade';
 const hatchId = (ink: string) => `moonbook-hatch-${ink.replace('#', '')}`;
